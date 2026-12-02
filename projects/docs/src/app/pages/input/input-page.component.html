@@ -67,12 +67,20 @@
     <code>text</code>, <code>email</code>, <code>password</code> and <code>search</code>, and
     <code>&lt;textarea&gt;</code>. A search field looks like a text field. A textarea is 4rem high
     when empty, grows with its content and can be resized vertically; its text content stays as
-    written. <code>number</code>, <code>date</code> and <code>file</code> are not styled for yet.
+    written. <code>number</code>, <code>date</code> and <code>file</code> have no type-specific
+    styles yet; the base field look applies.
   </p>
 
   <docs-example [html]="types.html" [ts]="types.ts" [css]="types.css">
     <docs-input-types-example />
   </docs-example>
+
+  <p>
+    <strong>Textarea height.</strong> The textarea sizes itself to its content (<code
+      >field-sizing: content</code
+    >), so the <code>rows</code> attribute does not set its height. For a taller starting height,
+    set <code>--arn-input-min-block-size</code> (or <code>min-block-size</code>).
+  </p>
 </docs-section>
 
 <docs-section sectionId="label-hint-and-error" heading="Label, hint and error">

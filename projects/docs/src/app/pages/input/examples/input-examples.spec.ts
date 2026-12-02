@@ -1,8 +1,12 @@
 import type { Type } from '@angular/core';
-import { userEvent } from 'vitest/browser';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { provideArn } from '@arn-ng/ui/core';
+import { page, userEvent } from 'vitest/browser';
 import { expectNoA11yViolations } from '../../../../../../ui/testing/a11y';
 import { resetDocument } from '../../../testing/dom';
 import { A11Y_MODES, renderExample } from '../../../testing/render-example';
+import { InputPageComponent } from '../input-page.component';
 import { InputFieldExampleComponent } from './field.example';
 import { InputFormsExampleComponent } from './forms.example';
 import { InputSizesExampleComponent } from './sizes.example';
@@ -105,6 +109,7 @@ describe('Input examples', () => {
       expect(stars.length).toBe(2);
       expect(stars.every((star) => star.getAttribute('aria-hidden') === 'true')).toBe(true);
       expect(byId(element, 'field-email').getAttribute('aria-invalid')).toBe('true');
+      expect(byId(element, 'field-project').getAttribute('autocomplete')).toBe('off');
     });
   });
 
@@ -130,6 +135,33 @@ describe('Input examples', () => {
 
       expect(input.hasAttribute('aria-invalid')).toBe(false);
       expect(element.querySelector('#forms-email-error')).toBeNull();
+    });
+  });
+
+  describe('preview width', () => {
+    it('gives the five examples the same field width on a desktop screen', async () => {
+      await page.viewport(1280, 800);
+
+      try {
+        TestBed.configureTestingModule({
+          providers: [provideRouter([]), provideArn({ applyToDocument: true })],
+        });
+
+        const fixture = TestBed.createComponent(InputPageComponent);
+
+        await fixture.whenStable();
+
+        const element = fixture.nativeElement as HTMLElement;
+        const widths = Array.from(
+          element.querySelectorAll('.docs-example-demo .input-stack'),
+          (stack) => stack.getBoundingClientRect().width,
+        );
+
+        expect(widths.length).toBe(EXAMPLES.length);
+        expect(widths).toEqual(widths.map(() => 20 * 16));
+      } finally {
+        await page.viewport(414, 896);
+      }
     });
   });
 

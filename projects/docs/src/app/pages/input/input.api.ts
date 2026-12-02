@@ -23,7 +23,7 @@ export const INPUT_NATIVE_ATTRIBUTES: DocsTableView = {
       name: 'type',
       cells: [
         {
-          text: 'text, email, password or search. number, date and file are not styled for yet.',
+          text: 'text, email, password or search. number, date and file have no type-specific styles yet; the base field look applies.',
           code: false,
         },
       ],
@@ -133,12 +133,13 @@ export const INPUT_COLOR_TOKENS: readonly DocsApiToken[] = [
     name: '--arn-input-ring-color',
     default: 'var(--arn-ring)',
     description:
-      'The border on keyboard focus and, at 50%, the 3px halo around it. Invalid: --arn-destructive, halo at 30%.',
+      'The border on keyboard focus and, at 50%, the 3px halo around it. An invalid field uses its own color.',
   },
   {
     name: '--arn-input-border-color-invalid',
     default: 'var(--arn-destructive)',
-    description: 'The border of an invalid field: aria-invalid="true" or :user-invalid.',
+    description:
+      'The border of an invalid field (aria-invalid="true" or :user-invalid) and, at 30%, its focus halo.',
   },
 ];
 

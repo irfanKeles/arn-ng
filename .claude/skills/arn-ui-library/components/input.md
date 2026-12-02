@@ -36,8 +36,8 @@ Bileşen token'ı tanımlanmaz, yedekle okunur; seçiciler `:where()` içinde ([
 | `--arn-input-border-color` | `--arn-input` | `--arn-input` |
 | `--arn-input-border-color-hover` | `color-mix(in oklab, var(--arn-input) 70%, var(--arn-foreground))`; yalnız `@media (hover: hover)`, `:not(:disabled, [readonly])` | `--arn-input`, `--arn-foreground` |
 | `--arn-input-placeholder-color` | `--arn-muted-foreground`, `opacity: 1` (Firefox varsayılanı 0.54) | |
-| `--arn-input-ring-color` | odakta kenarlık `--arn-ring`, hale `color-mix(in oklab, … 50%, transparent)`; hatada `--arn-destructive`, hale %30 | `--arn-ring`, `--arn-destructive` |
-| `--arn-input-border-color-invalid` | `--arn-destructive` | |
+| `--arn-input-ring-color` | odakta kenarlık `--arn-ring`, hale `color-mix(in oklab, … 50%, transparent)`; hata halesini etkilemez | `--arn-ring` |
+| `--arn-input-border-color-invalid` | `--arn-destructive`; hata + odakta hale de bundan türer (`color-mix(in oklab, … 30%, transparent)`), kenarlıkla aynı renk | `--arn-destructive` |
 | `--arn-input-min-block-size` | `4rem` (yalnız `<textarea>`) | |
 
 Token'sız sabitler: `box-sizing: border-box`, `inline-size: 100%`, `min-inline-size: 0`, `margin: 0`, `font: inherit`, `padding-block: 0` (textarea `calc(var(--arn-spacing) * 2)`), textarea `field-sizing: content` + `resize: vertical`, `[type='search']` `appearance: none`, disabled `opacity: 0.5` + `cursor: not-allowed`, odakta `outline: 3px solid transparent` (forced-colors). Yeni global token yok.
@@ -62,7 +62,7 @@ Token'sız sabitler: `box-sizing: border-box`, `inline-size: 100%`, `min-inline-
 - **Autofill:** `:autofill` / `:-webkit-autofill` kuralı bu PR'da YOK (`arn-field` yüzen etiketiyle gelir). Gerçek autofill davranışı ÖLÇÜLMEDİ.
 - **Mobil:** coarse'ta beş boyut 16px. Chromium'da CDP `Emulation.setTouchEmulationEnabled` `(pointer: coarse)`'u eşleştirdi, beş boyutta hesaplanan 16px ölçüldü; Firefox / WebKit'te çalışma anında emülasyon yok, o test `skip` (neden raporda), kural metni testi üç motorda koşar. iOS'ta ÖLÇÜLMEDİ; xs yüksekliği 24px, coarse'ta gözle kontrol edilecek.
 - **search:** `appearance: none` docs aramasından taşındı. Kuralsız ölçümde de üç motorda search, text ile aynı çıktı (radius, kenarlık, yükseklik, dolgu, zemin: kütüphanenin kenarlık/zemin tanımı yerel görünümü zaten kapatıyor); kural yine de kalır (karar).
-- **textarea:** boş 64px, içerikle büyür (üç motor; spike'taki 200px değeri bu spec'te sabitlenmedi, yalnız "büyür"); boyut yazı ve dolguyu verir, yüksekliği vermez.
+- **textarea:** boş 64px, içerikle büyür (üç motor; spike'taki 200px değeri bu spec'te sabitlenmedi, yalnız "büyür"); boyut yazı ve dolguyu verir, yüksekliği vermez. `field-sizing: content` yüzünden `rows` özniteliği yüksekliği belirlemez; başlangıç yüksekliği `--arn-input-min-block-size` (ya da `min-block-size`) ile verilir.
 - **Kontrast** (`input.contrast.spec.ts`, `--arn-background` / `--arn-card`, açık / koyu): yazı 19.79/19.79, 18.96/17.16; placeholder 4.73/4.73, 7.63/6.91; kenarlık 3.23/3.23, 3.77/3.82; hover 6.01/6.01, 6.69/6.45 (canvas, WebKit kartta 6.53); odak 4.73/4.73, 4.18/3.79; hata 4.76/4.76, 6.84/6.19; salt okunur yazı `--arn-muted` üstünde 18.15 / 14.48. Eşiksiz rapor: salt okunur kenarlık kendi `--arn-muted` dolgusuna açıkta 2.97, koyuda 3.66 (kabul: kenarlık sayfaya karşı `--arn-input` değerinde, dolgu bileşenin içi); odak halesi 1.96/1.96, 1.88/1.87 (değişmez: odağı kenarlığın `--arn-ring`'e geçmesi gösterir). `color-mix(in oklab)` `oklab()` döndürür, paylaşımlı helper okumaz: hover ve hale 8-bit canvas pikseliyle ölçülür (±0.1). Koyu yarı saydam `--arn-input` helper'la ölçülebildi. Disabled muaf.
 
 ## 6. Form uyumu

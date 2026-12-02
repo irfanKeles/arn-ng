@@ -1,18 +1,20 @@
-<div class="field">
-  <label for="forms-email">Email <span class="required" aria-hidden="true">*</span></label>
-  <input
-    arnInput
-    id="forms-email"
-    type="email"
-    autocomplete="email"
-    required
-    [formControl]="email"
-    [attr.aria-invalid]="showError() ? 'true' : null"
-    [attr.aria-describedby]="showError() ? 'forms-email-error' : 'forms-email-hint'"
-  />
-  @if (showError()) {
-    <p id="forms-email-error" class="error">Enter your email address.</p>
-  } @else {
-    <p id="forms-email-hint" class="hint">Leave the field empty and move on to see the error.</p>
-  }
+<div class="input-stack">
+  <div class="field">
+    <label for="forms-email">Email <span class="required" aria-hidden="true">*</span></label>
+    <input
+      arnInput
+      id="forms-email"
+      type="email"
+      autocomplete="email"
+      required
+      [formControl]="email"
+      [attr.aria-invalid]="showError() ? 'true' : null"
+      [attr.aria-describedby]="showError() ? 'forms-email-error' : 'forms-email-hint'"
+    />
+    @if (showError()) {
+      <p id="forms-email-error" class="error">Enter your email address.</p>
+    } @else {
+      <p id="forms-email-hint" class="hint">Leave the field empty and move on to see the error.</p>
+    }
+  </div>
 </div>

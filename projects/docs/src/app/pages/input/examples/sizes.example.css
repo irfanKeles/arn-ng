@@ -2,5 +2,6 @@
 .input-stack {
   display: grid;
   gap: calc(var(--arn-spacing) * 3);
-  max-inline-size: 20rem;
+  inline-size: 20rem;
+  max-inline-size: 100%;
 }

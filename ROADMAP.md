@@ -104,6 +104,9 @@ Her karar, yanında yazan bileşenlere başlamadan ÖNCE verilir. button bu kara
 - `@angular/aria`'nın Angular 22'deki durumu
 - `toSignal`'in `.d.ts` etiketi (yalnız `ToSignalOptions` `@publicApi 20.0` okundu)
 - Docs: Firefox ve WebKit'te bölüm başlığına taşınan odak (fareyle TOC tıklamasında halka çıkıyor mu; `h2:focus` kuralı orada da kapatıyor mu) ve `::selection` vurgusunun iki temada kod bloğunda ve sayfada görünürlüğü. Yalnız Chromium, Chrome ve Edge'de ölçüldü (decisions 2026-11 "Bölüm başlığında odak halkası yok")
+- arnInput gerçek Safari / iOS kontrolü (Playwright WebKit yerine geçmez):
+  - coarse'ta beş boyutun 16px yazısı ve odakta yakınlaşma olmaması; xs yüksekliği 24px (`components/input.md` §5)
+  - devre dışı input'ta iOS Safari'nin kendi opaklık/metin rengi ile çifte soluklaşma kontrolü
 
 ## Ertelenenler
 - `<arn-button>` elemanı (0.1.0'da yok; yalnız `button[arnButton]`, `a[arnButton]`). Gerekçe: sarmalayıcı `type` / `form` / `name` / `value` / `aria-*` / `href` / `disabled`'ı iç elemana iletmek zorunda kalır, bu da erişilebilirlik ve form riski taşır (decisions 2026-11). Yeniden değerlendirme koşulu: somut tüketici ihtiyacı, ayrıca iletilen öznitelik listesinin testle kilitlenmesi. Gelirse sınıf adı ayrı karar (directive `ArnButton` adını aldı)

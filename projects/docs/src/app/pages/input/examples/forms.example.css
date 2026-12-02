@@ -1,8 +1,13 @@
 /* Layout and text of the preview only; the input needs no CSS of its own */
+.input-stack {
+  display: grid;
+  inline-size: 20rem;
+  max-inline-size: 100%;
+}
+
 .field {
   display: grid;
   gap: calc(var(--arn-spacing) * 1.5);
-  max-inline-size: 20rem;
 }
 
 label {

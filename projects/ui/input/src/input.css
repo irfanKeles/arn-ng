@@ -141,16 +141,22 @@
  * Error: aria-invalid="true" (set by the application) or the browser's :user-invalid (after the
  * user has changed the value), unless the application says aria-invalid="false".
  */
-:where(.arn-input[aria-invalid='true']),
-:where(.arn-input:user-invalid:not([aria-invalid='false'])) {
+:where(.arn-input[aria-invalid='true'], .arn-input:user-invalid:not([aria-invalid='false'])) {
   border-color: var(--arn-input-border-color-invalid, var(--arn-destructive));
 }
 
-:where(.arn-input[aria-invalid='true']:focus-visible),
-:where(.arn-input:user-invalid:not([aria-invalid='false']):focus-visible) {
+/* The halo follows the error border color, not the focus ring color */
+:where(
+  .arn-input[aria-invalid='true']:focus-visible,
+  .arn-input:user-invalid:not([aria-invalid='false']):focus-visible
+) {
   border-color: var(--arn-input-border-color-invalid, var(--arn-destructive));
   box-shadow: 0 0 0 var(--arn-ring-width)
-    color-mix(in oklab, var(--arn-input-ring-color, var(--arn-destructive)) 30%, transparent);
+    color-mix(
+      in oklab,
+      var(--arn-input-border-color-invalid, var(--arn-destructive)) 30%,
+      transparent
+    );
 }
 
 /* Disabled: the native attribute (also inside a disabled fieldset) */
