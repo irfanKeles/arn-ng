@@ -42,7 +42,7 @@
 
 ## Yerel input/textarea direktifi (`arnInput`)
 
-Ölçüm: arnInput spike'ı (dal `docs/input-spike`, geçici probe, Angular 22.2.x; Chromium, Firefox, WebKit (Playwright)). Karar: [decisions/2026-11.md](../decisions/2026-11.md) "arnInput ölçüm spike'ı". Aşağıdaki her hücre üç motorda ve `<input>` / `<textarea>`'da aynı.
+Ölçüm: arnInput spike'ı (dal `docs/input-spike`, geçici probe, Angular 22.2.x; Chromium, Firefox, WebKit (Playwright)); tablo input PR'ında (dal `feat/input`) gerçek `ArnInput` ile `input.forms.spec.ts`'te kilitlendi. Karar: [decisions/2026-11.md](../decisions/2026-11.md) "arnInput ölçüm spike'ı". Aşağıdaki her hücre üç motorda ve `<input>` / `<textarea>`'da aynı.
 
 - Yukarıdaki doğrulama tablosunun satır 3 ve 5'i FVC (özel kontrol) içindir; arnInput için geçerli değil. Yerel elemanda klasik yollar `DefaultValueAccessor` üzerinden çalışır, statik doğrulayıcı öznitelikleri devreye girer.
 
@@ -54,12 +54,12 @@
 | Host'ta `ng-*` sınıfları | Yok | Var | Var | Var |
 | Host'ta `aria-invalid` | Yazılmaz | Yazılmaz | Yazılmaz | Yazılmaz |
 | Statik `required` | Derlenmez (`NG8022`); şemadaki `required(s)` native `required`'ı yazar | Doğrulama üretir | Doğrulama üretir | Doğrulama üretir |
-| `[required]` binding | Derlenmez (`NG8022`) | Doğrulama üretir (M3-A: `required` input'lu probe ile ölçüldü; boş direktifle ÖLÇÜLMEDİ) | ÖLÇÜLMEDİ | ÖLÇÜLMEDİ |
+| `[required]` binding | Derlenmez (`NG8022`) | Doğrulama üretir, native `required` bağlamayı izler (gerçek ArnInput, input PR, `input.forms.spec.ts`) | Aynı (ölçüldü) | Aynı (ölçüldü) |
 
 - Durum okuma (M3): direktif `required` input'u tanımlarsa `[required]` bağlamasını yutar, native `required` yazılmaz (`el.required` false); bu yüzden tanımlanmaz. `required` ve `aria-invalid` DOM'dan (MutationObserver) okunur: statik öznitelik, `[required]` ve `RequiredValidator`'ın yazdığı öznitelik görünür. TS'teki `Validators.required` DOM'a yazmaz (öznitelik yok, `el.required` false).
 - "Boş mu" `input` olayıyla izlenemez: programatik yazımı (`setValue`, `[formField]` modeli, `ngModel`) kaçırır. `:placeholder-shown` (`placeholder=" "`) programatik yazımda da doğru sonuç verir.
 - `aria-invalid` çakışması: direktif host'ta `[attr.aria-invalid]` bağlarsa ilk render'da tüketicinin statik değerini ve `[attr.aria-invalid]` bağlamasını ezer; sonra son yazan kazanır; direktif `null` verirse tüketicinin statik özniteliği silinir. arnInput `aria-invalid` yazmaz.
-- `:user-invalid` (M5, `required` + boş): yalnız focus+blur eşleşmez; yaz+sil, odak içerideyken eşleşmez; yaz+sil+blur eşleşir. `aria-invalid` (`true` / `false`) sonucu değiştirmez. `Validators.required` ile eşleşmez (çıkarım: native `required` yok). `[aria-invalid=true], :user-invalid:not([aria-invalid=false])` birleşimi ÖLÇÜLMEDİ.
+- `:user-invalid` (M5, `required` + boş): yalnız focus+blur eşleşmez; yaz+sil, odak içerideyken eşleşmez; yaz+sil+blur eşleşir. `aria-invalid` (`true` / `false`) sonucu değiştirmez. `Validators.required` ile eşleşmez (çıkarım: native `required` yok). `[aria-invalid=true], :user-invalid:not([aria-invalid=false])` birleşimi input PR'ında üç motorda ölçüldü ve kilitli (`input.spec.ts`; ayrıntı `components/input.md` §5).
 - NgControl (M6, yalnız ölçüm; "`NgControl` enjekte edilmez" geçerli): `inject(NgControl, {self, optional})` dört yolda gelir (`[formField]`'da `InteropNgControl`), `invalid` / `touched` / `errors` okunur. Import FESM'e `@angular/forms` import'u koyar; peer listesinde forms yokken ng-packagr uyarı vermez.
 
 ## Erişilebilirlik (a11y) — her bileşende zorunlu (eski §8)
