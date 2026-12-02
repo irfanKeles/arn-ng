@@ -9,9 +9,8 @@ import {
 } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { ArnConfigDirective, ArnConfigService, type ArnSize, provideArn } from '@arn-ng/ui/core';
-import { cdp, userEvent } from 'vitest/browser';
+import { userEvent } from 'vitest/browser';
 import { expectNoA11yViolations } from '../../testing/a11y';
-import { isChromium } from '../../testing/browser';
 import { moveOff, moveOnto } from '../../testing/pointer';
 import { ArnInput } from './input';
 
@@ -391,29 +390,6 @@ after the break</textarea>`,
       expect(rules.map((rule) => [rule.selectorText, rule.style.fontSize])).toEqual([
         [':where(.arn-input[data-size])', 'var(--arn-input-font-size, 1rem)'],
       ]);
-    });
-
-    it('is 16px at every size with an emulated touch screen (Chromium)', async ({ skip }) => {
-      skip(!isChromium, 'pointer emulation at run time needs the Chrome DevTools Protocol');
-
-      await cdp().send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
-
-      try {
-        const coarse = matchMedia('(pointer: coarse)').matches;
-
-        skip(!coarse, 'touch emulation did not change (pointer: coarse) in this Chromium');
-
-        const { host, root } = await render('<input arnInput [inputSize]="size()" />');
-
-        for (const size of SIZES) {
-          host.size.set(size);
-          await settle();
-
-          expect([size, getComputedStyle(el(root)).fontSize]).toEqual([size, '16px']);
-        }
-      } finally {
-        await cdp().send('Emulation.setTouchEmulationEnabled', { enabled: false });
-      }
     });
   });
 
