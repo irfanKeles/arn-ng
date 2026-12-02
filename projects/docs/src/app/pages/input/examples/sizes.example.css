@@ -1,0 +1,7 @@
+/* Layout of the preview only; the inputs are full width and need no CSS of their own */
+.input-stack {
+  display: grid;
+  gap: calc(var(--arn-spacing) * 3);
+  inline-size: 20rem;
+  max-inline-size: 100%;
+}

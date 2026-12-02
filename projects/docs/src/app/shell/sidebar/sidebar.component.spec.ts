@@ -191,20 +191,36 @@ describe('SidebarComponent', () => {
       expect(query(element, '[role="search"]').querySelector('a')).toBeNull();
     });
 
-    it('is a bordered control sized like the links, with a border of at least 3:1', async () => {
-      const style = getComputedStyle(input());
+    it('is an arnInput (sm) as tall as the links, with the --arn-input border of at least 3:1', async () => {
+      const field = input();
       const link = getComputedStyle(query(element, '.docs-nav-link'));
+      /** A color expression resolved where the field is. */
+      const resolve = (expression: string): string => {
+        const probe = document.createElement('span');
 
-      expect(style.boxSizing).toBe('border-box');
-      expect(style.minBlockSize).toBe(link.minBlockSize);
+        probe.style.color = expression;
+        field.parentElement?.appendChild(probe);
+
+        const color = getComputedStyle(probe).color;
+
+        probe.remove();
+
+        return color;
+      };
+
+      expect(field.classList.contains('arn-input')).toBe(true);
+      expect(field.getAttribute('data-size')).toBe('sm');
+      expect(getComputedStyle(field).boxSizing).toBe('border-box');
+      expect(field.getBoundingClientRect().height).toBe(parseFloat(link.minBlockSize));
 
       for (const colorScheme of ['light', 'dark'] as const) {
         TestBed.inject(ArnConfigService).update({ colorScheme });
         await fixture.whenStable();
 
-        const current = getComputedStyle(input());
-        const ratio = contrastRatio(current.borderTopColor, current.backgroundColor);
+        const border = getComputedStyle(field).borderTopColor;
+        const ratio = contrastRatio(border, resolve('var(--arn-background)'));
 
+        expect(border).toBe(resolve('var(--arn-input)'));
         expect(`${colorScheme}: ${String(ratio >= 3)}`).toBe(`${colorScheme}: true`);
       }
     });

@@ -1,8 +1,10 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
+import { ArnBadge } from '@arn-ng/ui/badge';
 import { ArnButton } from '@arn-ng/ui/button';
 import { ArnConfigService, provideArn } from '@arn-ng/ui/core';
+import { ArnInput } from '@arn-ng/ui/input';
 import { ARN_MESSAGES_TR } from '@arn-ng/ui/locales/tr';
 import { ArnRippleDirective } from '@arn-ng/ui/ripple';
 import { expectNoA11yViolations } from '../../../../../ui/testing/a11y';
@@ -188,6 +190,8 @@ describe('InstallationPageComponent', () => {
       expect(ArnConfigService).toBeDefined();
       expect(ArnRippleDirective).toBeDefined();
       expect(ArnButton).toBeDefined();
+      expect(ArnBadge).toBeDefined();
+      expect(ArnInput).toBeDefined();
       expect(ARN_MESSAGES_TR.common?.cancel).toBe('Vazgeç');
     });
   });

@@ -43,7 +43,7 @@ Kapsam yalnızca CSS'tir. `size` / `density` TS tipleri (`ArnSize`, `ArnDensity`
 - Density yalnızca yükseklik ve `padding-inline`'a uygulanır. Yazı, ikon ve gap'e uygulanmaz.
 - Yükseklik yedeği `max()`'li değerdir; taban yalnızca yüksekliğe uygulanır.
 - Radius yedeği `--arn-radius`'tan hesaplanır; `--arn-radius-md` KULLANILMAZ (container'da tabanı izlemez).
-- Kenarlıklı host `box-sizing: border-box` olmalı: `content-box`'ta kenarlık yüksekliğe eklenir (1px kenarlıkla md 36 → 38px; Theming sayfasının ölçen örneği yakaladı, 3c). Button bunu yazar (spec'te sınanır); input da yazacak.
+- Kenarlıklı host `box-sizing: border-box` olmalı: `content-box`'ta kenarlık yüksekliğe eklenir (1px kenarlıkla md 36 → 38px; Theming sayfasının ölçen örneği yakaladı, 3c). Button ve input bunu yazar (ikisinde de spec'te sınanır).
 
 ## 3. Token'lar
 
@@ -102,7 +102,7 @@ Yok.
 - xs-lg değerleri birebir shadcn. Ad sapması: `default` → `md`.
 - **`xl` bizim ekimiz** (shadcn'de yok). Yükseklik 3rem (`h-12`). Padding 2rem: shadcn adımları 2 → 3 → 4 → 6, sıradaki 8; padding/yükseklik oranı 0.33 → 0.67 tekdüze artar. Yazı 1rem: 48px'te 14px küçük kalır. İkon 1.25rem: ikon/yükseklik oranı (0.42) md-lg bandında (0.44-0.40). Gap 0.5rem: shadcn `default`'tan sonra büyütmüyor.
 - **Density bizim ekimiz**; shadcn'de yok.
-- shadcn input'ta boyut varyantı yok (`h-9 px-3 text-base md:text-sm`). md'de input padding'i (0.75rem) kontrol token'ından (1rem) farklı; input kendi token'ında sapma olarak çözer (Faz 4).
+- shadcn input'ta boyut varyantı yok (`h-9 px-3 text-base md:text-sm`). md'de shadcn input padding'i (0.75rem) kontrol token'ından (1rem) farklı; arnInput kontrol token'ını kullanır (1rem, sapma yok; [input.md](input.md)).
 - shadcn ikonlu butonda padding'i daraltır (`has-[>svg]:px-3`) ve `icon-*` boyutları var. Button'da daraltma yok; `icon-*` yerine `iconOnly` (kare, `aspect-ratio: 1`) her boyutta ([button.md](button.md)).
 - Boyut seçicisi tüketicinin tek sınıflı override'ından özgül olmasın diye button kuralları `:where()` içinde (özgüllük 0); spec sınar.
 - **Dosya yeri:** ayrı CSS dosyası reddedildi (ikinci `exports`/import, unutulursa sıfır yükseklik). `theme.css` içinde.

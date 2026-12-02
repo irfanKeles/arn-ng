@@ -164,6 +164,23 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
         loadComponent: () =>
           import('../pages/badge/badge-page.component').then((m) => m.BadgePageComponent),
       },
+      {
+        slug: 'input',
+        title: 'Input',
+        sections: [
+          { id: 'import', heading: 'Import' },
+          { id: 'sizes', heading: 'Sizes' },
+          { id: 'disabled-read-only-and-invalid', heading: 'Disabled, read-only and invalid' },
+          { id: 'types', heading: 'Types' },
+          { id: 'label-hint-and-error', heading: 'Label, hint and error' },
+          { id: 'forms', heading: 'Forms' },
+          { id: 'accessibility', heading: 'Accessibility' },
+          { id: 'api', heading: 'API' },
+          { id: 'styling', heading: 'Styling' },
+        ],
+        loadComponent: () =>
+          import('../pages/input/input-page.component').then((m) => m.InputPageComponent),
+      },
     ],
   },
   {

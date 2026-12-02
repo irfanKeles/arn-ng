@@ -35,10 +35,10 @@ summary {
 }
 
 /*
- * arnButton and a link badge draw their own ring; their rules have no specificity, so the site's
- * must leave them alone
+ * arnButton, a link badge and arnInput draw their own ring; their rules have no specificity, so
+ * the site's must leave them alone
  */
-:focus-visible:not(.arn-button, .arn-badge) {
+:focus-visible:not(.arn-button, .arn-badge, .arn-input) {
   outline: var(--arn-ring-width) solid var(--arn-ring);
   outline-offset: calc(var(--arn-spacing) / 2);
 }

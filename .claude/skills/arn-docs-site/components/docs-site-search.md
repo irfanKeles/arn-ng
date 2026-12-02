@@ -24,7 +24,7 @@
   - Boş kalan kategori gizlenir.
   - Sorgu yokken liste bugünkü gibidir; bölüm görünmez.
 - **Durum:** `SidebarComponent`'te `query` signal'i; kalıcı değil (yenilemede sıfırlanır), gezintide ve çekmece kapanıp açılınca korunur. `DocsSettingsService`'e girmez (o yalnız `ArnConfig` seçimlerini saklar).
-- **Yerel `<input type="search">`:** kütüphanede Faz 4'e kadar input yok; docs olmayan bir bileşeni taklit etmez. Faz 4'te `arnInput`'a geçer (ROADMAP).
+- **`<input arnInput inputSize="sm" type="search">`:** Faz 4'e kadar yerel `<input>`'tu; input PR'ında (dal `feat/input`) `arnInput`'a geçti (decisions 2026-11 "ArnInput uygulaması" (10)). `#searchInput` bileşen host'unda olduğu için `viewChild(..., { read: ElementRef })`.
 
 ## 3. Eşleşme (`normalizeForSearch`)
 
@@ -39,7 +39,7 @@ Sıra: NFD → `\p{M}` sil → `toLowerCase()` → `ı` → `i` → boşlukları
 
 ## 4. Token'lar
 
-Yok. Yalnız `--arn-*`: input kenarlığı `--arn-muted-foreground` (spec iki temada ≥3:1 hesaplar). `--arn-input` henüz kullanılmaz: eski değeri açık temada beyaz üstünde 1.26:1'di; 2026-11'de ≥3:1'e yükseltildi (karar verildi, [decisions/2026-11.md](../../arn-ui-library/decisions/2026-11.md)). Arama Faz 4'te `arnInput`'a geçerken kenarlığı `--arn-input` olur. Yükseklik bağlantılarla aynı ifade (`max(--arn-control-min-size, sm × density)`), `box-sizing: border-box`. Etiket bağlantıdan renkle ayrılamaz (bağlantılar da `--arn-muted-foreground`): `--arn-text-xs` + `--arn-font-weight-medium`, hover ve imleç yok.
+Yok. Alanın görünümü (yükseklik `sm`, dolgu, kenarlık `--arn-input`, radius, odak halkası, placeholder, `appearance: none`) `arnInput`'tan gelir; docs CSS'i yalnız `flex-grow: 1` ve `inline-size: auto` yazar. Spec: `arn-input` sınıfı, `data-size="sm"`, `box-sizing: border-box`, yükseklik bağlantıların `min-block-size`'ına eşit, kenarlık `--arn-input` ve iki temada `--arn-background`'a ≥3:1 (zemin şeffaf). Etiket bağlantıdan renkle ayrılamaz (bağlantılar da `--arn-muted-foreground`): `--arn-text-xs` + `--arn-font-weight-medium`, hover ve imleç yok.
 
 ## 5. Davranış ve a11y
 
@@ -73,7 +73,7 @@ Yok (form değil; `<input>` bir forma bağlı değil, Enter bir şey göndermez)
 |---|---|
 | `nav/docs-search.spec.ts` | Normalizasyon; `İnstallation`, `ınstallatıon`, `DENSİTY`, `densíty` gerçek nav'da; sıranın neden gerektiği (yalnız küçültme ve "silme önce" U+0307 bırakır); alt dize, AND, sıra ve kategoriler, etiket sayfası, boş kategori, sonuç yok, boş sorgu; `resultCount` |
 | `nav/docs-nav-sections.spec.ts` | Her sayfanın `sections`'ı render edilenle aynı, id'ler benzersiz |
-| `shell/sidebar/…spec.ts` | Mevcutlar (başlıklar `text()` ile: Prettier satırlara böldü) + `role="search"` nav'ın kardeşi; etiket; `box-sizing`, `min-block-size` bağlantıyla eşit, kenarlık iki temada ≥3:1; çarpı kuralı CSS metninde (`getComputedStyle` bu pseudo-element'i okuyamıyor: kural silinince de geçiyordu, denendi); filtre, etiket (`SPAN`, `<a>` içinde değil, `cursor: auto`), etikette `aria-current`; duyurulan sayı = `<a>` sayısı; sonuç yok; status hep DOM'da; temizle; Escape (dolu, boş, `isComposing`); `sectionSelected` düz / değiştiricili; sonuçsuzken `focusFirstLink` → input; axe dört mod × (boş, sonuçlu, sonuçsuz) |
+| `shell/sidebar/…spec.ts` | Mevcutlar (başlıklar `text()` ile: Prettier satırlara böldü) + `role="search"` nav'ın kardeşi; etiket; `arn-input` / `data-size="sm"`, `box-sizing`, yükseklik bağlantının `min-block-size`'ına eşit, kenarlık `--arn-input` ve iki temada ≥3:1; çarpı kuralı CSS metninde (`getComputedStyle` bu pseudo-element'i okuyamıyor: kural silinince de geçiyordu, denendi); filtre, etiket (`SPAN`, `<a>` içinde değil, `cursor: auto`), etikette `aria-current`; duyurulan sayı = `<a>` sayısı; sonuç yok; status hep DOM'da; temizle; Escape (dolu, boş, `isComposing`); `sectionSelected` düz / değiştiricili; sonuçsuzken `focusFirstLink` → input; axe dört mod × (boş, sonuçlu, sonuçsuz) |
 | `app.component.spec.ts` | Aynı sayfa / başka sayfa × (dar: çekmece kapanır, `inert` yok, odak başlıkta; geniş: odak başlıkta); sonuçsuz sorgu çekmece kapat-aç → odak arama alanında; çekmece açıkken Escape (dolu: açık, `isComposing`: açık, boş: kapanır); 320px; axe dört mod × çekmece açık + arama |
 
 Mutasyonla denendi: fragment odağı ve `isComposing` `stopPropagation`'ı kaldırılınca tam dört test düştü.

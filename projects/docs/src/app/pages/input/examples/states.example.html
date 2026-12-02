@@ -1,0 +1,25 @@
+<div class="input-stack">
+  <div class="field">
+    <label for="states-disabled">Disabled</label>
+    <input arnInput id="states-disabled" value="Not editable" autocomplete="off" disabled />
+  </div>
+
+  <div class="field">
+    <label for="states-readonly">Read-only</label>
+    <input arnInput id="states-readonly" value="ORD-1042" autocomplete="off" readonly />
+  </div>
+
+  <div class="field">
+    <label for="states-invalid">Invalid</label>
+    <input
+      arnInput
+      id="states-invalid"
+      type="email"
+      value="ada@"
+      autocomplete="off"
+      aria-invalid="true"
+      aria-describedby="states-invalid-error"
+    />
+    <p id="states-invalid-error" class="error">Enter an email address such as ada@example.com.</p>
+  </div>
+</div>

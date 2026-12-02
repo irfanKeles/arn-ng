@@ -1,0 +1,31 @@
+<div class="input-stack">
+  <!-- A hint: linked with aria-describedby, read after the name -->
+  <div class="field">
+    <label for="field-project">
+      Project name <span class="required" aria-hidden="true">*</span>
+    </label>
+    <input
+      arnInput
+      id="field-project"
+      autocomplete="off"
+      required
+      aria-describedby="field-project-hint"
+    />
+    <p id="field-project-hint" class="hint">3 to 20 letters or digits.</p>
+  </div>
+
+  <!-- An error: it takes the place of the hint, under the same aria-describedby -->
+  <div class="field">
+    <label for="field-email">Email <span class="required" aria-hidden="true">*</span></label>
+    <input
+      arnInput
+      id="field-email"
+      type="email"
+      value="ada@"
+      required
+      aria-invalid="true"
+      aria-describedby="field-email-error"
+    />
+    <p id="field-email-error" class="error">Enter an email address such as ada@example.com.</p>
+  </div>
+</div>
