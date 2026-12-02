@@ -13,27 +13,13 @@
   align-items: center;
 }
 
-/* Bordered host: border-box, or the border adds to the height (no reset in the library) */
+/*
+ * The field is arnInput (sm): height, padding, border (--arn-input), radius, focus ring and
+ * placeholder come from the library. Only its place in the row is set here.
+ */
 .docs-search-input {
-  box-sizing: border-box;
   flex-grow: 1;
-  min-inline-size: 0;
-  min-block-size: max(
-    var(--arn-control-min-size),
-    calc(var(--arn-control-height-sm) * var(--arn-density))
-  );
-  padding-inline: calc(var(--arn-control-padding-inline-sm) * var(--arn-density));
-  border: var(--arn-border-width) solid var(--arn-muted-foreground);
-  border-radius: calc(var(--arn-radius) * 0.8);
-  background: var(--arn-background);
-  color: var(--arn-foreground);
-  font: inherit;
-  font-size: var(--arn-text-sm);
-  appearance: none;
-}
-
-.docs-search-input::placeholder {
-  color: var(--arn-muted-foreground);
+  inline-size: auto;
 }
 
 /* One clear button in every browser: ours */

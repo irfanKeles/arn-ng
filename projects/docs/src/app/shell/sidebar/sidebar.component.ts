@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { ArnInput } from '@arn-ng/ui/input';
 import type { DocsNavCategory, DocsNavPage, DocsNavSection } from '../../nav/docs-nav';
 import { normalizeForSearch, resultCount, searchNav } from '../../nav/docs-search';
 import { isPlainClick } from '../../toc/focus-section';
@@ -28,14 +29,20 @@ export interface DocsSectionSelection {
  */
 @Component({
   selector: 'docs-sidebar',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [ArnInput, RouterLink, RouterLinkActive],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SidebarComponent {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>('searchInput');
+  private readonly searchInput = viewChild.required<string, ElementRef<HTMLInputElement>>(
+    'searchInput',
+    {
+      // The field is an ArnInput host: without read, the query returns the component
+      read: ElementRef,
+    },
+  );
   private readonly router = inject(Router);
   /** The path of the current page, without query or fragment. */
   private readonly path = signal(pathOf(this.router.url));

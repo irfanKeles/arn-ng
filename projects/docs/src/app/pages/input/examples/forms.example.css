@@ -1,0 +1,29 @@
+/* Layout and text of the preview only; the input needs no CSS of its own */
+.field {
+  display: grid;
+  gap: calc(var(--arn-spacing) * 1.5);
+  max-inline-size: 20rem;
+}
+
+label {
+  font-size: var(--arn-text-sm);
+  font-weight: var(--arn-font-weight-medium);
+}
+
+.required {
+  color: var(--arn-destructive);
+}
+
+.hint,
+.error {
+  margin: 0;
+  font-size: var(--arn-text-sm);
+}
+
+.hint {
+  color: var(--arn-muted-foreground);
+}
+
+.error {
+  color: var(--arn-destructive);
+}

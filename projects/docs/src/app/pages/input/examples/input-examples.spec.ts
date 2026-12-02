@@ -1,0 +1,147 @@
+import type { Type } from '@angular/core';
+import { userEvent } from 'vitest/browser';
+import { expectNoA11yViolations } from '../../../../../../ui/testing/a11y';
+import { resetDocument } from '../../../testing/dom';
+import { A11Y_MODES, renderExample } from '../../../testing/render-example';
+import { InputFieldExampleComponent } from './field.example';
+import { InputFormsExampleComponent } from './forms.example';
+import { InputSizesExampleComponent } from './sizes.example';
+import { InputStatesExampleComponent } from './states.example';
+import { InputTypesExampleComponent } from './types.example';
+
+/** Every element the example styles as an input, in document order. */
+function fields(element: Element): (HTMLInputElement | HTMLTextAreaElement)[] {
+  return Array.from(element.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('.arn-input'));
+}
+
+function byId(element: Element, id: string): HTMLInputElement {
+  const found = element.querySelector<HTMLInputElement>(`#${id}`);
+
+  if (!found) {
+    throw new Error(`Expected #${id}`);
+  }
+
+  return found;
+}
+
+const EXAMPLES: readonly [name: string, type: Type<unknown>][] = [
+  ['sizes', InputSizesExampleComponent],
+  ['states', InputStatesExampleComponent],
+  ['types', InputTypesExampleComponent],
+  ['field', InputFieldExampleComponent],
+  ['forms', InputFormsExampleComponent],
+];
+
+describe('Input examples', () => {
+  afterEach(() => {
+    resetDocument(document);
+  });
+
+  describe('sizes', () => {
+    it('shows the five sizes, each taller than the one before, all named', async () => {
+      const { element } = await renderExample(InputSizesExampleComponent);
+      const all = fields(element);
+      const heights = all.map((field) => field.getBoundingClientRect().height);
+
+      expect(all.map((field) => field.getAttribute('data-size'))).toEqual([
+        'xs',
+        'sm',
+        'md',
+        'lg',
+        'xl',
+      ]);
+      expect(new Set(heights).size).toBe(5);
+      expect(heights).toEqual([...heights].sort((a, b) => a - b));
+      expect(all.every((field) => field.getAttribute('aria-label'))).toBe(true);
+    });
+
+    it('keeps the smallest one at 24px in compact density', async () => {
+      const { element } = await renderExample(InputSizesExampleComponent, { density: 'compact' });
+
+      expect(fields(element)[0]?.getBoundingClientRect().height).toBe(24);
+    });
+  });
+
+  describe('states', () => {
+    it('shows a disabled, a read-only and an invalid field with its error linked', async () => {
+      const { element } = await renderExample(InputStatesExampleComponent);
+      const invalid = byId(element, 'states-invalid');
+
+      expect(byId(element, 'states-disabled').disabled).toBe(true);
+      expect(byId(element, 'states-readonly').readOnly).toBe(true);
+      expect(invalid.getAttribute('aria-invalid')).toBe('true');
+      expect(byId(element, invalid.getAttribute('aria-describedby') ?? '').textContent).toContain(
+        'Enter an email address',
+      );
+    });
+  });
+
+  describe('types', () => {
+    it('shows text, email, password, search and a textarea that keeps its content', async () => {
+      const { element } = await renderExample(InputTypesExampleComponent);
+      const all = fields(element);
+
+      expect(
+        all.map((field) => (field instanceof HTMLTextAreaElement ? 'textarea' : field.type)),
+      ).toEqual(['text', 'email', 'password', 'search', 'textarea']);
+      expect(byId(element, 'types-notes').value).toBe('The field grows with its text.');
+    });
+  });
+
+  describe('field', () => {
+    it('links the hint and the error, marks the asterisk decorative and the field required', async () => {
+      const { element } = await renderExample(InputFieldExampleComponent);
+
+      for (const field of fields(element)) {
+        expect(field.required).toBe(true);
+        expect(element.querySelector(`label[for="${field.id}"]`)).not.toBeNull();
+        expect(
+          element.querySelector(`#${field.getAttribute('aria-describedby') ?? ''}`),
+        ).not.toBeNull();
+      }
+
+      const stars = Array.from(element.querySelectorAll('.required'));
+
+      expect(stars.length).toBe(2);
+      expect(stars.every((star) => star.getAttribute('aria-hidden') === 'true')).toBe(true);
+      expect(byId(element, 'field-email').getAttribute('aria-invalid')).toBe('true');
+    });
+  });
+
+  describe('forms', () => {
+    it('shows the error with aria-invalid once the empty required field is left, and drops it when filled', async () => {
+      const { fixture, element } = await renderExample(InputFormsExampleComponent);
+      const input = byId(element, 'forms-email');
+
+      expect(input.required).toBe(true);
+      expect(input.hasAttribute('aria-invalid')).toBe(false);
+      expect(input.getAttribute('aria-describedby')).toBe('forms-email-hint');
+
+      input.focus();
+      input.blur();
+      await fixture.whenStable();
+
+      expect(input.getAttribute('aria-invalid')).toBe('true');
+      expect(input.getAttribute('aria-describedby')).toBe('forms-email-error');
+      expect(byId(element, 'forms-email-error').textContent).toContain('Enter your email address.');
+
+      await userEvent.fill(input, 'ada@example.com');
+      await fixture.whenStable();
+
+      expect(input.hasAttribute('aria-invalid')).toBe(false);
+      expect(element.querySelector('#forms-email-error')).toBeNull();
+    });
+  });
+
+  for (const [name, type] of EXAMPLES) {
+    describe(`${name}: accessibility`, () => {
+      for (const mode of A11Y_MODES) {
+        it(`has no violations in ${mode.name} mode`, async () => {
+          const { element } = await renderExample(type, mode.config);
+
+          await expectNoA11yViolations(element);
+        });
+      }
+    });
+  }
+});

@@ -118,6 +118,7 @@ describe('AppComponent', () => {
         'Accessibility',
         'Button',
         'Badge',
+        'Input',
         'Ripple',
       ]);
     });
@@ -669,7 +670,7 @@ describe('AppComponent', () => {
         `header a, header button, header select, ${SIDEBAR_NAV} a`,
       );
 
-      expect(targets.length).toBe(14);
+      expect(targets.length).toBe(15);
 
       for (const target of Array.from(targets)) {
         expect(target.getBoundingClientRect().height).toBeGreaterThanOrEqual(minimum);

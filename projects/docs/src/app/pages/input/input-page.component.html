@@ -1,0 +1,203 @@
+<h1>Input</h1>
+
+<p class="docs-lead">
+  <code>arnInput</code> styles a native <code>&lt;input&gt;</code> or <code>&lt;textarea&gt;</code>.
+  The element stays what it is: <code>type</code>, <code>name</code>, <code>autocomplete</code>,
+  <code>required</code>, every <code>aria-*</code> attribute and the form directives work as they
+  always do.
+</p>
+
+<docs-section sectionId="import" heading="Import">
+  <docs-code-block [code]="importCode" language="typescript" label="Import" />
+
+  <p>
+    The styles come with the component; the tokens they read are part of the theme file, which the
+    application adds once.
+  </p>
+
+  <docs-code-block [code]="themeCode" language="css" label="Theme" />
+
+  <p>
+    There is no <code>&lt;arn-input&gt;</code> element: put the attribute on the native element. The
+    field is full width; to make it narrower, a class of your own is enough (the library rules have
+    zero specificity).
+  </p>
+</docs-section>
+
+<docs-section sectionId="sizes" heading="Sizes">
+  <p>
+    Five sizes with <code>inputSize</code>, the same heights as the button so the two line up in a
+    row. Without it the field follows the <code>size</code> configuration, <code>md</code> by
+    default. The input is not named <code>size</code>: that is the native attribute of
+    <code>&lt;input&gt;</code> (its width in characters), and it keeps working.
+  </p>
+
+  <docs-example [html]="sizes.html" [ts]="sizes.ts" [css]="sizes.css">
+    <docs-input-sizes-example />
+  </docs-example>
+
+  <p>
+    Compact density makes the field shorter and its padding smaller, never below 24px. The text is
+    14px (12px at <code>xs</code>, 16px at <code>xl</code>); on a touch screen every size is 16px,
+    because iOS Safari zooms in on a field with smaller text when it gets focus.
+  </p>
+</docs-section>
+
+<docs-section sectionId="disabled-read-only-and-invalid" heading="Disabled, read-only and invalid">
+  <p>
+    All three are native attributes. <code>disabled</code> makes the field half opaque and takes it
+    out of the tab order. <code>readonly</code> gives it a muted fill; the value can still be
+    focused, selected and copied. A field shows as invalid with <code>aria-invalid="true"</code>, or
+    once the browser's <code>:user-invalid</code> matches: after the user has changed the value and
+    left the field. <code>aria-invalid="false"</code> keeps the normal look.
+  </p>
+
+  <docs-example [html]="states.html" [ts]="states.ts" [css]="states.css">
+    <docs-input-states-example />
+  </docs-example>
+
+  <p>
+    The red border is not the only sign of an error: say what is wrong in text, as the example does,
+    and link the text with <code>aria-describedby</code>.
+  </p>
+</docs-section>
+
+<docs-section sectionId="types" heading="Types">
+  <p>
+    <code>text</code>, <code>email</code>, <code>password</code> and <code>search</code>, and
+    <code>&lt;textarea&gt;</code>. A search field looks like a text field. A textarea is 4rem high
+    when empty, grows with its content and can be resized vertically; its text content stays as
+    written. <code>number</code>, <code>date</code> and <code>file</code> are not styled for yet.
+  </p>
+
+  <docs-example [html]="types.html" [ts]="types.ts" [css]="types.css">
+    <docs-input-types-example />
+  </docs-example>
+</docs-section>
+
+<docs-section sectionId="label-hint-and-error" heading="Label, hint and error">
+  <p>
+    The library has no field wrapper yet; the markup below is all that is needed. Every field has a
+    <code>&lt;label for&gt;</code> (a placeholder is not a label). A hint is linked with
+    <code>aria-describedby</code>. An error takes the place of the hint, under the same
+    <code>aria-describedby</code>, with <code>aria-invalid="true"</code> on the field. The red
+    <code>*</code> is decoration, hidden with <code>aria-hidden="true"</code>: the
+    <code>required</code> attribute is what tells assistive technology.
+  </p>
+  <p>
+    Every field needs a name. The simplest is a <code>&lt;label for&gt;</code> with a matching
+    <code>id</code>. Ids must be unique on the page, so in repeated markup bind them (<code
+      >[id]="'email-' + i"</code
+    >, and the same for the hint) or wrap the field in the label (<code
+      >&lt;label&gt;Name &lt;input arnInput /&gt;&lt;/label&gt;</code
+    >), which needs no id. A hint or an error still needs an id for <code>aria-describedby</code>.
+  </p>
+
+  <docs-example [html]="field.html" [ts]="field.ts" [css]="field.css">
+    <docs-input-field-example />
+  </docs-example>
+</docs-section>
+
+<docs-section sectionId="forms" heading="Forms">
+  <p>
+    The element is a native field, so the four form paths of <code>&#64;angular/forms</code> work on
+    it without anything from the library: signal forms (<code>[formField]</code>),
+    <code>[formControl]</code>, <code>formControlName</code> and <code>[(ngModel)]</code>. Each
+    moves the value both ways, writes the native <code>disabled</code> when the form disables the
+    control and marks the control touched on blur.
+  </p>
+
+  <docs-code-block [code]="formsCode" language="html" label="The four form paths" />
+
+  <ul>
+    <li>
+      <strong>Use the <code>required</code> attribute.</strong> On the classic paths it gives the
+      validation and the native required state, which assistive technology and
+      <code>:user-invalid</code> read. <code>Validators.required</code> in TypeScript validates too,
+      but writes nothing to the element. With signal forms, <code>required()</code> in the schema
+      writes the native attribute; a static attribute next to <code>[formField]</code> does not
+      compile.
+    </li>
+    <li>
+      <strong>No form path writes <code>aria-invalid</code>.</strong> Bind it yourself, as the
+      example does: <code>[attr.aria-invalid]</code> while the control is invalid and touched.
+    </li>
+    <li>
+      <strong>Do not rely on <code>ng-invalid</code>.</strong> The classic paths add the
+      <code>ng-*</code> classes, signal forms do not; the input's error look reads
+      <code>aria-invalid</code> and <code>:user-invalid</code> only.
+    </li>
+  </ul>
+
+  <docs-example [html]="forms.html" [ts]="forms.ts" [css]="forms.css">
+    <docs-input-forms-example />
+  </docs-example>
+</docs-section>
+
+<docs-section sectionId="accessibility" heading="Accessibility">
+  <docs-table [view]="keys" />
+
+  <ul>
+    <li>
+      <strong>Native element.</strong> The field keeps its native role and keyboard; the component
+      adds no <code>role</code>, no <code>aria-*</code> and no <code>required</code>.
+    </li>
+    <li>
+      <strong>Name.</strong> Give every field a <code>&lt;label for&gt;</code>, or
+      <code>aria-label</code> when there is no visible label (a search field in a toolbar).
+    </li>
+    <li>
+      <strong>Focus.</strong> On focus the border takes <code>--arn-ring</code> and a 3px halo shows
+      around it; on a text field the browser shows it for mouse focus too. In forced-colors mode an
+      outline in the system color takes its place.
+    </li>
+    <li>
+      <strong>Errors.</strong> Not by color alone: the error text, linked with
+      <code>aria-describedby</code>, says what is wrong; <code>aria-invalid="true"</code> tells
+      assistive technology.
+    </li>
+    <li>
+      <strong>Contrast.</strong> Text 4.5:1 or more and the border 3:1 or more against
+      <code>--arn-background</code> and <code>--arn-card</code>, in light and dark, also on hover,
+      focus and error. A disabled field is exempt.
+    </li>
+    <li>
+      <strong>Target size.</strong> The smallest field, <code>xs</code> in compact density, is still
+      24px high.
+    </li>
+  </ul>
+
+  <p>
+    The rules every component must meet:
+    <a routerLink="/accessibility">Accessibility</a>.
+  </p>
+</docs-section>
+
+<docs-section sectionId="api" heading="API">
+  <docs-api-table [table]="inputs" />
+
+  <p>
+    The component has no outputs and no public methods. Everything else is a native attribute of the
+    element:
+  </p>
+
+  <docs-table [view]="nativeAttributes" />
+</docs-section>
+
+<docs-section sectionId="styling" heading="Styling">
+  <p>
+    The input defines none of these tokens: it reads each with the library value as the fallback.
+    Set one on a container and every field inside follows; set it on one field and only that one
+    changes. <code>&lt;size&gt;</code> is the field's size.
+  </p>
+
+  <docs-token-table [rows]="sizeTokens" caption="Size" />
+  <docs-token-table [rows]="colorTokens" caption="Color" />
+
+  <p>
+    The library's rules have no specificity of their own, so a single class of yours wins over them.
+    The same holds for a global <code>input</code> or <code>textarea</code> reset in your styles.
+  </p>
+
+  <docs-code-block [code]="overrideCode" language="css" label="Overriding the tokens" />
+</docs-section>
