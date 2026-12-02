@@ -40,6 +40,7 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run build:ui
+      - run: npm run check:peers
       - run: npm run build:docs
       - run: npm run test:ci
 

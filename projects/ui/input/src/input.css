@@ -1,0 +1,160 @@
+/*
+ * ArnInput (input[arnInput], textarea[arnInput]). Unencapsulated: every selector is wrapped in
+ * :where() so it has zero specificity and a consumer's single-class rule wins.
+ *
+ * Component tokens (--arn-input-*) are NOT defined here: each property reads its token with the
+ * library value as the fallback (the ArnButton model, decisions 2026-11). A token set on a
+ * container (or on the element) therefore reaches the input.
+ *
+ * Rule order matters (all rules have the same, zero specificity): hover, then focus, then the
+ * error look, so an invalid input keeps its red border on hover and a focused one shows the ring.
+ */
+
+:where(.arn-input) {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  margin: 0;
+  border: var(--arn-border-width) solid var(--arn-input-border-color, var(--arn-input));
+  border-radius: var(--arn-input-radius, calc(var(--arn-radius) * 0.8));
+  padding-block: 0;
+  background-color: var(--arn-input-bg, transparent);
+  color: var(--arn-input-fg, var(--arn-foreground));
+  font: inherit;
+}
+
+/* Firefox paints the placeholder at 0.54 opacity by default; the color alone sets the contrast */
+:where(.arn-input)::placeholder {
+  color: var(--arn-input-placeholder-color, var(--arn-muted-foreground));
+  opacity: 1;
+}
+
+/* Sizes: height (density, 24px floor), inline padding (density) and font */
+:where(.arn-input[data-size='xs']) {
+  block-size: var(
+    --arn-input-height,
+    max(var(--arn-control-min-size), calc(var(--arn-control-height-xs) * var(--arn-density)))
+  );
+  padding-inline: var(
+    --arn-input-padding-inline,
+    calc(var(--arn-control-padding-inline-xs) * var(--arn-density))
+  );
+  font-size: var(--arn-input-font-size, var(--arn-control-font-size-xs));
+}
+
+:where(.arn-input[data-size='sm']) {
+  block-size: var(
+    --arn-input-height,
+    max(var(--arn-control-min-size), calc(var(--arn-control-height-sm) * var(--arn-density)))
+  );
+  padding-inline: var(
+    --arn-input-padding-inline,
+    calc(var(--arn-control-padding-inline-sm) * var(--arn-density))
+  );
+  font-size: var(--arn-input-font-size, var(--arn-control-font-size-sm));
+}
+
+:where(.arn-input[data-size='md']) {
+  block-size: var(
+    --arn-input-height,
+    max(var(--arn-control-min-size), calc(var(--arn-control-height-md) * var(--arn-density)))
+  );
+  padding-inline: var(
+    --arn-input-padding-inline,
+    calc(var(--arn-control-padding-inline-md) * var(--arn-density))
+  );
+  font-size: var(--arn-input-font-size, var(--arn-control-font-size-md));
+}
+
+:where(.arn-input[data-size='lg']) {
+  block-size: var(
+    --arn-input-height,
+    max(var(--arn-control-min-size), calc(var(--arn-control-height-lg) * var(--arn-density)))
+  );
+  padding-inline: var(
+    --arn-input-padding-inline,
+    calc(var(--arn-control-padding-inline-lg) * var(--arn-density))
+  );
+  font-size: var(--arn-input-font-size, var(--arn-control-font-size-lg));
+}
+
+:where(.arn-input[data-size='xl']) {
+  block-size: var(
+    --arn-input-height,
+    max(var(--arn-control-min-size), calc(var(--arn-control-height-xl) * var(--arn-density)))
+  );
+  padding-inline: var(
+    --arn-input-padding-inline,
+    calc(var(--arn-control-padding-inline-xl) * var(--arn-density))
+  );
+  font-size: var(--arn-input-font-size, var(--arn-control-font-size-xl));
+}
+
+/* iOS Safari zooms in on focus below 16px: on a coarse pointer every size gets 1rem */
+@media (pointer: coarse) {
+  :where(.arn-input[data-size]) {
+    font-size: var(--arn-input-font-size, 1rem);
+  }
+}
+
+/* A textarea grows with its content from 4rem; the user can still resize it vertically */
+:where(textarea.arn-input) {
+  block-size: auto;
+  min-block-size: var(--arn-input-min-block-size, 4rem);
+  padding-block: calc(var(--arn-spacing) * 2);
+  field-sizing: content;
+  resize: vertical;
+}
+
+/* The search field's native look (WebKit rounds it and draws its own box) */
+:where(.arn-input[type='search']) {
+  appearance: none;
+}
+
+/* Read-only: the [readonly] attribute, not :read-only (a disabled input matches that too) */
+:where(.arn-input[readonly]) {
+  background-color: var(--arn-input-bg, var(--arn-muted));
+}
+
+/* Hover: only where a pointer can hover; not on a disabled or read-only input */
+@media (hover: hover) {
+  :where(.arn-input:not(:disabled, [readonly]):hover) {
+    border-color: var(
+      --arn-input-border-color-hover,
+      color-mix(in oklab, var(--arn-input) 70%, var(--arn-foreground))
+    );
+  }
+}
+
+/*
+ * Focus: the border takes the ring color and a 3px halo is drawn outside it. The transparent
+ * outline shows in forced-colors mode, where box-shadow is not painted.
+ */
+:where(.arn-input:focus-visible) {
+  outline: var(--arn-ring-width) solid transparent;
+  border-color: var(--arn-input-ring-color, var(--arn-ring));
+  box-shadow: 0 0 0 var(--arn-ring-width)
+    color-mix(in oklab, var(--arn-input-ring-color, var(--arn-ring)) 50%, transparent);
+}
+
+/*
+ * Error: aria-invalid="true" (set by the application) or the browser's :user-invalid (after the
+ * user has changed the value), unless the application says aria-invalid="false".
+ */
+:where(.arn-input[aria-invalid='true']),
+:where(.arn-input:user-invalid:not([aria-invalid='false'])) {
+  border-color: var(--arn-input-border-color-invalid, var(--arn-destructive));
+}
+
+:where(.arn-input[aria-invalid='true']:focus-visible),
+:where(.arn-input:user-invalid:not([aria-invalid='false']):focus-visible) {
+  border-color: var(--arn-input-border-color-invalid, var(--arn-destructive));
+  box-shadow: 0 0 0 var(--arn-ring-width)
+    color-mix(in oklab, var(--arn-input-ring-color, var(--arn-destructive)) 30%, transparent);
+}
+
+/* Disabled: the native attribute (also inside a disabled fieldset) */
+:where(.arn-input:disabled) {
+  cursor: not-allowed;
+  opacity: 0.5;
+}

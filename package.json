@@ -12,6 +12,7 @@
     "test:firefox": "ng test ui --watch=false --headless --browsers=firefox",
     "test:webkit": "ng test ui --watch=false --headless --browsers=webkit",
     "build:ui": "ng build ui",
+    "check:peers": "node scripts/check-dist-peers.mjs",
     "build:ui:watch": "ng build ui --watch --configuration development",
     "build:docs": "ng build docs",
     "serve:docs": "ng serve docs",
