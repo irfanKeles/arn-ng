@@ -25,7 +25,7 @@ Tablo asgari okuma listesidir; yeni bileşen birkaç satırı birleştirir (ilk 
 | Peer aralığı, paket yapısı, entry point, `exports` | [rules/architecture.md](rules/architecture.md), [rules/quality.md](rules/quality.md), [local-package-test.md](local-package-test.md) |
 | Ayar sistemi, i18n, RTL, overlay | [rules/config-i18n-overlay.md](rules/config-i18n-overlay.md), [components/config.md](components/config.md), konunun devam dosyası ([config-direction.md](components/config-direction.md), [config-messages.md](components/config-messages.md), [locales.md](components/locales.md) ya da [overlay.md](components/overlay.md)) |
 | Token, tema, dark mode | [rules/styling.md](rules/styling.md), [components/tokens.md](components/tokens.md), [components/tokens-sizes.md](components/tokens-sizes.md) |
-| Yeni karar ekleme | [decisions/README.md](decisions/README.md), ilgili ayın dosyası ([decisions/2026-11.md](decisions/2026-11.md) …) |
+| Yeni karar ekleme | [decisions/README.md](decisions/README.md), ilgili ayın dosyası ([decisions/2026-12.md](decisions/2026-12.md) …) |
 | Eski `§N` / "bölüm N" atfını çözme | [decisions/README.md](decisions/README.md) |
 
 ## Değişmez kararlar (eski §1)
@@ -35,7 +35,7 @@ Tablo asgari okuma listesidir; yeni bileşen birkaç satırı birleştirir (ilk 
 - Headless katman: **Angular CDK**. Başka bir headless kütüphane (Spartan brain, ng-primitives vb.) EKLENMEZ. Eksik bileşenler CDK primitifleri (overlay, a11y, listbox, menu, dialog, bidi, scrolling) üzerine yazılır.
 - Görsel ve bileşen dili referansı: **shadcn/ui** (Spartan UI gibi: headless taban CDK, üstüne stil). Yalnızca renk değil; bileşen kataloğu, varyant adları (button: `default`, `secondary`, `destructive`, `outline`, `ghost`, `link`), boyut adları ve ölçüler (radius, boşluk, focus ring) shadcn'i izler. Kod kopyalanmaz, referans alınır; kendi token'larımızla Angular'a çevrilir. Her sapma bileşenin referans dosyasına ([rules/component-files.md](rules/component-files.md)) gerekçesiyle yazılır. Bizim eklerimiz: `xl` boyutu (xs-lg shadcn'de var), density, ileride mask vb.
 - Hedef: PrimeNG kadar profesyonel, kararlı, tutarlı; kullanıcıya ve geliştiriciye sorun çıkarmayan bir kütüphane. Hız değil sağlamlık önceliklidir.
-- Hedef tarayıcı (minimum): Chrome 123, Edge 123, Firefox 120, Safari 17.5 (macOS ve iOS). Tabanı `light-dark()` belirler; `oklch`, `color-mix` ve kullanılan diğer özellikler bunun altında. Fallback yazılmaz; tabanı yükselten yeni bir CSS özelliği karar maddesi ister ([decisions/2026-11.md](decisions/2026-11.md) "Tarayıcı tabanı"). Testler Playwright'ın güncel Chromium, Firefox ve WebKit'inde koşar; bu taban sürümlerini doğrulamaz.
+- Hedef tarayıcı (minimum): Chrome 123, Edge 123, Firefox 121, Safari 17.5 (macOS ve iOS). Chrome, Edge ve Safari tabanını `light-dark()`, Firefox tabanını `:has()` (input-group) belirler; `oklch`, `color-mix` ve kullanılan diğer özellikler bunların altında. Fallback yazılmaz; tabanı yükselten yeni bir CSS özelliği karar maddesi ister ([decisions/2026-11.md](decisions/2026-11.md) "Tarayıcı tabanı", [decisions/2026-12.md](decisions/2026-12.md) "Firefox 121"). Testler Playwright'ın güncel Chromium, Firefox ve WebKit'inde koşar; bu taban sürümlerini doğrulamaz.
 
 ## Bileşen "Bitti" tanımı (Definition of Done) (eski §12)
 

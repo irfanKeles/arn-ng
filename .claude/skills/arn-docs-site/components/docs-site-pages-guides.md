@@ -30,7 +30,7 @@ Bölümler: `import`, `basic`, `turning-it-on`, `color`, `centered`, `accessibil
 
 ### Installation (`/installation`)
 
-Bölümler: `requirements`, `browsers`, `install`, `theme`, `configuration`, `imports`. Örnek yok, beş kod bloğu (shell `shellscript`). "Browser support" (`browsers`): `BROWSER_SUPPORT` (`installation.data.ts`) listesi, `light-dark()` gerekçesi ve "fallback yok" cümlesi; spec sürümleri karar maddesindekilere sabitler (arn-ui-library decisions 2026-11 "Tarayıcı tabanı").
+Bölümler: `requirements`, `browsers`, `install`, `theme`, `configuration`, `imports`. Örnek yok, beş kod bloğu (shell `shellscript`). "Browser support" (`browsers`): `BROWSER_SUPPORT` (`installation.data.ts`) listesi, `light-dark()` (Chrome, Edge, Safari) ve `:has()` (Firefox 121, input-group) gerekçesi ve "fallback yok" cümlesi; spec sürümleri karar maddelerindekilere sabitler (arn-ui-library decisions 2026-11 "Tarayıcı tabanı", 2026-12 "Firefox 121").
 
 | Konu | Karar |
 |---|---|
