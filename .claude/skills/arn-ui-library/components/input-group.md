@@ -1,0 +1,100 @@
+# input-group (`ArnInputGroup`)
+
+<!-- En fazla 150 satır. Kurallar: ../rules/component-files.md. Karar: ../decisions/2026-12.md "ArnInputGroup uygulaması" ve "Firefox 121". -->
+
+## 1. Özet
+
+| Alan | Değer |
+|---|---|
+| Selector | `arn-input-group` (yalnız element; sarmalayıcı, native eleman tüketicinin `input[arnInput]`'u) |
+| Entry point | `@arn-ng/ui/input-group` (`ArnInputGroup`) |
+| Tür | element |
+| Sınıf adları | `ArnInputGroup`; CSS `.arn-input-group`, öznitelik `data-size`; tüketici sınıfı `.arn-input-group-spinner` |
+| Kapsam | Bir `input[arnInput]` + başında/sonunda `<svg>` ikon, metin addon'u, `button[arnButton]`, spinner. Kapsam dışı: `<textarea>`, birden çok input, `number` / `date` / `file` |
+| Dosya yolları | `projects/ui/input-group/src/input-group.ts`, `input-group.css`, `input-group.spec.ts`, `input-group.contrast.spec.ts` |
+
+## 2. Mimari ve CDK
+
+- `@Component`, şablon `<ng-content />`, `ViewEncapsulation.None`, OnPush. Tek girdi `size` (`injectArnConfig('size', this.size)` → `data-size`, varsayılan `md`). `role` / `aria-*` / klavye davranışı yok; grup sekme durağı değil.
+- **Taraf DOM sırasından:** input'tan önce = baş, sonra = son. Taraf girdisi yok.
+- **Görünüm grupta:** kenarlık, radius, zemin, hover, odak halkası, hata, readonly, disabled gruba taşınır; içteki input çıplak. Durumlar `:has(> .arn-input…)` ile input'tan okunur (doğrudan çocuk).
+- **TS import'u yok:** `@arn-ng/ui/input` ve `@arn-ng/ui/button` import edilmez; FESM yalnız `@angular/core` + `@arn-ng/ui/core` (`check:peers`).
+- **Tıklayınca odak (`(click)`):** dolgu, ikon, metin addon'u → `input.focus()`. Yapmaz: `button, a, input, select, textarea, label, [tabindex]` (ve içleri), disabled input, `defaultPrevented`, grubun içinde seçili metin varken (sayfanın başka yerindeki seçim engellemez).
+- **Odağı koruma (`(mousedown)`):** input odaktayken dolgu/ikon/addon'a sol tık `preventDefault` → blur yok, `touched` olmaz, `:user-invalid` değişmez. Bedeli: input odaktayken addon metni fareyle seçilemez (odak yokken seçilebilir; gerçek fare sürüklemesiyle sınanır).
+- **İmleç (CP2b/c):** `focus()`'tan sonra hedef input'tan sonraysa ve seçim 0/0 ise imleç sona. "Sonra": çocukta DOM sırası; hedef grubun kendisiyse (dolgu/boşluk) grubun hesaplanan `direction`'ında input'un inline-end tarafı (LTR `clientX > input.right`, RTL `clientX < input.left`; input `dir="ltr"` olsa da). `selectionStart === null` (email) → hiçbir şey. WebKit `focus()`'ta tüm değeri seçer (0/4): dokunulmaz.
+- Yalnız olayda DOM okur → SSR güvenli.
+
+## 3. Token'lar
+
+Hiçbiri tanımlanmaz, yedekle okunur. Input'un aynı iş için token'ı varsa önce o okunur (container'daki `--arn-input-*` grupları da değiştirir; grup token'ı kazanır). `<s>` boyut, `<n>` xs/sm 2, md/lg 3, xl 4.
+
+| Ad | Yedek | Zincir |
+|---|---|---|
+| `--arn-input-group-height` | `var(--arn-input-height, max(var(--arn-control-min-size), calc(var(--arn-control-height-<s>) * var(--arn-density))))` | input |
+| `--arn-input-group-padding-inline` | `calc(var(--arn-spacing) * <n> * var(--arn-density))` | — |
+| `--arn-input-group-gap` | `var(--arn-control-gap-<s>)` | — |
+| `--arn-input-group-font-size` | host'ta `var(--arn-input-font-size, var(--arn-control-font-size-<s>))`, input `inherit`; coarse'ta input `var(--arn-input-group-font-size, var(--arn-input-font-size, 1rem))` | input |
+| `--arn-input-group-icon-size` | `var(--arn-control-icon-size-<s>)` (yalnız doğrudan çocuk `<svg>`) | — |
+| `--arn-input-group-radius` | `var(--arn-input-radius, calc(var(--arn-radius) * 0.8))` | input |
+| `--arn-input-group-bg` | `var(--arn-input-bg, transparent)`; readonly `var(--arn-input-bg, var(--arn-muted))` | input |
+| `--arn-input-group-border-color` / `-hover` / `-invalid` | input'un aynı adlı token'ı, sonra `--arn-input` / `color-mix(in oklab, --arn-input 70%, --arn-foreground)` / `--arn-destructive` | input |
+| `--arn-input-group-ring-color` | `var(--arn-input-ring-color, var(--arn-ring))`, hale %50; hata halesi %30 destructive | input |
+| `--arn-input-group-addon-color` | `--arn-muted-foreground`; readonly'de `--arn-foreground` (açıkta muted <4.5) | — |
+| `--arn-input-group-spinner-duration` | `1s`; reduced-motion × 3 | — |
+
+Docs Styling iki tablo kümesini `componentTokenMismatches` ile ayrı doğrular (`--arn-input-group-*` ve grubun okuduğu 8 `--arn-input-*`).
+
+## 4. Override rehberi
+
+- **Global / container:** token'ı container'a ver; grup ve içteki input izler.
+- **Tek örnek:** grubun kuralları `:where()` (0): tek sınıf kazanır.
+- **İçteki input:** grubun ona yazdığı kurallar (0,1,0): tek sınıf berabere, sonra yüklenen stil kazanır. Docs production derlemesinde ölçüldü (üç motor): global stylesheet önce yüklenir → kaybeder; bileşen stylesheet'i `[_ngcontent-…]` ile (0,2,0) → kazanır. Güvenli yol: `.your-group > .arn-input`.
+- **Font token'ı** grupta ya da container'da; içteki input'a verilirse masaüstünde etkisiz (inherit).
+- **Gap / padding token'la verilir:** input kutusu ve uçtaki düğme margin'i token'ları okur; grupta sınıfla verilen `padding-inline` / `gap`'i izlemez.
+
+## 5. Davranış ve a11y
+
+| Tuş | Davranış |
+|---|---|
+| Tab / Shift + Tab | Input'a, sonra gruptaki düğmelere (native) |
+| Enter / Space | Odaktaki düğmeyi çalıştırır (native) |
+
+- **Odak halkası:** `:has(> .arn-input:focus-visible)` → kenarlık `--arn-ring` + 3px %50 hale + saydam outline (forced-colors). Düğmeye odak grubun halkasını açmaz; düğme kendi halkasını çizer (xs'te grubun dışına 3px taşar).
+- **Hata:** input.css ile aynı birleşim `[aria-invalid='true'], :user-invalid:not([aria-invalid='false'])`; hata + odak %30 destructive hale; hata hover'ı yener.
+- **Kodla reset:** kullanıcı düzenledikten sonra `FormControl.reset()`, signal form modeli `''`, `ngModel` `''` → `:user-invalid` açık kalır, grup kırmızı kalır (üç motor, grup ve yalın input); yalnız native `<form>.reset()` temizler. Docs: `[attr.aria-invalid]` her zaman `'true'` / `'false'` bağlanır; bedeli tarayıcının kendi hata görünümünden vazgeçmek. Sahibi `arn-field` kararında.
+- **disabled:** grup `opacity: .5` + `not-allowed`; içteki input ve disabled düğme ikinci kez soluklaşmaz. Grup düğmeleri kapatmaz (tüketici). `fieldset[disabled]` izlenir.
+- **readonly:** zemin `--arn-muted`, addon `--arn-foreground`. Hover yok (disabled/readonly).
+- **Loading sözleşmesi:** girdi yok. Input `aria-busy="true"` (disabled değil), `<svg class="arn-input-group-spinner" aria-hidden="true">`, sonuç her zaman DOM'da duran `role="status"` ile.
+- **Cursor:** grup ve addon `text`; düğme `default` (üç motor); link Chromium/Firefox `pointer`, WebKit `auto` (Playwright; WebKit'in gösterdiği imleç ölçülmedi).
+- **Kontrast** (`input-group.contrast.spec.ts`, 2 tema × `--arn-background` / `--arn-card` × 8 çift): kenarlık, hover, odak, hata 3:1; addon 4.5:1; ikon 3:1; readonly addon `--arn-muted` üstünde. Disabled muaf.
+- **Hedef boyut:** xs compact 24px; içindeki 24×24 düğme grubu büyütmez.
+
+## 6. Form uyumu
+
+Grup form kontrolü değil; içteki native input dört yolda çalışır (spec'te kısa smoke: değer gidiş-dönüş + disabled). Kodla reset sınırı §5.
+
+## 7. Kısıtlar ve kararlar
+
+- **(0,1,0) sapması:** içteki input ve xs düğme kuralları `.arn-input-group > :where(…)`; input.css / button.css (0) her yükleme sırasında yenilir (iki stil sırası spec'te). styling.md "seçiciler `:where()` içinde" kuralından bilinçli sapma.
+- **Input kutusu (autofill için):** komşu ikon/metin/spinner tarafında `margin-inline: -gap` + `padding-inline: gap`; `:first-child` başta, `:last-child` sonda grubun padding'i; kenar köşeleri `grup radius - --arn-border-width`, diğerleri 0. Metin 1px bile kaymaz (100 düzen × 3 motor önce/sonra). Boyut başına kural: iç değişken (`--_…`) stylelint `custom-property-pattern`'e, `--arn-input-group-…` adı "token tanımlanmaz" kuralına takılır.
+- **Uçtaki düğme:** `:first-child` / `:last-child` `.arn-button` kenar tarafında `margin = gap - padding` (boyut başına) → iki yanında gap; komşu input o tarafta margin/padding 0. Uçta olmayan düğme ve iki düğmeden ilki: input boşluğu kaplar. `display: none` son düğme hâlâ `:last-child`: metin kaymaz, önündeki görünür düğmenin arkasında padding kalır → düğme `@if` ile kaldırılır (docs).
+- **xs düğme zemini:** `background-clip: padding-box` (yalnız xs, doğrudan çocuk `.arn-button`); button.css'in `background` kısaltması clip'i sıfırladığı için (0,1,0). Ghost/secondary'de grup kenarlığı düğme boyunca görünür (piksel, üç motor, açık/koyu, rest/hover/active). **Outline sınırı:** xs'te kendi kenarlığını grubunkinin üstüne çizer (açıkta belirgin); kod yok, docs ghost önerir.
+- **Autofill:** `:autofill` kuralı / box-shadow hilesi yok, tarayıcı rengi ezilmez. Elle (kullanıcı): uçtaki input'ta zemin grup kenarlığına kadar; sonda düğme varken düğmeden önce biter (kabul). Yeni yerleşimle elle (kullanıcı, Windows): Chrome autofill koyu ve açık temada sorunsuz; Firefox parola autofill'i koyu ve açık temada sorunsuz (zemin input'un baştaki kenarlığına kadar, uçtaki düğme alanından önce biter). Edge autofill, macOS Safari ve iOS ÖLÇÜLMEDİ.
+- **Edge yerel parola gözü:** kendi göz düğmesi olan parola alanında Edge kendi düğmesini de gösterir (kullanıcı gördü). Kütüphane kural eklemez; docs örneği ve docs metni tüketiciye ayrı bir `.arn-input-group > .arn-input::-ms-reveal { display: none }` kuralı verir (seçici listesine konmaz). Kuralla elle bakıldı (kullanıcı, Edge, Windows): yerel göz görünmüyor, yalnız örneğin düğmesi var.
+- **Tam genişlik:** `inline-size: 100%`, `min-inline-size: 0` (flex satırında yanındaki düğmeye kadar).
+- **Firefox 121:** `:has()` tabanı yükseltti (karar).
+- Reddedilen: taraf girdisi, `loading` girdisi, grubun düğmeleri kapatması, `:autofill` renk kuralı.
+
+## 8. Testler
+
+- `input-group.spec.ts` (87): seçici, tek girdi; 5 boyut × 2 density px; config önceliği; DOM sırası LTR/RTL; çıplak input + iki stil sırası; input kutusu geometrisi (boyut × density × yön), köşeler, gizli kardeş, token'lar; uçtaki düğme (eşit boşluk, iki düğme, uçta olmayan, `display: none`); genişlik; odak (Tab, fare, dolgu/ikon/addon, interaktif hedefler, disabled, seçim, gerçek sürükleme, odağı koruma); imleç (addon, dolgu/boşluk LTR/RTL, `dir="ltr"` input, email); xs düğme clip (gerçek hover/press); görünüm ve durumlar; hata birleşimi; kodla reset (12); font; token'lar; spinner + reduced motion; forms smoke; axe dört mod; SSR.
+- `input-group.contrast.spec.ts` (32).
+- Sabotajla doğrulanan: `inline-size: 100%`, negatif margin'ler, imleç dalı, yön kaynağı.
+- Otomatik testte yok, elle bakıldı (Windows): Chrome autofill ve Firefox parola autofill'i (koyu, açık), Edge `::-ms-reveal` kuralı.
+- Boşluk: Edge autofill, macOS Safari ve iOS autofill, gerçek Safari/iOS coarse.
+
+## 9. Bağlantılar
+
+- Kod: `projects/ui/input-group/src/`
+- Doküman sayfası: `/input-group` (`projects/docs/src/app/pages/input-group/`, 10 örnek)
+- İlgili: [input.md](input.md), [button.md](button.md), `arn-field` (ROADMAP Faz 4)
