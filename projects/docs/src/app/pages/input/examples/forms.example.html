@@ -8,7 +8,7 @@
       autocomplete="email"
       required
       [formControl]="email"
-      [attr.aria-invalid]="showError() ? 'true' : null"
+      [attr.aria-invalid]="showError() ? 'true' : 'false'"
       [attr.aria-describedby]="showError() ? 'forms-email-error' : 'forms-email-hint'"
     />
     @if (showError()) {

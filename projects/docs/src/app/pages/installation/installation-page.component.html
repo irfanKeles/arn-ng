@@ -40,7 +40,9 @@
 
   <p>
     The theme uses the CSS <code>light-dark()</code> function for its light and dark colors, which
-    sets these versions. Older browsers get no fallback: the colors do not resolve there.
+    sets the Chrome, Edge and Safari versions. The input group reads the state of its input with the
+    <code>:has()</code> selector, which sets the Firefox version. Older browsers get no fallback:
+    the colors do not resolve there.
   </p>
 </docs-section>
 
@@ -110,6 +112,7 @@
     <li><code>&#64;arn-ng/ui/button</code>: the button</li>
     <li><code>&#64;arn-ng/ui/badge</code>: the badge</li>
     <li><code>&#64;arn-ng/ui/input</code>: the text input and textarea</li>
+    <li><code>&#64;arn-ng/ui/input-group</code>: icons, text and buttons around an input</li>
     <li><code>&#64;arn-ng/ui/ripple</code>: the ripple directive</li>
     <li><code>&#64;arn-ng/ui/locales/tr</code>: Turkish texts</li>
     <li><code>&#64;arn-ng/ui/theme.css</code>: the theme (a stylesheet, not a script)</li>

@@ -119,7 +119,7 @@ describe('Input examples', () => {
       const input = byId(element, 'forms-email');
 
       expect(input.required).toBe(true);
-      expect(input.hasAttribute('aria-invalid')).toBe(false);
+      expect(input.getAttribute('aria-invalid')).toBe('false');
       expect(input.getAttribute('aria-describedby')).toBe('forms-email-hint');
 
       input.focus();
@@ -133,7 +133,7 @@ describe('Input examples', () => {
       await userEvent.fill(input, 'ada@example.com');
       await fixture.whenStable();
 
-      expect(input.hasAttribute('aria-invalid')).toBe(false);
+      expect(input.getAttribute('aria-invalid')).toBe('false');
       expect(element.querySelector('#forms-email-error')).toBeNull();
     });
   });

@@ -1,0 +1,23 @@
+/* Layout and text of the preview only; the group needs no CSS of its own */
+.input-stack {
+  display: grid;
+  inline-size: 20rem;
+  max-inline-size: 100%;
+}
+
+.field {
+  display: grid;
+  gap: calc(var(--arn-spacing) * 1.5);
+}
+
+label {
+  font-size: var(--arn-text-sm);
+  font-weight: var(--arn-font-weight-medium);
+}
+
+.hint {
+  min-block-size: 1lh;
+  margin: 0;
+  color: var(--arn-muted-foreground);
+  font-size: var(--arn-text-sm);
+}

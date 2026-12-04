@@ -38,13 +38,14 @@ export interface DocsBrowserSupport {
 }
 
 /**
- * The browser baseline (decisions 2026-11, "Tarayıcı tabanı"). The CSS `light-dark()` function
- * sets it; every other feature the stylesheets use is older. Below it there is no fallback.
+ * The browser baseline (decisions 2026-11, "Tarayıcı tabanı"; 2026-12 for Firefox). The CSS
+ * `light-dark()` function sets Chrome, Edge and Safari; the `:has()` selector of the input group
+ * sets Firefox (121). Below it there is no fallback.
  */
 export const BROWSER_SUPPORT: readonly DocsBrowserSupport[] = [
   { name: 'Chrome', version: '123' },
   { name: 'Edge', version: '123' },
-  { name: 'Firefox', version: '120' },
+  { name: 'Firefox', version: '121' },
   { name: 'Safari (macOS and iOS)', version: '17.5' },
 ];
 
@@ -73,5 +74,6 @@ export const IMPORT_CODE = `import { ArnConfigDirective, ArnConfigService, provi
 import { ArnButton } from '@arn-ng/ui/button';
 import { ArnBadge } from '@arn-ng/ui/badge';
 import { ArnInput } from '@arn-ng/ui/input';
+import { ArnInputGroup } from '@arn-ng/ui/input-group';
 import { ArnRippleDirective } from '@arn-ng/ui/ripple';
 import { ARN_MESSAGES_TR } from '@arn-ng/ui/locales/tr';`;

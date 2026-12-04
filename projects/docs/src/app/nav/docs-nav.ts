@@ -181,6 +181,30 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
         loadComponent: () =>
           import('../pages/input/input-page.component').then((m) => m.InputPageComponent),
       },
+      {
+        slug: 'input-group',
+        title: 'Input group',
+        sections: [
+          { id: 'import', heading: 'Import' },
+          { id: 'basic', heading: 'Basic' },
+          { id: 'icons', heading: 'Icons' },
+          { id: 'text-addon', heading: 'Text addon' },
+          { id: 'show-password', heading: 'Show password' },
+          { id: 'clear-button', heading: 'Clear button' },
+          { id: 'loading', heading: 'Loading' },
+          { id: 'invalid', heading: 'Invalid' },
+          { id: 'disabled-and-read-only', heading: 'Disabled and read-only' },
+          { id: 'sizes', heading: 'Sizes' },
+          { id: 'rtl', heading: 'RTL' },
+          { id: 'accessibility', heading: 'Accessibility' },
+          { id: 'api', heading: 'API' },
+          { id: 'styling', heading: 'Styling' },
+        ],
+        loadComponent: () =>
+          import('../pages/input-group/input-group-page.component').then(
+            (m) => m.InputGroupPageComponent,
+          ),
+      },
     ],
   },
   {

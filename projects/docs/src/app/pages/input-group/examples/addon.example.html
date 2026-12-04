@@ -1,0 +1,29 @@
+<div class="input-stack">
+  <div class="field">
+    <label for="addon-site">Website</label>
+    <arn-input-group>
+      <span id="addon-site-scheme">https://</span>
+      <input
+        arnInput
+        id="addon-site"
+        autocomplete="url"
+        placeholder="example.com"
+        aria-describedby="addon-site-scheme"
+      />
+    </arn-input-group>
+  </div>
+
+  <div class="field">
+    <label for="addon-price">Price</label>
+    <arn-input-group>
+      <input
+        arnInput
+        id="addon-price"
+        inputmode="decimal"
+        value="1250"
+        aria-describedby="addon-price-currency"
+      />
+      <span id="addon-price-currency">TRY</span>
+    </arn-input-group>
+  </div>
+</div>

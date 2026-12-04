@@ -1,0 +1,304 @@
+<h1>Input group</h1>
+
+<p class="docs-lead">
+  <code>arn-input-group</code> puts icons, text and buttons around one <code>input[arnInput]</code>.
+  The group draws the field (border, focus ring, error look, hover, read-only and disabled); the
+  input inside is bare and stays a native <code>&lt;input&gt;</code>.
+</p>
+
+<docs-section sectionId="import" heading="Import">
+  <docs-code-block [code]="importCode" language="typescript" label="Import" />
+
+  <p>
+    The group imports neither the input nor the button: import each one you use. The tokens come
+    from the theme file, as for the <a routerLink="/input">input</a>.
+  </p>
+</docs-section>
+
+<docs-section sectionId="basic" heading="Basic">
+  <p>
+    The side comes from the order in the markup: what comes before the input is at the start, what
+    comes after it at the end. The group is full width, like the input; the label still points at
+    the input with <code>for</code>.
+  </p>
+
+  <docs-example [html]="basic.html" [ts]="basic.ts" [css]="basic.css">
+    <docs-input-group-basic-example />
+  </docs-example>
+</docs-section>
+
+<docs-section sectionId="icons" heading="Icons">
+  <p>
+    An <code>&lt;svg&gt;</code> directly in the group is sized by the group and takes the muted text
+    color. It is decoration: give it <code>aria-hidden="true"</code>; the label names the field.
+  </p>
+
+  <docs-example [html]="icons.html" [ts]="icons.ts" [css]="icons.css">
+    <docs-input-group-icons-example />
+  </docs-example>
+</docs-section>
+
+<docs-section sectionId="text-addon" heading="Text addon">
+  <p>
+    Any element with text, a <code>&lt;span&gt;</code> here, in <code>--arn-muted-foreground</code>.
+    When the text says something the label does not (the scheme, the currency), link it to the input
+    with <code>aria-describedby</code>, so a screen reader reads it too.
+  </p>
+
+  <docs-example [html]="addon.html" [ts]="addon.ts" [css]="addon.css">
+    <docs-input-group-addon-example />
+  </docs-example>
+</docs-section>
+
+<docs-section sectionId="show-password" heading="Show password">
+  <p>
+    Action buttons are <code>button[arnButton]</code> with <code>variant="ghost"</code>,
+    <code>size="xs"</code>, <code>iconOnly</code>, <code>type="button"</code> and an
+    <code>aria-label</code>. Use <code>ghost</code>: its fill shows only on hover, and it draws no
+    border of its own over the group's. A button first or last in the group has the gap on both
+    sides of it. This one is a toggle: its name stays "Show password" and
+    <code>aria-pressed</code> says whether the password shows.
+  </p>
+
+  <docs-example [html]="password.html" [ts]="password.ts" [css]="password.css">
+    <docs-input-group-password-example />
+  </docs-example>
+
+  <p>
+    Edge adds a reveal button of its own to a password field, next to yours. When you put your own
+    button, add this rule, in your global stylesheet or in the component's, as the example does.
+    Keep it a rule of its own: in a selector list, a browser that does not know
+    <code>::-ms-reveal</code> drops the whole rule. The library adds no such rule. Checked by hand
+    in Edge on Windows: with the rule only the example's own button shows.
+  </p>
+
+  <docs-code-block [code]="revealCode" language="css" label="Edge reveal button" />
+</docs-section>
+
+<docs-section sectionId="clear-button" heading="Clear button">
+  <p>
+    The button shows while there is text. It goes away with the text, so it moves focus to the input
+    first. The field is <code>type="text"</code>: a search field has a clear button of its own in
+    Chrome, Edge and Safari, and two would show.
+  </p>
+
+  <docs-example [html]="clear.html" [ts]="clear.ts" [css]="clear.css">
+    <docs-input-group-clear-example />
+  </docs-example>
+
+  <p>
+    The field is not required. A required field the user has edited, then emptied by code, shows the
+    error look: see <a routerLink="/input-group" fragment="invalid">Invalid</a>.
+  </p>
+</docs-section>
+
+<docs-section sectionId="loading" heading="Loading">
+  <p>
+    The group has no loading input. While a check runs, put <code>aria-busy="true"</code> on the
+    input and an <code>&lt;svg class="arn-input-group-spinner" aria-hidden="true"&gt;</code> in the
+    group: it turns once a second, three times slower under reduced motion. The input stays enabled.
+    Say the result in text, in an element with <code>role="status"</code> that is always in the
+    page, so the change is announced.
+  </p>
+
+  <docs-example [html]="loading.html" [ts]="loading.ts" [css]="loading.css">
+    <docs-input-group-loading-example />
+  </docs-example>
+</docs-section>
+
+<docs-section sectionId="invalid" heading="Invalid">
+  <p>
+    The group reads the error from its input, with the same rule as the input: red with
+    <code>aria-invalid="true"</code>, or once the browser's <code>:user-invalid</code> matches;
+    <code>aria-invalid="false"</code> keeps the normal look. Bind
+    <code>[attr.aria-invalid]</code> to <code>'true'</code> or <code>'false'</code>, never leave it
+    out, as the example does.
+  </p>
+
+  <docs-example [html]="invalid.html" [ts]="invalid.ts" [css]="invalid.css">
+    <docs-input-group-invalid-example />
+  </docs-example>
+
+  <p>
+    <strong>Why <code>'false'</code> and not nothing.</strong> Once the user has edited a required
+    field, the browser keeps <code>:user-invalid</code> when code empties it:
+    <code>FormControl.reset()</code>, a signal form model set to <code>''</code> or an
+    <code>ngModel</code> set to <code>''</code> all leave the field red, although
+    <code>reset()</code> marks the control pristine and untouched. Only a native
+    <code>&lt;form&gt;</code> reset clears it. With <code>aria-invalid="false"</code> bound while
+    your form shows no error, the look follows your form instead. The cost: the browser's own error
+    look no longer shows on its own; your binding decides it.
+  </p>
+</docs-section>
+
+<docs-section sectionId="disabled-and-read-only" heading="Disabled and read-only">
+  <p>
+    Both are native attributes of the input, also through a disabled <code>&lt;fieldset&gt;</code>.
+    A disabled group is half opaque and shows the not-allowed cursor; the group does not disable its
+    buttons, so disable them yourself. They are not faded a second time. A read-only group takes the
+    <code>--arn-muted</code> fill, and its text addon <code>--arn-foreground</code>.
+  </p>
+
+  <docs-example [html]="states.html" [ts]="states.ts" [css]="states.css">
+    <docs-input-group-states-example />
+  </docs-example>
+</docs-section>
+
+<docs-section sectionId="sizes" heading="Sizes">
+  <p>
+    Five sizes with <code>size</code> on the group, the heights of the input and the button. Without
+    it the group follows the <code>size</code> configuration, <code>md</code> by default. The group
+    sets the size of the input in it: its <code>inputSize</code> has no effect. The buttons stay
+    <code>xs</code>. At <code>xs</code> the 24px button is as tall as the group, border included,
+    and does not make it taller; its fill stops inside its own border, so the group's border shows
+    across it on hover and press. Keep action buttons <code>variant="ghost"</code>: at
+    <code>xs</code> an <code>outline</code> button draws its own border over the group's, a lighter
+    line across the button's width.
+  </p>
+
+  <docs-example [html]="sizes.html" [ts]="sizes.ts" [css]="sizes.css">
+    <docs-input-group-sizes-example />
+  </docs-example>
+
+  <p>
+    Compact density makes the group shorter and its padding smaller, never below 24px. On a touch
+    screen the input text is 16px at every size, because iOS Safari zooms in on a field with smaller
+    text when it gets focus.
+  </p>
+</docs-section>
+
+<docs-section sectionId="rtl" heading="RTL">
+  <p>
+    The group uses logical properties only: in a right-to-left page the start is on the right, with
+    no change to the markup. Icons are not mirrored; one that points the way of reading, such as an
+    arrow, gets the <code>arn-rtl-mirror</code> class of the theme.
+  </p>
+
+  <docs-example [html]="rtl.html" [ts]="rtl.ts" [css]="rtl.css">
+    <docs-input-group-rtl-example />
+  </docs-example>
+</docs-section>
+
+<docs-section sectionId="accessibility" heading="Accessibility">
+  <docs-table [view]="keys" />
+
+  <ul>
+    <li>
+      <strong>No role of its own.</strong> The group writes no <code>role</code> and no
+      <code>aria-*</code>, and is not a tab stop. The input keeps its native role, name and
+      keyboard; name it with a <code>&lt;label for&gt;</code>, or <code>aria-label</code> when there
+      is no visible label.
+    </li>
+    <li>
+      <strong>A press on the group focuses the input.</strong> The input's box covers the gap next
+      to an icon or a text addon and the group's padding at its edge, so a click there is a click on
+      the input. A click on an icon, a text addon, the rest of the padding or the gaps around a
+      button at the edge moves focus to the input. Not on a button, a link, a label or an element
+      with <code>tabindex</code>, not on a disabled input, and not when text in the group is
+      selected.
+    </li>
+    <li>
+      <strong>The caret.</strong> After a click on something after the input, such as a text addon
+      at the end, or on the group's padding or gap past the input's end, the caret goes to the end
+      of the value. The side follows the group's direction. Safari selects the whole value instead;
+      that is left as it is.
+    </li>
+    <li>
+      <strong>Focus stays in the input.</strong> While the input has focus, a press on the padding,
+      an icon or a text addon does not take it away: the input does not blur and a form control is
+      not marked touched. The cost: while the input has focus, the text of an addon cannot be
+      selected with the mouse; without focus it can.
+    </li>
+    <li>
+      <strong>Focus ring.</strong> When the input has focus, the group's border takes
+      <code>--arn-ring</code> with a 3px halo. A button in the group draws its own ring instead. In
+      forced-colors mode an outline in the system color takes the halo's place.
+    </li>
+    <li>
+      <strong>Errors.</strong> Not by color alone: say what is wrong in text, linked with
+      <code>aria-describedby</code>.
+    </li>
+    <li>
+      <strong>Contrast.</strong> The border 3:1 or more against <code>--arn-background</code> and
+      <code>--arn-card</code> in light and dark, also on hover, focus and error; the text addon
+      4.5:1, icons 3:1. A disabled group is exempt.
+    </li>
+    <li>
+      <strong>Target size.</strong> The smallest group, <code>xs</code> in compact density, is 24px
+      high, and so is a button in it.
+    </li>
+  </ul>
+
+  <p>
+    The rules every component must meet:
+    <a routerLink="/accessibility">Accessibility</a>.
+  </p>
+</docs-section>
+
+<docs-section sectionId="api" heading="API">
+  <docs-api-table [table]="inputs" />
+
+  <p>
+    The component has no outputs and no public methods. What goes inside the group is plain content,
+    not a template:
+  </p>
+
+  <docs-api-table [table]="content" />
+
+  <p>
+    Not supported: a <code>&lt;textarea&gt;</code>, more than one input in a group, and the
+    <code>number</code>, <code>date</code> and <code>file</code> types, which have no styles of
+    their own yet.
+  </p>
+</docs-section>
+
+<docs-section sectionId="styling" heading="Styling">
+  <p>
+    The group defines none of these tokens: it reads each with the library value as the fallback.
+    Set one on a container and every group inside follows; set it on one group and only that one
+    changes. <code>&lt;size&gt;</code> is the group's size.
+  </p>
+
+  <docs-token-table [rows]="sizeTokens" caption="Size" />
+  <docs-token-table [rows]="colorTokens" caption="Color" />
+  <docs-token-table [rows]="motionTokens" caption="Motion" />
+
+  <p>
+    Where the input has a token for the same thing, the group reads it first: a container that
+    restyles inputs restyles groups too. The group tokens win over them.
+  </p>
+
+  <docs-token-table [rows]="inputTokens" caption="Input tokens the group follows" />
+
+  <p>
+    The input's box covers the gap next to it and, at the group's edge, the group's padding, with
+    the group's inner radius in those corners; the text stays where it was. Next to a button at the
+    group's edge it stops a gap before the button. The fill the browser paints when it autofills a
+    field follows this box: with the input at the group's edge it reaches the group's border; with a
+    button at the end it stops before the button. The library does not change the browser's autofill
+    color. Checked by hand on Windows with this layout: autofill in Chrome and password autofill in
+    Firefox, in the dark and light themes. Autofill in Edge, Safari on macOS and iOS have not been
+    checked. The box reads the same gap and padding tokens as the group: change them with the
+    tokens. A <code>padding-inline</code> or <code>gap</code> set on the group with a class is not
+    followed by the input's box.
+  </p>
+
+  <p>
+    Show and hide a button in the group with <code>&#64;if</code>, not with
+    <code>display: none</code>: a hidden last button keeps the one before it from the edge spacing,
+    which then has the group's padding after it instead of the gap.
+  </p>
+
+  <p>
+    The group's own rules have no specificity, so a single class of yours wins over them. The rule
+    that strips the input inside has one class, so it wins over the input's own rules whatever order
+    the stylesheets load in. A single class of yours on that input ties with it, and the stylesheet
+    that loads later wins. In this site's production build the global stylesheet loads before the
+    component styles, so a single class there loses; a class in a component's own stylesheet wins,
+    because Angular adds an attribute to its selector. Either way, a class on the group and
+    <code>.your-group &gt; .arn-input</code> wins. A font token goes on the group or a container:
+    set on the input inside, it has no effect, because the input takes its size from the group.
+  </p>
+
+  <docs-code-block [code]="overrideCode" language="css" label="Overriding the tokens" />
+</docs-section>

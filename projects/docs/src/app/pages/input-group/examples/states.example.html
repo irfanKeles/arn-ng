@@ -1,0 +1,45 @@
+<div class="input-stack">
+  <div class="field">
+    <label for="states-disabled">Disabled</label>
+    <arn-input-group>
+      <input arnInput id="states-disabled" value="Not editable" disabled />
+      <!-- The group does not disable its buttons: disable them yourself -->
+      <button
+        arnButton
+        type="button"
+        variant="ghost"
+        size="xs"
+        iconOnly
+        aria-label="Clear"
+        disabled
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </arn-input-group>
+  </div>
+
+  <div class="field">
+    <label for="states-readonly">Read-only</label>
+    <arn-input-group>
+      <input
+        arnInput
+        id="states-readonly"
+        value="1250"
+        readonly
+        aria-describedby="states-readonly-currency"
+      />
+      <span id="states-readonly-currency">TRY</span>
+    </arn-input-group>
+  </div>
+</div>
