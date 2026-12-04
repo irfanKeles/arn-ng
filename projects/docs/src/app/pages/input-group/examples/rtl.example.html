@@ -1,0 +1,38 @@
+<!-- dir="rtl" here for the preview; in an application it comes from the direction configuration -->
+<div class="input-stack" dir="rtl" lang="ar">
+  <div class="field">
+    <label for="rtl-search">بحث</label>
+    <arn-input-group>
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <input arnInput id="rtl-search" type="search" />
+      <!-- An arrow points the way of reading: arn-rtl-mirror turns it around -->
+      <button arnButton type="button" variant="ghost" size="xs" iconOnly aria-label="ابحث">
+        <svg
+          class="arn-rtl-mirror"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      </button>
+    </arn-input-group>
+  </div>
+</div>

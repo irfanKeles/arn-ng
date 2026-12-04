@@ -10,7 +10,7 @@
 | Entry point | `@arn-ng/ui/input` (`ArnInput`) |
 | Tür | directive (attribute seçicili `@Component`) |
 | Sınıf adları | `ArnInput`; CSS `.arn-input`, öznitelik `data-size` |
-| Kapsam | Şimdilik: `type` text, email, password, search ve `<textarea>`. number / date / file aynı `arnInput`'ta `type`'a özel CSS ile genişleyecek; biçimli sayı / para / step `arn-number-input` adlı ayrı bileşen olacak; telefon / maske ertelendi (ROADMAP). Kapsam dışı: ikon / prefix / suffix (`arn-input-group`), etiket / ipucu / hata (`arn-field`) |
+| Kapsam | Şimdilik: `type` text, email, password, search ve `<textarea>`. number / date / file aynı `arnInput`'ta `type`'a özel CSS ile genişleyecek; biçimli sayı / para / step `arn-number-input` adlı ayrı bileşen olacak; telefon / maske ertelendi (ROADMAP). Kapsam dışı: ikon / prefix / suffix (ayrı bileşen `arn-input-group`, [input-group.md](input-group.md); grup içteki input'u çıplak yapar ve boyutunu verir, `inputSize` orada etkisiz), etiket / ipucu / hata (`arn-field`) |
 | Dosya yolları | `projects/ui/input/src/input.ts`, `input.css`, `input.spec.ts`, `input.forms.spec.ts`, `input.contrast.spec.ts`; peer kilidi `scripts/check-dist-peers.mjs` |
 
 ## 2. Mimari ve CDK
@@ -57,6 +57,7 @@ Token'sız sabitler: `box-sizing: border-box`, `inline-size: 100%`, `min-inline-
 
 - **Odak:** `:focus-visible` kenarlık `--arn-ring` + 3px %50 hale + saydam outline. Metin input'unda `:focus-visible` fareyle ve `focus()` ile de eşleşir (üç motorda ölçüldü).
 - **Hata görünümü:** `[aria-invalid=true], :user-invalid:not([aria-invalid=false])`. Birleşim üç motorda ölçüldü (spec): `aria-invalid="true"` → kırmızı; `required` + yaz+sil+blur → kırmızı; aynısı `aria-invalid="false"` ile → normal; yalnız focus+blur → `:user-invalid` yok, normal; hata + odak → kırmızı kenarlık + %30 kırmızı hale; hata + hover → kırmızı kalır. `ng-*` sınıflarına dayanmaz. `aria-invalid`'i arnInput yazmaz; tüketicinin statik ve bağlı değeri korunur (spec). Sahibi `arn-field` planında.
+- **Kodla reset sonrası `:user-invalid`** (input-group PR'ında üç motorda ölçüldü, `input-group.spec.ts`, yalın input dahil): kullanıcı düzenledikten sonra `FormControl.reset()`, signal form modeli `''` ya da `ngModel` `''` → `:user-invalid` açık kalır, alan kırmızı kalır (`reset()` pristine/untouched yapsa da); yalnız native `<form>.reset()` temizler. Docs `[attr.aria-invalid]`'i `'true'` / `'false'` bağlar (`null` değil, forms örneği); bedeli tarayıcının kendi hata görünümünden vazgeçmek. Kodla reset sonrası `:user-invalid`; `aria-invalid` sahibi karara bağlanırken çöz (ROADMAP `arn-field`).
 - **disabled / readonly:** native öznitelikler; `fieldset[disabled]` içinde de disabled stili; formdan gelen disabled native `disabled` yazar (dört yolda, spec).
 - **Placeholder ve yüzen etiket:** "boş mu" yalnız CSS ile (`:placeholder-shown`, `placeholder=" "`); `input` olayı programatik yazımı kaçırır (ölçüldü).
 - **Autofill:** `:autofill` / `:-webkit-autofill` kuralı bu PR'da YOK (`arn-field` yüzen etiketiyle gelir). Gerçek autofill davranışı ÖLÇÜLMEDİ.
@@ -90,4 +91,4 @@ Yerel eleman: CVA / FVC uygulanmaz, Angular'ın `DefaultValueAccessor`'ı kullan
 
 - Kod: `projects/ui/input/src/`, `projects/ui/theme.css`, `scripts/check-dist-peers.mjs`
 - Doküman sayfası: `/input` (`projects/docs/src/app/pages/input/`); docs araması `shell/sidebar/`
-- İlgili: `arn-input-group`, `arn-field` (ROADMAP Faz 4)
+- İlgili: [input-group.md](input-group.md) (`/input-group`), `arn-field` (ROADMAP Faz 4)

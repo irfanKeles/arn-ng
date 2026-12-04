@@ -13,7 +13,8 @@ export class InputFormsExampleComponent {
   // The required attribute in the template gives the validation and the native required state
   protected readonly email = new FormControl('', { nonNullable: true });
 
-  // No form path writes aria-invalid: the template binds it
+  // No form path writes aria-invalid: the template binds it, "true" or "false". "false" also
+  // keeps the error look off after reset(), which leaves the browser's :user-invalid on
   protected showError(): boolean {
     return this.email.invalid && this.email.touched;
   }

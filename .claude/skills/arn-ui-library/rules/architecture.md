@@ -6,14 +6,15 @@
 
 | Bileşen türü | Kullanım şekli |
 |---|---|
-| Basit, native elemanı olanlar (input) | Hem attribute (`<input arnInput>`) hem element (`<arn-input>`) |
+| input | SADECE attribute (`input[arnInput]`, `textarea[arnInput]`); `<arn-input>` elemanı reddedildi (ArnButton ile aynı gerekçe; [karar](../decisions/2026-11.md) "ArnInput uygulaması") |
+| input-group | SADECE element (`<arn-input-group>`), sarmalayıcı; native eleman tüketicinin `input[arnInput]`'u, grup onu render etmez ([karar](../decisions/2026-12.md) "ArnInputGroup uygulaması") |
 | button (0.1.0) | SADECE attribute (`button[arnButton]`, `a[arnButton]`); `<arn-button>` ertelendi (ROADMAP "Ertelenenler", [karar](../decisions/2026-11.md)) |
 | badge | Element (`<arn-badge>`, statik) ve attribute (`a[arnBadge]`, link) aynı `@Component`'te, tek sınıf `ArnBadge`; sarmalayıcı yok, iki yüz de host'u boyar ([karar](../decisions/2026-11.md) "ArnBadge uygulaması") |
 | Karmaşık (select, mask input, dialog, date picker, tooltip vb.) | SADECE element (`<arn-select>`) |
 
 - Attribute kullanımda gerçek native eleman kalır (`type`, `form`, `aria-*` vb. native davranış bedavaya çalışır).
 - Element sarmalayıcı içinde gerçek bir native eleman render eder (örn. `<arn-button>` içinde `<button>`). Dış `<arn-button>` etiketi tıklanabilir/odaklanabilir sahte bir kutu OLMAZ.
-- Sınıf adları: iki yüzlü bileşende directive `Arn<Ad>Directive`, element `Arn<Ad>` (ör. `ArnInputDirective`, `ArnInput`). Element yüzü olmayan bileşende directive sınıfı `Arn<Ad>` (`ArnButton`); element sonradan gelirse adı ayrı karar.
+- Sınıf adları: iki yüzlü bileşende directive `Arn<Ad>Directive`, element `Arn<Ad>`. Element yüzü olmayan bileşende directive sınıfı `Arn<Ad>` (`ArnButton`); element sonradan gelirse adı ayrı karar.
 
 ## Paket ve import yapısı (eski §3)
 

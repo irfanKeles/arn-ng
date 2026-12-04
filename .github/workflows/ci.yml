@@ -47,7 +47,7 @@ jobs:
   # The ui tests in Firefox and WebKit (Playwright), one job per browser, in parallel with `ci`.
   # No coverage: the V8 provider works only in Chromium (`test:ci` keeps it). docs stays in
   # Chromium. Playwright ships current Firefox and WebKit builds: this does not verify the browser
-  # baseline (Firefox 120, Safari 17.5).
+  # baseline (Firefox 121, Safari 17.5).
   browsers:
     runs-on: ubuntu-24.04
     # 15, not 10: the WebKit row also installs apt packages, and the mirror can be slow

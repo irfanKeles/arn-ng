@@ -1,0 +1,51 @@
+<div class="input-stack">
+  <div class="field">
+    <label for="clear-filter">Filter components</label>
+    <arn-input-group>
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M3 5h18l-7 8v6l-4 2v-8Z" />
+      </svg>
+      <input
+        #field
+        arnInput
+        id="clear-filter"
+        autocomplete="off"
+        [value]="query()"
+        (input)="update($event)"
+      />
+      @if (query()) {
+        <button
+          arnButton
+          type="button"
+          variant="ghost"
+          size="xs"
+          iconOnly
+          aria-label="Clear filter"
+          (click)="clear()"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      }
+    </arn-input-group>
+  </div>
+</div>

@@ -76,7 +76,7 @@ Yok.
 - **`valueSignal`:** CDK 22.2'de `Directionality` ve `Dir` `valueSignal` taşır; kendi nesnelerimiz de sağlar. `ambientDirection`'daki `change` yedeği CDK 19 için yazıldı; peer `^22.0.0` ile CDK nesnelerinde devreye girmez (kaldırılması ayrı kod işi).
 - **`rxjs-interop` yok:** elle abonelik + `DestroyRef.onDestroy`. İlk gerekçe (19'da developer preview) artık geçerli değil: Angular 22'de `takeUntilDestroyed` `@publicApi 19.0`, `ToSignalOptions` `@publicApi 20.0` (`toSignal`'in kendi etiketi `.d.ts`'te yok). Örüntü kalır ([../rules/angular.md](../rules/angular.md)).
 - **`scale`, `transform: scaleX(-1)` değil:** etki aynı; bileşenin kendi `transform`'unu (açılınca dönen chevron) ezmez. Token (`--arn-mirror`) reddedildi: her RTL elemana özellik yazan evrensel kural ister, tüketiciye yine CSS yazdırır.
-- **Kural `theme.css`'te:** ikon bileşeni yok; global kural bileşen içindeki ikonlara da uygulanır. `:dir()` tabanı Chrome 120 / Firefox 49 / Safari 16.4 (`light-dark()` tabanının altında).
+- **Kural `theme.css`'te:** ikon bileşeni yok; global kural bileşen içindeki ikonlara da uygulanır. `:dir()` tabanı Chrome 120 / Firefox 49 / Safari 16.4 (tarayıcı tabanının altında).
 
 ### Bilinen sınırlar
 

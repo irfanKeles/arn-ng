@@ -15,6 +15,7 @@ Her bileşen, directive, servis veya ortak yapının "nasıl yapıldı ve neden"
 | button (`button[arnButton]`, `a[arnButton]`, `ArnButton`, `--arn-button-*`, rozet yuvası) | directive | `@arn-ng/ui/button` | [button.md](button.md) |
 | badge (`arn-badge`, `a[arnBadge]`, `ArnBadge`, `--arn-badge-*`, sayaç, dot, loading) | element + directive | `@arn-ng/ui/badge` | [badge.md](badge.md) |
 | input (`input[arnInput]`, `textarea[arnInput]`, `inputSize`, `--arn-input-*`) | directive | `@arn-ng/ui/input` | [input.md](input.md) |
+| input-group (`arn-input-group`, `ArnInputGroup`, `--arn-input-group-*`, ikon / addon / düğme / spinner) | element | `@arn-ng/ui/input-group` | [input-group.md](input-group.md) |
 
 Tür: `element`, `directive`, `element + directive`, `servis`, `ortak yapı`.
 

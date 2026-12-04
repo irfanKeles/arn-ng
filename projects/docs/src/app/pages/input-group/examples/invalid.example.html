@@ -1,0 +1,39 @@
+<div class="input-stack">
+  <div class="field">
+    <label for="invalid-email">Email <span class="required" aria-hidden="true">*</span></label>
+    <arn-input-group>
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="m3 7 9 6 9-6" />
+      </svg>
+      <input
+        arnInput
+        id="invalid-email"
+        type="email"
+        autocomplete="email"
+        required
+        [formControl]="email"
+        [attr.aria-invalid]="showError() ? 'true' : 'false'"
+        [attr.aria-describedby]="showError() ? 'invalid-email-error' : 'invalid-email-hint'"
+      />
+    </arn-input-group>
+    @if (showError()) {
+      <p id="invalid-email-error" class="error">Enter your email address.</p>
+    } @else {
+      <p id="invalid-email-hint" class="hint">
+        Leave the field empty and move on to see the error.
+      </p>
+    }
+  </div>
+
+  <button arnButton type="button" variant="outline" size="sm" (click)="email.reset()">Reset</button>
+</div>

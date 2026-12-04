@@ -5,6 +5,7 @@ import { ArnBadge } from '@arn-ng/ui/badge';
 import { ArnButton } from '@arn-ng/ui/button';
 import { ArnConfigService, provideArn } from '@arn-ng/ui/core';
 import { ArnInput } from '@arn-ng/ui/input';
+import { ArnInputGroup } from '@arn-ng/ui/input-group';
 import { ARN_MESSAGES_TR } from '@arn-ng/ui/locales/tr';
 import { ArnRippleDirective } from '@arn-ng/ui/ripple';
 import { expectNoA11yViolations } from '../../../../../ui/testing/a11y';
@@ -132,16 +133,16 @@ describe('InstallationPageComponent', () => {
   });
 
   describe('browser support', () => {
-    it('names the minimum versions the light-dark() baseline sets', () => {
+    it('names the minimum versions light-dark() and :has() set', () => {
       expect(BROWSER_SUPPORT).toEqual([
         { name: 'Chrome', version: '123' },
         { name: 'Edge', version: '123' },
-        { name: 'Firefox', version: '120' },
+        { name: 'Firefox', version: '121' },
         { name: 'Safari (macOS and iOS)', version: '17.5' },
       ]);
     });
 
-    it('shows every browser with its version, and says light-dark() sets them', async () => {
+    it('shows every browser with its version, and says light-dark() and :has() set them', async () => {
       const { element } = await render();
       const section = query(element, 'docs-section:has(#browsers)');
       const items = Array.from(section.querySelectorAll('.docs-browsers li')).map((item) =>
@@ -152,6 +153,7 @@ describe('InstallationPageComponent', () => {
         BROWSER_SUPPORT.map((browser) => `${browser.name} ${browser.version} and later`),
       );
       expect(text(section)).toContain('light-dark()');
+      expect(text(section)).toContain(':has()');
     });
 
     it('says older browsers get no fallback', async () => {
@@ -192,6 +194,7 @@ describe('InstallationPageComponent', () => {
       expect(ArnButton).toBeDefined();
       expect(ArnBadge).toBeDefined();
       expect(ArnInput).toBeDefined();
+      expect(ArnInputGroup).toBeDefined();
       expect(ARN_MESSAGES_TR.common?.cancel).toBe('Vazgeç');
     });
   });

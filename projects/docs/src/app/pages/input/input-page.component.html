@@ -22,6 +22,11 @@
     field is full width; to make it narrower, a class of your own is enough (the library rules have
     zero specificity).
   </p>
+
+  <p>
+    For icons, text or buttons around the field, put it in an
+    <a routerLink="/input-group">input group</a>.
+  </p>
 </docs-section>
 
 <docs-section sectionId="sizes" heading="Sizes">
@@ -129,7 +134,18 @@
     </li>
     <li>
       <strong>No form path writes <code>aria-invalid</code>.</strong> Bind it yourself, as the
-      example does: <code>[attr.aria-invalid]</code> while the control is invalid and touched.
+      example does: <code>[attr.aria-invalid]</code> is <code>'true'</code> while the control is
+      invalid and touched, <code>'false'</code> otherwise.
+    </li>
+    <li>
+      <strong>A reset by code leaves <code>:user-invalid</code> on.</strong> Once the user has
+      edited a required field, the browser keeps <code>:user-invalid</code> when code empties it:
+      <code>FormControl.reset()</code>, a signal form model set to <code>''</code> or an
+      <code>ngModel</code> set to <code>''</code> all leave the field red, although
+      <code>reset()</code> marks the control pristine and untouched. Only a native
+      <code>&lt;form&gt;</code> reset clears it. Binding <code>'false'</code> rather than nothing
+      makes the look follow your form. The cost: the browser's own error look no longer shows on its
+      own; your binding decides it.
     </li>
     <li>
       <strong>Do not rely on <code>ng-invalid</code>.</strong> The classic paths add the
