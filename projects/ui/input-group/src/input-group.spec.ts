@@ -1191,22 +1191,54 @@ describe('ArnInputGroup', () => {
       expect(event.defaultPrevented).toBe(false);
     });
 
-    it('a real mouse drag selects the addon text without focus; with focus it keeps focus and selects nothing', async () => {
+    it('with the input focused, a press on an addon is cancelled', async () => {
+      const { root } = await render(
+        `<arn-input-group><input arnInput aria-label="Name" /><span class="addon">TRY</span></arn-input-group>`,
+      );
+      const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 });
+
+      field(root).focus();
+      el(root, '.addon').dispatchEvent(event);
+
+      expect(event.defaultPrevented).toBe(true);
+    });
+
+    it('without focus, a real mouse drag selects the addon text and does not focus the input', async ({
+      skip,
+    }) => {
+      // Measured with two workers: a mouse event in another worker's page between the press and the
+      // move makes Firefox drop the drag selection, and the other workers' input (userEvent) cannot
+      // be queued with ours
+      skip(
+        server.browser === 'firefox',
+        "another worker page's mouse event drops the drag selection in Firefox; the other workers' input cannot be queued",
+      );
+
+      const { root } = await render(
+        `<arn-input-group><input arnInput aria-label="Amount" /><span class="addon">per month</span></arn-input-group>`,
+      );
+      const addon = el(root, '.addon');
+
+      // The press is left alone, the drag selects, the click after it keeps the selection
+      await dragAcross(addon);
+      expect([getSelection()?.toString(), document.activeElement === field(root)]).toEqual([
+        'per month',
+        false,
+      ]);
+
+      await moveOff(addon);
+    });
+
+    it('with focus, a real mouse drag over the addon keeps focus and selects nothing', async () => {
       const { root } = await render(
         `<arn-input-group><input arnInput aria-label="Amount" /><span class="addon">per month</span></arn-input-group>`,
       );
       const input = field(root);
       const addon = el(root, '.addon');
 
-      // Not focused: the press is left alone, the drag selects, the click after it keeps the selection
-      await dragAcross(addon);
-      expect([getSelection()?.toString(), document.activeElement === input]).toEqual([
-        'per month',
-        false,
-      ]);
-
-      // Focused: the press is cancelled to keep focus, so nothing is selected (the documented cost)
-      getSelection()?.removeAllRanges();
+      // The press is cancelled to keep focus, so nothing is selected (the documented cost). Weak
+      // evidence in Firefox: a drag selection dropped by another worker's input also selects nothing,
+      // so this passes there even if the press was not cancelled; the synthetic test above covers it
       input.focus();
       await dragAcross(addon);
       expect([getSelection()?.toString(), document.activeElement === input]).toEqual(['', true]);
