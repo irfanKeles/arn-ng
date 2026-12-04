@@ -37,10 +37,25 @@ type MouseType = 'mouseMoved' | 'mousePressed' | 'mouseReleased';
 const COMMAND_TYPE = { mouseMoved: 'move', mousePressed: 'down', mouseReleased: 'up' } as const;
 
 /**
+ * Where these helpers last put the mouse and whether they left its primary button down, so
+ * `parkPointer` releases only a button that is down, where it is: no stray mouseup before every
+ * test. A press through userEvent is released by userEvent itself.
+ */
+const last = { x: 0, y: 0 };
+let pressed = false;
+
+/**
  * `held`: a move with the primary button down (a drag). Playwright's page.mouse keeps the button
  * state itself; the DevTools Protocol takes it with every event.
  */
 async function mouseAt(type: MouseType, x: number, y: number, held = false): Promise<void> {
+  last.x = x;
+  last.y = y;
+
+  if (type !== 'mouseMoved') {
+    pressed = type === 'mousePressed';
+  }
+
   if (!isChromium) {
     await commands.arnMouse(COMMAND_TYPE[type], x, y);
 
@@ -96,6 +111,57 @@ export async function dragAcross(element: Element): Promise<void> {
   } finally {
     await mouseAt('mouseReleased', end.x, end.y);
   }
+}
+
+/** The id of the element `parkPointer` leaves the mouse on. */
+export const PARK_ID = 'arn-pointer-park';
+
+/**
+ * The park spot: a 1px fixed element in the bottom-right corner of the viewport, above everything
+ * but the top layer, so no test content under that pixel can get :hover however long, wide or
+ * scrolled the page is (the top layer, a CDK overlay for one, and a later element of the same
+ * z-index can still cover it). Not outside the viewport: the test frame fills the page's viewport
+ * (800x600), and in Firefox a mouse that leaves the viewport of one page broke real :hover in the
+ * page of another worker running at the same time (measured, two workers).
+ */
+function parkSpot(doc: Document): HTMLElement {
+  let spot = doc.getElementById(PARK_ID);
+
+  if (!spot) {
+    spot = doc.createElement('div');
+    spot.id = PARK_ID;
+    spot.setAttribute('aria-hidden', 'true');
+    spot.style.cssText =
+      'position: fixed; inset: auto 0 0 auto; inline-size: 1px; block-size: 1px; margin: 0; ' +
+      'padding: 0; border: 0; z-index: 2147483647; pointer-events: auto; background: transparent;';
+  }
+
+  // Added once and never moved: re-appending it before every test made Chromium's Tab start after
+  // it (tabFocusesLinks turned false in badge.spec)
+  if (!spot.isConnected) {
+    doc.body.appendChild(spot);
+  }
+
+  return spot;
+}
+
+/**
+ * Releases the primary button if these helpers left it down and moves the mouse onto the park
+ * spot (`parkSpot`), so no test content stays :hover or :active. The test files share a page and
+ * its mouse (the unit-test builder runs Vitest with `isolate: false`), so a test or a file before
+ * can leave the mouse on the spot where the next one renders; the test setup parks it before
+ * every test.
+ */
+export async function parkPointer(doc: Document): Promise<void> {
+  const spot = parkSpot(doc);
+
+  // Released where it was pressed, before the move: the element it was pressed on gets the mouseup
+  // (Firefox kept :active after a release elsewhere, outside the viewport)
+  if (pressed) {
+    await mouseAt('mouseReleased', last.x, last.y);
+  }
+
+  await mouse('mouseMoved', spot);
 }
 
 /** Moves the mouse below the element, off it, so its :hover ends. */

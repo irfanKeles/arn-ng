@@ -342,8 +342,8 @@ describe('ArnInputGroup', () => {
         expect([heightOf(group(root)), group(root).clientHeight]).toEqual([24, 22]);
         expect([button.height, button.width]).toEqual([24, 24]);
         // Centered on the group: the button covers the border, it does not move or grow the group
-        expect(button.top - box.top).toBe(0);
-        expect(box.bottom - button.bottom).toBe(0);
+        expect(px(String(button.top - box.top))).toBe(0);
+        expect(px(String(box.bottom - button.bottom))).toBe(0);
       });
     }
 
@@ -461,12 +461,12 @@ describe('ArnInputGroup', () => {
         const padding = 0.75 * rem + 1;
 
         if (dir === 'ltr') {
-          expect(start.left - box.left).toBe(padding);
-          expect(box.right - end.right).toBe(padding);
+          expect(px(String(start.left - box.left))).toBe(padding);
+          expect(px(String(box.right - end.right))).toBe(padding);
           expect(start.right < text.start && text.end < end.left).toBe(true);
         } else {
-          expect(box.right - start.right).toBe(padding);
-          expect(end.left - box.left).toBe(padding);
+          expect(px(String(box.right - start.right))).toBe(padding);
+          expect(px(String(end.left - box.left))).toBe(padding);
           expect(start.left > text.end && text.start > end.right).toBe(true);
         }
       });
@@ -717,10 +717,10 @@ describe('ArnInputGroup', () => {
       const alone = group(root, '.alone').getBoundingClientRect();
       const only = field(root, '.alone input');
 
-      expect(middle.getBoundingClientRect().left).toBe(icon.right);
-      expect(textEdges(middle).start).toBe(icon.right + 10);
-      expect(only.getBoundingClientRect().left).toBe(alone.left + 1);
-      expect(textEdges(only).start).toBe(alone.left + 1 + 20);
+      expect(px(String(middle.getBoundingClientRect().left))).toBe(px(String(icon.right)));
+      expect(textEdges(middle).start).toBe(px(String(icon.right + 10)));
+      expect(px(String(only.getBoundingClientRect().left))).toBe(px(String(alone.left + 1)));
+      expect(textEdges(only).start).toBe(px(String(alone.left + 1 + 20)));
       expect(corners(only)).toEqual(['5px', '5px', '5px', '5px']);
     });
   });
@@ -879,8 +879,8 @@ describe('ArnInputGroup', () => {
          </div>`,
       );
 
-      expect(group(root).getBoundingClientRect().width).toBe(
-        el(root, '.box').getBoundingClientRect().width,
+      expect(px(String(group(root).getBoundingClientRect().width))).toBe(
+        px(String(el(root, '.box').getBoundingClientRect().width)),
       );
     });
 
@@ -899,7 +899,7 @@ describe('ArnInputGroup', () => {
 
         expect(getComputedStyle(group(root)).minInlineSize).toBe('0px');
         expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth);
-        expect(box.left).toBe(row.getBoundingClientRect().left);
+        expect(px(String(box.left))).toBe(px(String(row.getBoundingClientRect().left)));
         // The group's end plus the row gap is the button's start (true of any flex row)
         expect(box.right + 4).toBeCloseTo(button.left, 2);
         // The group takes the rest of the row (inline-size: 100%): the button ends at its end.
