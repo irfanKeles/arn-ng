@@ -55,6 +55,13 @@
     <a routerLink="/configuration">Configuration</a>).
   </p>
 
+  <p>
+    The two classes are outside the library's cascade layers, so they win over an
+    <code>html &#123; color-scheme: light; &#125;</code> of yours. The theme's
+    <code>:root &#123; color-scheme: light dark; &#125;</code> is in a layer: such a rule of yours
+    turns off the system's dark preference, but not <code>.dark</code>.
+  </p>
+
   <docs-code-block [code]="schemeCode" language="css" label="Color schemes" />
 
   <p>Two sections, one light and one dark, with the same tokens:</p>
@@ -93,7 +100,8 @@
     <code>data-density="compact"</code> on an element sets <code>--arn-density</code> to 0.875 for
     everything inside it; the factor applies to height and inline padding only, and the 24px floor
     still holds, so <code>xs</code> keeps its height. The <code>density</code> setting writes the
-    attribute, like the color scheme.
+    attribute, like the color scheme. The attribute is outside the library's cascade layers, so an
+    <code>--arn-density</code> of yours on <code>html</code> does not undo it.
   </p>
 
   <docs-example [html]="density.html" [ts]="density.ts" [css]="density.css">
@@ -105,19 +113,21 @@
 
 <docs-section sectionId="overriding" heading="Overriding tokens">
   <p>
-    Set a token after the theme import to change it everywhere, or on a class to change it for one
-    part of the page. No <code>!important</code> is needed: the same specificity and a later rule
-    are enough.
+    Set a token on <code>:root</code> to change it everywhere, or on a class to change it for one
+    part of the page. The theme's tokens are in the <code>arn.theme</code> cascade layer, so a rule
+    of yours outside any layer wins wherever it loads, with no <code>!important</code>. In a layer
+    of your own, the layer must come after <code>arn</code> in the order line.
   </p>
 
   <docs-code-block [code]="overrideCode" language="css" label="Overriding" />
 
   <p>
-    <strong>Component styles have no specificity.</strong> The library's component rules sit inside
-    <code>:where()</code>, so a single class of yours wins over them, and so does a global
-    <code>button &#123;&nbsp;&#125;</code> or <code>a &#123;&nbsp;&#125;</code> rule in your styles:
-    it overrides the component's look. Leave the components out of such rules; this site does it
-    with <code>:not(.arn-button)</code>.
+    <strong>Component styles are in a layer.</strong> The library's component rules are in
+    <code>arn.components</code>, so a single class of yours outside a layer wins over them, and so
+    does a global <code>button &#123;&nbsp;&#125;</code> or <code>a &#123;&nbsp;&#125;</code> rule
+    in your styles: it overrides the component's look. Put such rules in a layer named before
+    <code>arn</code> or leave the components out of them; this site does the latter, with
+    <code>:not(.arn-button)</code>.
   </p>
 
   <p>
@@ -131,4 +141,51 @@
   <docs-example [html]="override.html" [ts]="override.ts" [css]="override.css">
     <docs-theming-override-example />
   </docs-example>
+</docs-section>
+
+<docs-section sectionId="layers" heading="Cascade layers">
+  <p>
+    The theme names two layers, <code>arn.theme</code> for the tokens and
+    <code>arn.components</code> for every rule that styles an element. A rule outside any layer wins
+    over both, whatever its specificity and wherever it loads; a layer of yours wins when it comes
+    after <code>arn</code> in the order line. There is no option to turn the layers off.
+  </p>
+
+  <p>
+    Three kinds of rule stay outside the layers, so that nothing of yours undoes them by accident:
+  </p>
+
+  <ul>
+    <li>
+      <code>.dark</code> and <code>.light</code>: a class that forces a scheme wins over an element
+      rule of yours.
+    </li>
+    <li><code>[data-density]</code>: for the same reason.</li>
+    <li>
+      The overlay z-index rules: CDK adds its own z-index in <code>&#64;layer cdk-overlay</code>
+      when the first overlay opens; a library layer would come before it and lose.
+    </li>
+  </ul>
+
+  <docs-code-block [code]="layersCode" language="css" label="The layers of the theme" />
+
+  <p>
+    The order line for Tailwind CSS, Bootstrap and your own reset:
+    <a routerLink="/installation" fragment="frameworks">Installation</a>.
+  </p>
+</docs-section>
+
+<docs-section sectionId="hooks" heading="Styling hooks">
+  <p>
+    Components write their variant and size as attributes on their own element, for your selectors:
+    <code>data-variant</code> on the button and the badge, <code>data-size</code> on the button, the
+    input and the input group. Their values are the input values (<code>outline</code>,
+    <code>lg</code>, …); <code>data-size</code> is the component's own size input, else the
+    configuration's. A group does not pass its size on: an input or a button inside
+    <code>&lt;arn-input-group size="lg"&gt;</code> keeps its own <code>data-size</code>, so select
+    it through the group, <code>.arn-input-group[data-size='lg'] &gt; .arn-input</code>. They are
+    part of the styling contract: renaming one is a breaking change.
+  </p>
+
+  <docs-code-block [code]="hooksCode" language="css" label="Styling hooks" />
 </docs-section>

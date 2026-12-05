@@ -9,8 +9,16 @@ import {
   INSTALL_COMMAND,
   LIBRARY_PEERS,
   LOCALE_CODE,
-  THEME_CODE,
 } from './installation.data';
+import {
+  ANGULAR_JSON_AFTER,
+  ANGULAR_JSON_BEFORE,
+  BOOTSTRAP_5_RECIPE,
+  CSS_RECIPES,
+  PANE_CODE,
+  PANE_CSS_CODE,
+  PLAIN_RECIPE,
+} from './css-layers.data';
 
 @Component({
   selector: 'docs-installation-page',
@@ -23,7 +31,14 @@ export class InstallationPageComponent {
   protected readonly peers = LIBRARY_PEERS;
   protected readonly browsers = BROWSER_SUPPORT;
   protected readonly installCommand = INSTALL_COMMAND;
-  protected readonly themeCode = THEME_CODE;
+  protected readonly themeCode = PLAIN_RECIPE.code;
+  /** The framework and reset recipes; the plain one is the theme step above. */
+  protected readonly recipes = CSS_RECIPES.filter((recipe) => recipe !== PLAIN_RECIPE);
+  protected readonly paneCode = PANE_CODE;
+  protected readonly paneCssCode = PANE_CSS_CODE;
+  protected readonly angularJsonBefore = ANGULAR_JSON_BEFORE;
+  protected readonly angularJsonAfter = ANGULAR_JSON_AFTER;
+  protected readonly bootstrapCode = BOOTSTRAP_5_RECIPE.code;
   protected readonly configCode = CONFIG_CODE;
   protected readonly localeCode = LOCALE_CODE;
   protected readonly importCode = IMPORT_CODE;

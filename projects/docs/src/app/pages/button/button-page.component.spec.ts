@@ -241,7 +241,8 @@ describe('ButtonPageComponent', () => {
     });
   });
 
-  // The library rules have zero specificity: the site's own link and focus rules must skip buttons
+  // The library rules are in @layer arn.components and an unlayered rule beats them:
+  // the site's own link and focus rules must skip buttons
   describe('site styles', () => {
     it('leaves a link styled as a button without the text-link color and underline', async () => {
       const element = await create();

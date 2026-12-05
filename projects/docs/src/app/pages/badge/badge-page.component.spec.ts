@@ -226,7 +226,8 @@ describe('BadgePageComponent', () => {
     });
   });
 
-  // The library rules have zero specificity: the site's own link and focus rules must skip badges
+  // The library rules are in @layer arn.components and an unlayered rule beats them:
+  // the site's own link and focus rules must skip badges
   describe('site styles', () => {
     it('leaves a link badge without the text-link underline, in its own color', async () => {
       const element = await create();

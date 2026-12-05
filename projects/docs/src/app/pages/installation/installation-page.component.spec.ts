@@ -16,6 +16,7 @@ import { expectNoPageOverflow } from '../../testing/page-overflow';
 import { DocsTocService } from '../../toc/docs-toc.service';
 import { A11Y_MODES } from '../../testing/render-example';
 import { InstallationPageComponent } from './installation-page.component';
+import { CSS_RECIPES, PANE_CODE, PANE_CSS_CODE } from './css-layers.data';
 import {
   BROWSER_SUPPORT,
   LIBRARY_PACKAGE_JSON,
@@ -76,7 +77,16 @@ describe('InstallationPageComponent', () => {
         TestBed.inject(DocsTocService)
           .sections()
           .map((section) => section.id()),
-      ).toEqual(['requirements', 'browsers', 'install', 'theme', 'configuration', 'imports']);
+      ).toEqual([
+        'requirements',
+        'browsers',
+        'install',
+        'theme',
+        'frameworks',
+        'global-styles',
+        'configuration',
+        'imports',
+      ]);
     });
 
     it('links only to pages that exist', async () => {
@@ -97,7 +107,7 @@ describe('InstallationPageComponent', () => {
       const { fixture, element } = await render();
 
       expect(element.querySelector('docs-example')).toBeNull();
-      expect(codeBlocks(fixture).length).toBe(5);
+      expect(codeBlocks(fixture).length).toBe(14);
     });
   });
 
@@ -170,6 +180,15 @@ describe('InstallationPageComponent', () => {
       expect(codeBlocks(fixture).map((block) => block.language())).toEqual([
         'shellscript',
         'css',
+        'css',
+        'css',
+        'css',
+        'css',
+        'typescript',
+        'css',
+        'typescript',
+        'typescript',
+        'css',
         'typescript',
         'typescript',
         'typescript',
@@ -178,7 +197,9 @@ describe('InstallationPageComponent', () => {
 
     it('uses the steps the local registry runs went through', async () => {
       const { fixture } = await render();
-      const [install, theme, config, locale] = codeBlocks(fixture).map((block) => block.code());
+      const blocks = codeBlocks(fixture).map((block) => block.code());
+      const [install, theme] = blocks;
+      const [config, locale] = blocks.slice(-3);
 
       expect(install).toBe('npm install @arn-ng/ui');
       expect(theme).toContain("@import '@arn-ng/ui/theme.css';");
@@ -196,6 +217,67 @@ describe('InstallationPageComponent', () => {
       expect(ArnInput).toBeDefined();
       expect(ArnInputGroup).toBeDefined();
       expect(ARN_MESSAGES_TR.common?.cancel).toBe('Vazgeç');
+    });
+  });
+
+  describe('cascade layers', () => {
+    it('shows every recipe from the shared source, the plain one in the theme step', async () => {
+      const { fixture } = await render();
+      const blocks = codeBlocks(fixture);
+
+      expect(blocks.slice(1, 6).map((block) => block.code())).toEqual(
+        CSS_RECIPES.map((recipe) => recipe.code),
+      );
+      expect(blocks.slice(2, 6).map((block) => block.label())).toEqual(
+        CSS_RECIPES.slice(1).map((recipe) => recipe.label),
+      );
+    });
+
+    it('says why cdk-overlay is in the order line and that the layers cannot be turned off', async () => {
+      const section = text(query((await render()).element, 'docs-section:has(#theme)'));
+
+      expect(section).toContain(
+        'cdk-overlay is in the line because Angular CDK adds its overlay styles in that layer when the first overlay opens',
+      );
+      expect(section).toContain('There is no option to turn the layers off');
+    });
+
+    it('names the library rules that are outside the layers too, with a link to Theming', async () => {
+      const section = query((await render()).element, 'docs-section:has(#theme)');
+
+      expect(text(section)).toContain(
+        'except over the few library rules that are outside the layers too: .dark / .light, [data-density] and the overlay z-index rules',
+      );
+      expect(section.querySelector('a[href="/theming#layers"]')).not.toBeNull();
+    });
+
+    it('shows the overlay pane fix as TypeScript and as CSS, in two blocks', async () => {
+      const blocks = codeBlocks((await render()).fixture);
+      const pane = blocks.findIndex((block) => block.code() === PANE_CODE);
+
+      expect(pane).toBeGreaterThan(0);
+      expect(blocks[pane]?.language()).toBe('typescript');
+      expect(blocks[pane + 1]?.code()).toBe(PANE_CSS_CODE);
+      expect(blocks[pane + 1]?.language()).toBe('css');
+    });
+
+    it('names what CDK keeps outside the layers on the pane, and what was not tried', async () => {
+      const section = text(query((await render()).element, 'docs-section:has(#frameworks)'));
+
+      expect(section).toContain(
+        'display, position, box-sizing, pointer-events, max-width and max-height are outside any layer in CDK',
+      );
+      expect(section).toContain('it was the same before them');
+      expect(section).toContain('@layer properties;');
+      expect(section).toContain(
+        "Bootstrap's Sass sources and Angular Material have not been tried",
+      );
+    });
+
+    it('says what a stylesheet left in angular.json breaks', async () => {
+      const section = text(query((await render()).element, 'docs-section:has(#global-styles)'));
+
+      expect(section).toContain('Bootstrap 5 changes 9 properties of the components');
     });
   });
 

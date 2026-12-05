@@ -4,6 +4,7 @@ import { TokenTableComponent } from '../../api/token-table.component';
 import { CodeBlockComponent } from '../../code/code-block.component';
 import { ExampleComponent } from '../../example/example.component';
 import { DocsSectionComponent } from '../../toc/docs-section.component';
+import { HOOKS_CODE, LAYERS_CODE, PLAIN_RECIPE } from '../installation/css-layers.data';
 import { ThemingDarkModeExampleComponent } from './examples/dark-mode.example';
 import darkCss from './examples/dark-mode.example.css?source' with { loader: 'text' };
 import darkHtml from './examples/dark-mode.example.html?source' with { loader: 'text' };
@@ -30,8 +31,7 @@ import {
   TYPOGRAPHY_TOKENS,
 } from './theming.tokens';
 
-const IMPORT_CODE = `/* src/styles.css */
-@import '@arn-ng/ui/theme.css';
+const IMPORT_CODE = `${PLAIN_RECIPE.code}
 
 /* The theme paints nothing; paint the page with its tokens if you like */
 body {
@@ -60,7 +60,7 @@ const HOST_CODE = `/* How a component sizes its host (md): density scales height
   font-size: var(--arn-control-font-size-md);
 }`;
 
-const OVERRIDE_CODE = `/* After the theme import: same specificity, so the later rule wins */
+const OVERRIDE_CODE = `/* Outside any layer: wins over the theme's @layer arn.theme wherever it loads */
 :root {
   --arn-primary: light-dark(oklch(45% 0.18 265deg), oklch(78% 0.12 265deg));
   --arn-radius: 0.5rem;
@@ -93,6 +93,8 @@ export class ThemingPageComponent {
   protected readonly schemeCode = SCHEME_CODE;
   protected readonly hostCode = HOST_CODE;
   protected readonly overrideCode = OVERRIDE_CODE;
+  protected readonly layersCode = LAYERS_CODE;
+  protected readonly hooksCode = HOOKS_CODE;
 
   protected readonly dark = { html: darkHtml, ts: darkTs, css: darkCss };
   protected readonly sizes = { html: sizesHtml, ts: sizesTs, css: sizesCss };
