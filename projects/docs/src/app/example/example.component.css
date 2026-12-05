@@ -3,6 +3,7 @@
     var(--arn-control-min-size),
     calc(var(--arn-control-height-sm) * var(--arn-density))
   );
+  --docs-example-inset: calc(var(--arn-spacing) * 3);
 
   display: block;
   min-inline-size: 0;
@@ -21,33 +22,6 @@
 
 .docs-example-demo > * {
   max-inline-size: 100%;
-}
-
-.docs-example-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--arn-spacing) * 2);
-  align-items: center;
-  justify-content: space-between;
-  padding: calc(var(--arn-spacing) * 2) calc(var(--arn-spacing) * 4);
-  border-block-start: var(--arn-border-width) solid var(--arn-border);
-}
-
-.docs-example-label {
-  color: var(--arn-muted-foreground);
-  font-size: var(--arn-text-xs);
-  font-weight: var(--arn-font-weight-semibold);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.docs-example-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--arn-spacing);
-  align-items: center;
-  justify-content: flex-end;
-  margin-inline-start: auto;
 }
 
 .docs-example-button {
@@ -75,30 +49,127 @@
   font-weight: var(--arn-font-weight-semibold);
 }
 
-.docs-example-icon {
-  display: inline-grid;
-  place-items: center;
-  padding: 0;
-  border-color: var(--arn-input);
+/*
+ * The code area under the demo. Closed: one row of three columns over the faded template, View
+ * Code in the middle column and the copy button in the last; the two side columns are equal, so
+ * View Code is centered, and the buttons cannot overlap.
+ */
+.docs-example-source {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  border-block-start: var(--arn-border-width) solid var(--arn-border);
+  background: var(--arn-card);
 }
 
-.docs-example-svg {
-  inline-size: 1rem;
-  block-size: 1rem;
-  fill: none;
-  stroke: currentcolor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2;
+/*
+ * Clipped, never scrolled: a scrolling box would take keyboard focus. Tall enough for the copy
+ * button and its failure text when the template is a single line.
+ */
+.docs-example-peek {
+  grid-area: 1 / 1 / 2 / -1;
+  box-sizing: border-box;
+  min-block-size: calc(
+    var(--docs-example-target) + var(--docs-example-inset) * 2 + var(--arn-spacing) * 7
+  );
+  margin: 0;
+  padding: var(--docs-example-inset) calc(var(--arn-spacing) * 4);
+  overflow: hidden;
+  color: var(--arn-muted-foreground);
+  font-family: var(--arn-font-mono);
+  font-size: var(--arn-text-sm);
+  line-height: var(--arn-text-sm-line-height);
+  white-space: pre;
+  text-align: start;
+  direction: ltr;
+  mask-image: linear-gradient(to bottom, var(--arn-black), transparent);
+}
+
+/*
+ * Right to left the copy button sits on the left, where the left-to-right template starts: the
+ * text begins past the button, with the corner's inset on both sides of it. `:dir()` reads the
+ * page's dir attribute; the padding resolves against the template's own ltr, so inline-start is
+ * the left, where the text starts.
+ */
+.docs-example-peek:dir(rtl) {
+  padding-inline-start: calc(var(--docs-example-inset) * 2 + var(--docs-example-target));
+}
+
+/*
+ * View Code and the corner are positioned: the faded template's mask gives it a layer of its own,
+ * which would otherwise be drawn over them
+ */
+.docs-example-toggle,
+.docs-example-corner {
+  position: relative;
+}
+
+.docs-example-toggle {
+  grid-area: 1 / 2;
+  place-self: center;
+  border-color: var(--arn-input);
+  font-weight: var(--arn-font-weight-medium);
+}
+
+/* The copy button in the top end corner, the failure text under it */
+.docs-example-corner {
+  display: flex;
+  flex-direction: column;
+  grid-area: 1 / 3;
+  gap: var(--arn-spacing);
+  align-items: end;
+  place-self: start end;
+  margin-block-start: var(--docs-example-inset);
+  margin-inline-end: var(--docs-example-inset);
+}
+
+/* Open: the options and the copy button on top, the code, then Hide code */
+.docs-example-open {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.docs-example-options {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: 1 / 1;
+  gap: var(--arn-spacing);
+  align-items: center;
+  padding: calc(var(--arn-spacing) * 2) calc(var(--arn-spacing) * 4);
+}
+
+.docs-example-open .docs-example-corner {
+  grid-area: 1 / 2;
+  margin-block: calc(var(--arn-spacing) * 2);
+  margin-inline-end: calc(var(--arn-spacing) * 4);
+}
+
+.docs-example-code {
+  grid-area: 2 / 1 / 3 / -1;
+  min-inline-size: 0;
+  border-block-start: var(--arn-border-width) solid var(--arn-border);
+}
+
+.docs-example-footer {
+  display: flex;
+  grid-area: 3 / 1 / 4 / -1;
+  justify-content: center;
+  padding: calc(var(--arn-spacing) * 2);
+  border-block-start: var(--arn-border-width) solid var(--arn-border);
+}
+
+.docs-example-footer .docs-example-toggle {
+  grid-area: auto;
+}
+
+/* Hover only where a pointer hovers: on touch it would stay stuck after the tap */
+@media (hover: hover) {
+  .docs-example-toggle:hover {
+    background: var(--arn-accent);
+    color: var(--arn-accent-foreground);
+  }
 }
 
 /* Press feedback in place of the removed tap highlight (styles.css); after the pressed rule so it wins */
 .docs-example-button:active {
   background: var(--arn-accent);
   color: var(--arn-accent-foreground);
-}
-
-.docs-example-code {
-  min-inline-size: 0;
-  border-block-start: var(--arn-border-width) solid var(--arn-border);
 }

@@ -17,6 +17,7 @@ import configCss from './examples/config.example.css?source' with { loader: 'tex
 import { A11Y_MODES } from '../../testing/render-example';
 import { RIPPLE_INPUTS, RIPPLE_TOKENS } from './ripple.api';
 import { RipplePageComponent } from './ripple-page.component';
+import { exampleOptions } from '../../testing/example-card';
 
 describe('RipplePageComponent', () => {
   interface Page {
@@ -101,7 +102,7 @@ describe('RipplePageComponent', () => {
 
   describe('examples', () => {
     it('shows four examples, each with HTML, TS and CSS options', async () => {
-      const { element } = await render();
+      const { element, fixture } = await render();
       const examples = Array.from(element.querySelectorAll('docs-example'));
 
       expect(
@@ -114,11 +115,11 @@ describe('RipplePageComponent', () => {
       ]);
 
       for (const example of examples) {
-        expect(
-          Array.from(example.querySelectorAll('button[aria-pressed]')).map((option) =>
-            text(option),
-          ),
-        ).toEqual(['HTML', 'TS', 'CSS']);
+        expect(await exampleOptions(example, () => fixture.whenStable())).toEqual([
+          'HTML',
+          'TS',
+          'CSS',
+        ]);
       }
     });
 

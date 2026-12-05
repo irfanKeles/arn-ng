@@ -22,6 +22,7 @@ import {
   BUTTON_SLOTS,
 } from './button.api';
 import { ButtonPageComponent } from './button-page.component';
+import { exampleOptions } from '../../testing/example-card';
 
 /** The ripple inputs the button opens through its host directive, under the button's names. */
 const RIPPLE_ALIASES = ['ripple', 'rippleColor', 'rippleCentered'];
@@ -126,7 +127,7 @@ describe('ButtonPageComponent', () => {
 
   describe('examples', () => {
     it('shows eight examples, each with HTML, TS and CSS options', async () => {
-      const { element } = await render();
+      const { element, fixture } = await render();
       const examples = Array.from(element.querySelectorAll('docs-example'));
 
       expect(
@@ -143,11 +144,11 @@ describe('ButtonPageComponent', () => {
       ]);
 
       for (const example of examples) {
-        expect(
-          Array.from(example.querySelectorAll('button[aria-pressed]')).map((option) =>
-            text(option),
-          ),
-        ).toEqual(['HTML', 'TS', 'CSS']);
+        expect(await exampleOptions(example, () => fixture.whenStable())).toEqual([
+          'HTML',
+          'TS',
+          'CSS',
+        ]);
       }
     });
   });

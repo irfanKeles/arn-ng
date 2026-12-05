@@ -18,6 +18,7 @@ import passwordCss from './password.example.css?source' with { loader: 'text' };
 import { InputGroupRtlExampleComponent } from './rtl.example';
 import { InputGroupSizesExampleComponent } from './sizes.example';
 import { InputGroupStatesExampleComponent } from './states.example';
+import { openExampleCode } from '../../../testing/example-card';
 
 function byId(element: Element, id: string): HTMLInputElement {
   const found = element.querySelector<HTMLInputElement>(`#${id}`);
@@ -161,6 +162,9 @@ describe('Input group examples', () => {
         'docs-example:has(docs-input-group-password-example)',
         HTMLElement,
       );
+
+      await openExampleCode(card, () => fixture.whenStable());
+
       const css = Array.from(card.querySelectorAll('button[aria-pressed]')).find(
         (option) => !option.closest('.docs-example-demo') && option.textContent.trim() === 'CSS',
       );

@@ -20,6 +20,7 @@ import {
   INPUT_SIZE_TOKENS,
 } from './input.api';
 import { InputPageComponent } from './input-page.component';
+import { exampleOptions } from '../../testing/example-card';
 
 const ALL_TOKENS = [...INPUT_SIZE_TOKENS, ...INPUT_COLOR_TOKENS];
 
@@ -124,7 +125,7 @@ describe('InputPageComponent', () => {
 
   describe('examples', () => {
     it('shows five examples, each with HTML, TS and CSS options', async () => {
-      const { element } = await render();
+      const { element, fixture } = await render();
       const examples = Array.from(element.querySelectorAll('docs-example'));
 
       expect(
@@ -138,11 +139,11 @@ describe('InputPageComponent', () => {
       ]);
 
       for (const example of examples) {
-        expect(
-          Array.from(example.querySelectorAll('button[aria-pressed]')).map((option) =>
-            text(option),
-          ),
-        ).toEqual(['HTML', 'TS', 'CSS']);
+        expect(await exampleOptions(example, () => fixture.whenStable())).toEqual([
+          'HTML',
+          'TS',
+          'CSS',
+        ]);
       }
     });
   });

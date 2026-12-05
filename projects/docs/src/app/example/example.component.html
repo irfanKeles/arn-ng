@@ -1,53 +1,64 @@
 <div class="docs-example-demo"><ng-content /></div>
 
-<div class="docs-example-bar">
-  <span class="docs-example-label">Preview</span>
-
-  <div class="docs-example-actions">
-    @for (file of files(); track file.id) {
-      <button
-        #option
-        type="button"
-        class="docs-example-button docs-example-option"
-        [attr.aria-pressed]="pressed(file.id)"
-        [attr.aria-controls]="codeId"
-        (click)="select(file.id)"
-      >
-        {{ file.label }}
-      </button>
-    }
-
-    <docs-copy-button [text]="copyText()" />
-
-    @if (open()) {
-      <button
-        type="button"
-        class="docs-example-button docs-example-icon docs-example-hide"
-        aria-label="Hide code"
-        (click)="hide()"
-      >
-        <svg
-          class="docs-example-svg"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-          focusable="false"
-          data-icon="close"
+<div class="docs-example-source" [class.docs-example-open]="open()">
+  @if (open()) {
+    <div class="docs-example-options">
+      @for (file of files(); track file.id) {
+        <button
+          #option
+          type="button"
+          class="docs-example-button docs-example-option"
+          [attr.aria-pressed]="pressed(file.id)"
+          [attr.aria-controls]="codeId"
+          (click)="select(file.id)"
         >
-          <path d="M6 6l12 12M18 6L6 18" />
-        </svg>
-      </button>
+          {{ file.label }}
+        </button>
+      }
+    </div>
+  } @else {
+    <!-- A glimpse of the template, for the eye only: the code itself is behind View Code -->
+    <pre class="docs-example-peek" aria-hidden="true" inert>{{ peek() }}</pre>
+    <button
+      #viewCode
+      type="button"
+      class="docs-example-button docs-example-toggle"
+      aria-expanded="false"
+      [attr.aria-controls]="codeId"
+      (click)="select('html')"
+    >
+      View Code
+    </button>
+  }
+
+  <!-- One copy button in both states; its failure text shows under it -->
+  <div class="docs-example-corner">
+    <docs-copy-button [text]="copyText()" />
+  </div>
+
+  <div class="docs-example-code" [id]="codeId" [hidden]="!open()">
+    @if (open()) {
+      <docs-code-block
+        [code]="shownCode()"
+        [language]="activeFile().language"
+        [label]="activeFile().label + ' code'"
+        [lineNumbers]="true"
+        [embedded]="true"
+      />
     }
   </div>
-</div>
 
-<div class="docs-example-code" [id]="codeId" [hidden]="!open()">
   @if (open()) {
-    <docs-code-block
-      [code]="shownCode()"
-      [language]="activeFile().language"
-      [label]="activeFile().label + ' code'"
-      [lineNumbers]="true"
-      [embedded]="true"
-    />
+    <div class="docs-example-footer">
+      <button
+        type="button"
+        class="docs-example-button docs-example-toggle docs-example-hide"
+        aria-expanded="true"
+        [attr.aria-controls]="codeId"
+        (click)="hide()"
+      >
+        Hide code
+      </button>
+    </div>
   }
 </div>
