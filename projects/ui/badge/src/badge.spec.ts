@@ -295,7 +295,7 @@ describe('ArnBadge', () => {
       expect(getComputedStyle(el(root, '.other')).borderTopLeftRadius).toBe('9999px');
     });
 
-    it('a single-class rule of the consumer wins over the library rules (:where)', async () => {
+    it('a single-class rule of the consumer wins over the library rules (unlayered over @layer arn.components)', async () => {
       const style = document.createElement('style');
 
       style.textContent = '.brand { background: rgb(4, 5, 6); padding-inline: 2px; }';

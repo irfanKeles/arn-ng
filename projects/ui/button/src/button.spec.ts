@@ -400,7 +400,7 @@ describe('ArnButton', () => {
       expect(getComputedStyle(el(root, '.other')).color).not.toBe('rgb(4, 5, 6)');
     });
 
-    it('a single-class rule of the consumer wins over the library rules (:where)', async () => {
+    it('a single-class rule of the consumer wins over the library rules (unlayered over @layer arn.components)', async () => {
       const style = document.createElement('style');
 
       style.textContent = '.mine { background: rgb(7, 8, 9); padding-inline: 3px; }';

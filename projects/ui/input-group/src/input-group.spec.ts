@@ -22,6 +22,7 @@ import { ArnInput } from '@arn-ng/ui/input';
 import { server, userEvent } from 'vitest/browser';
 import { expectNoA11yViolations } from '../../testing/a11y';
 import { emulateReducedMotion } from '../../testing/browser';
+import { mediaStyleRules } from '../../testing/css-rules';
 import { dragAcross, moveOff, moveOnto, pressAndHold } from '../../testing/pointer';
 import { ArnInputGroup } from './input-group';
 
@@ -553,28 +554,6 @@ describe('ArnInputGroup', () => {
       inputStyle.after(groupStyle);
       expect(inputStyle.compareDocumentPosition(groupStyle)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
       expect(read()).toEqual(expected);
-    });
-
-    it('a single class of the consumer on the inner input ties with the reset: the later stylesheet wins', async () => {
-      const { root } = await render(
-        `<arn-input-group><input arnInput class="mine" aria-label="A" /></arn-input-group>`,
-      );
-      const consumer = document.createElement('style');
-      const groupStyle = libraryStyle('arn-input-group-spin');
-
-      consumer.textContent = '.mine { padding-inline: 5px; }';
-
-      try {
-        // Before the library (a global stylesheet loads first in an application): it loses
-        groupStyle.before(consumer);
-        expect(getComputedStyle(field(root)).paddingInlineStart).toBe(`${String(0.75 * rem)}px`);
-
-        // After the library: it wins
-        groupStyle.after(consumer);
-        expect(getComputedStyle(field(root)).paddingInlineStart).toBe('5px');
-      } finally {
-        consumer.remove();
-      }
     });
   });
 
@@ -1689,15 +1668,9 @@ describe('ArnInputGroup', () => {
     it('under (pointer: coarse) the inner input gets the font chain with 1rem last (rule text)', async () => {
       await render(`<arn-input-group><input arnInput aria-label="A" /></arn-input-group>`);
 
-      const rules = Array.from(document.styleSheets)
-        .flatMap((sheet) => Array.from(sheet.cssRules))
-        .filter(
-          (rule): rule is CSSMediaRule =>
-            rule instanceof CSSMediaRule && rule.conditionText === '(pointer: coarse)',
-        )
-        .flatMap((rule) => Array.from(rule.cssRules))
-        .filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule)
-        .filter((rule) => rule.selectorText.includes('.arn-input-group'));
+      const rules = mediaStyleRules(document, '(pointer: coarse)').filter((rule) =>
+        rule.selectorText.includes('.arn-input-group'),
+      );
 
       expect(rules.map((rule) => [rule.selectorText, rule.style.fontSize])).toEqual([
         [
@@ -1768,7 +1741,7 @@ describe('ArnInputGroup', () => {
       expect(border(group(root, '.own'))).toBe('rgb(70, 80, 90)');
     });
 
-    it('a single-class rule of the consumer wins over the group rules (:where)', async () => {
+    it('a single-class rule of the consumer wins over the group rules (unlayered over @layer arn.components)', async () => {
       const style = document.createElement('style');
 
       style.textContent = '.mine { inline-size: 120px; padding-inline: 3px; border-radius: 1px; }';
