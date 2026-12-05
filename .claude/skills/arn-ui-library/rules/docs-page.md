@@ -21,8 +21,8 @@ Doküman sitesi aynı workspace'te ayrı bir Angular uygulamasıdır ve kütüph
 Import başta; Accessibility, API, Styling sonda ve bu sırada sabittir. Arada yalnız bileşene özgü bölümler değişir. Örnek: Button sayfası Import, Variants, Disabled, Sizes, Icons, Icon only and round, As a link, Badge, Ripple, Accessibility, API, Styling ([karar](../decisions/2026-11.md)).
 
 **Her örneğin biçimi (örnek kartı)**
-- Canlı çalışan demo kartın ortasında. Altta solda PREVIEW etiketi; sağda HTML ve TS seçenekleri (örneğin CSS dosyası varsa üçüncü seçenek CSS), kopyala düğmesi ve kod açıkken kapat düğmesi.
-- Bir seçenek kartın altında satır numaralı kod panelini açar. Kopyala seçili kodu, kod kapalıyken HTML'i kopyalar. Satır numaraları kopyaya girmez.
+- Canlı çalışan demo kartın üstünde ortada; altında aynı çerçevede kod alanı. Etiket yok.
+- Kapalı: HTML'in ilk satırları soluk, ortada "View Code", köşede kopyala (HTML'i kopyalar). View Code HTML'i açar: üstte HTML ve TS seçenekleri (örneğin CSS dosyası varsa üçüncü seçenek CSS) ve kopyala (seçili dosyayı), altında satır numaralı kod, en altta "Hide code". Satır numaraları kopyaya girmez.
 - Gösterilen kod derlenen dosyanın kendisidir: TS sekmesi gerçek `.ts` dosyası (`templateUrl`, varsa `styleUrl`), sentetik kod yok.
 - Örnek kodu kopyalanıp yapıştırıldığında çalışmalı (import'lar dahil tam kod).
 - API tabloları kod/yorumdan türetilir veya elle yazılıyorsa bileşen değişince aynı PR'da güncellenir. Eski doküman YASAK.

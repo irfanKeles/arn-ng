@@ -62,7 +62,7 @@
 <docs-section sectionId="runtime" heading="At runtime: ArnConfigService">
   <p>
     The service changes the application level while the application runs. Each field is also a
-    signal that holds the current value. The switches in this site's header use it.
+    signal that holds the current value. The site's settings use it.
   </p>
 
   <docs-code-block [code]="runtimeCode" language="typescript" label="ArnConfigService" />
@@ -92,8 +92,8 @@
   <docs-code-block [code]="messagesCode" language="typescript" label="Locale and messages" />
 
   <p>
-    The component below reads both through <code>injectArnConfig()</code>. Switch
-    <strong>Language</strong> in the header to Turkish: it changes at once.
+    The component below reads both through <code>injectArnConfig()</code>. Switch the
+    <strong>Language</strong> setting to Turkish: it changes at once.
   </p>
 
   <docs-example [html]="locale.html" [ts]="locale.ts" [css]="locale.css">
@@ -103,7 +103,7 @@
   <p>
     The same component in three places. The second section gives only a locale: the names turn
     German, the texts stay those of the application. The third gives a locale and the Turkish texts,
-    so it stays Turkish whatever the header says.
+    so it stays Turkish whatever the Language setting says.
   </p>
 
   <docs-example [html]="sections.html" [ts]="sections.ts" [css]="sections.css">

@@ -40,7 +40,7 @@ Sayfa `<h2>` yazmaz; `<docs-section sectionId="status" heading="Status">` yazar.
 
 - Aktif = `pinned() ?? spied()`; bağlantıda `aria-current="location"`. Saf hesap `toc/scroll-spy.ts` `activeIndex({ headingTops, line, atBottom, scrollable })`: kaydırılabilir sayfanın sonunda son, değilse çizgiye ulaşan son başlık, hiçbiri değilse ilk.
 - `IntersectionObserver` (`afterRenderEffect`; başlıklar `DocsTocEntry.element` ile, `docs-section` `viewChild`) başlıkları ve `#docs-main-end`'i (`DOCS_MAIN_END_ID`, kabukta `<main>`'in son çocuğu) gözler; `rootMargin` üstü `-çizgi`. Geri çağrı sayfayı okur, signal yazar (zoneless). Sunucuda ve IO yokken işaret yok.
-- Çizgi `--docs-scroll-margin` (`styles.css`; `.docs-page h2` `scroll-margin-block-start`), başlığın hesaplanmış değerinden +1px payla okunur.
+- Çizgi `--docs-scroll-margin` (`styles.css`; `.docs-main *` `scroll-margin-block-start`: header + gap), başlığın hesaplanmış değerinden +1px payla okunur. Router aynı değeri `ViewportScroller.setOffset` ile kullanır ([docs-site-layout.md](docs-site-layout.md)).
 - Kilit: tıklanan bağlantı window `scrollend`'e kadar aktif; yedekler 1000 ms (`DOCS_SCROLL_START_MS`, kaydırma yoksa) ve son `scroll`'dan 150 ms (`DOCS_SCROLL_IDLE_MS`); capture `wheel` / `touchstart` / `keydown` / `pointerdown` hemen bırakır. `scrollend` capture'la dinlenmez (başka elemanın kaydırma sonu).
 - Uzun listede aktif bağlantı host'un `scrollTop`'uyla görünür alana gelir (`afterRenderEffect` `write`); `scrollIntoView` yok (window'u kaydırırdı).
 - URL kaydırırken yazılmaz.
@@ -54,9 +54,9 @@ Sayfa `<h2>` yazmaz; `<docs-section sectionId="status" heading="Status">` yazar.
 | Kırılma noktası | `DOCS_TOC_QUERY = '(width >= 80rem)'`, `DOCS_TOC_VIEWPORT` token'ı (dar mod ile aynı örüntü: ortak `injectMediaQuery`, sunucuda `false`, spec `signal` verir) |
 | Üçüncü sütun | Yalnız `docs-with-toc` sınıfı (`tocVisible()`) varken: `sidebar minmax(0, 1fr) --docs-toc-width`. Sınıf yokken iki sütun (ve dar modda tek) aynen kalır, boş sütun oluşmaz |
 | Render | `@if (tocVisible())`: gizliyken DOM'da yok |
-| Konum | `main`'den sonra; sticky, `align-self: start`, `max-block-size: 100dvb`, `overflow: auto` (sidebar ile aynı) |
-| Çekmece | Çakışmaz: çekmece <48rem, liste ≥80rem. `!narrow()` yine de yazıldı; listeye `inert` gerekmez |
-| `scroll-margin` | `--docs-scroll-margin` (nefes payı ve scrollspy çizgisi); header sticky değil, olursa yüksekliği buraya girer |
+| Konum | `main`'den sonra; sticky header'ın altında (`inset-block-start: var(--docs-header-height)`), `align-self: start`, `max-block-size: calc(100dvb - var(--docs-header-height))`, `overflow: auto` (sidebar ile aynı) |
+| Çekmece | Çakışmaz: çekmece <56rem, liste ≥80rem. `!narrow()` yine de yazıldı; listeye `inert` gerekmez |
+| `scroll-margin` | `--docs-scroll-margin` = sticky header + nefes payı; scrollspy çizgisi ve router kaydırması aynı değeri okur |
 
 ### API ve Styling tabloları: elle yazılmış veri + spec doğrulaması
 

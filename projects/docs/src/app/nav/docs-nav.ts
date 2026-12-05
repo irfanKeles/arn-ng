@@ -21,13 +21,27 @@ export interface DocsNavPage {
    * from them at run time; a spec renders every page and compares (`docs-nav-sections.spec.ts`).
    */
   readonly sections: readonly DocsNavSection[];
+  /**
+   * One sentence on what the page documents. Required for the pages of a category with a landing
+   * page, whose cards show it (a spec checks).
+   */
+  readonly description?: string;
   readonly loadComponent: () => Promise<Type<unknown>>;
 }
+
+/** The icon before a category heading in the sidebar; the sidebar draws each one. */
+export type DocsNavIcon = 'start' | 'guides' | 'components' | 'directives';
 
 /** A sidebar group. A category without pages is not shown. */
 export interface DocsNavCategory {
   readonly id: string;
   readonly title: string;
+  readonly icon: DocsNavIcon;
+  /**
+   * An overview page of the category; its heading in the sidebar links to it. Not a search result:
+   * the search looks at `pages` only.
+   */
+  readonly landing?: DocsNavPage;
   readonly pages: readonly DocsNavPage[];
 }
 
@@ -36,6 +50,7 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
   {
     id: 'getting-started',
     title: 'Getting started',
+    icon: 'start',
     pages: [
       {
         slug: '',
@@ -69,6 +84,7 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
   {
     id: 'guides',
     title: 'Guides',
+    icon: 'guides',
     pages: [
       {
         slug: 'configuration',
@@ -123,10 +139,22 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
   {
     id: 'components',
     title: 'Components',
+    icon: 'components',
+    landing: {
+      slug: 'components',
+      title: 'Components',
+      sections: [{ id: 'directives', heading: 'Directives' }],
+      loadComponent: () =>
+        import('../pages/components/components-page.component').then(
+          (m) => m.ComponentsPageComponent,
+        ),
+    },
     pages: [
       {
         slug: 'button',
         title: 'Button',
+        description:
+          'Triggers an action, or styles a link as a button, in several variants and sizes.',
         sections: [
           { id: 'import', heading: 'Import' },
           { id: 'variants', heading: 'Variants' },
@@ -147,6 +175,7 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
       {
         slug: 'badge',
         title: 'Badge',
+        description: 'A short label, count or status, on its own or on a button.',
         sections: [
           { id: 'import', heading: 'Import' },
           { id: 'variants', heading: 'Variants' },
@@ -167,6 +196,7 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
       {
         slug: 'input',
         title: 'Input',
+        description: "A text field with the library's sizes, states and form bindings.",
         sections: [
           { id: 'import', heading: 'Import' },
           { id: 'sizes', heading: 'Sizes' },
@@ -184,6 +214,7 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
       {
         slug: 'input-group',
         title: 'Input group',
+        description: 'An input with icons, text or buttons inside its border.',
         sections: [
           { id: 'import', heading: 'Import' },
           { id: 'basic', heading: 'Basic' },
@@ -210,10 +241,12 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
   {
     id: 'directives',
     title: 'Directives',
+    icon: 'directives',
     pages: [
       {
         slug: 'ripple',
         title: 'Ripple',
+        description: 'A wave from the pointer when an element is pressed.',
         sections: [
           { id: 'import', heading: 'Import' },
           { id: 'basic', heading: 'Basic' },
@@ -241,14 +274,19 @@ export function pageTitle(title: string): string {
   return `${title} · ${DOCS_SITE_NAME}`;
 }
 
-/** One lazy route per page. */
-export function buildRoutes(nav: readonly DocsNavCategory[]): Routes {
+/** Every page that has a route: each category's landing page, then its pages. */
+export function routedPages(nav: readonly DocsNavCategory[]): readonly DocsNavPage[] {
   return nav.flatMap((category) =>
-    category.pages.map((page): Route => ({
-      path: page.slug,
-      pathMatch: 'full',
-      title: pageTitle(page.title),
-      loadComponent: page.loadComponent,
-    })),
+    category.landing ? [category.landing, ...category.pages] : category.pages,
   );
+}
+
+/** One lazy route per page, landing pages included. */
+export function buildRoutes(nav: readonly DocsNavCategory[]): Routes {
+  return routedPages(nav).map((page): Route => ({
+    path: page.slug,
+    pathMatch: 'full',
+    title: pageTitle(page.title),
+    loadComponent: page.loadComponent,
+  }));
 }

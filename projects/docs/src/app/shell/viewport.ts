@@ -9,8 +9,13 @@ import {
   type Signal,
 } from '@angular/core';
 
-/** Below this width the sidebar becomes a drawer. The only place the breakpoint is written. */
-export const DOCS_NARROW_QUERY = '(width < 48rem)';
+/**
+ * Below this width the sidebar becomes a drawer and the settings move into it: the header then
+ * holds only the drawer button and the site name. The four settings need about 45rem on one row
+ * (measured with the system font); 56rem leaves room for a scroll bar and a wider font. The only
+ * place the breakpoint is written.
+ */
+export const DOCS_NARROW_QUERY = '(width < 56rem)';
 
 /** From this width the "On this page" column is shown. The only place the breakpoint is written. */
 export const DOCS_TOC_QUERY = '(width >= 80rem)';

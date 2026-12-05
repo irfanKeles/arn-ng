@@ -3,13 +3,14 @@ import { provideRouter } from '@angular/router';
 import { provideArn } from '@arn-ng/ui/core';
 import { resetDocument } from '../testing/dom';
 import { DocsTocService } from '../toc/docs-toc.service';
-import { DOCS_NAV } from './docs-nav';
+import { DOCS_NAV, routedPages } from './docs-nav';
 
 // The search reads the sections from DOCS_NAV; the pages declare them with docs-section. This spec
 // renders every page and fails as soon as the two disagree.
 
 describe('docs nav sections', () => {
-  const pages = DOCS_NAV.flatMap((category) => category.pages);
+  // Landing pages too: their sections are the list of "On this page"
+  const pages = routedPages(DOCS_NAV);
 
   afterEach(() => {
     resetDocument(document);

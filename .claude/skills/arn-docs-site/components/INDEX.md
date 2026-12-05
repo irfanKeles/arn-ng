@@ -5,6 +5,7 @@
 | Bileşen | Tür | Entry point | Dosya |
 |---|---|---|---|
 | docs-site (doküman sitesi kabuğu, `docs-nav.ts`, değiştiriciler, kalıcılık) | ortak yapı (uygulama) | yok (`projects/docs`) | [docs-site.md](docs-site.md) |
+| docs-site-layout (88rem ortalı kabuk, sticky header, kaydırma payı ve router `setOffset`, 56rem çekmece ve ayarlar, kategori ikonları ve başlık bağlantısı, `/components` sayfası) | ortak yapı (uygulama) | yok (`projects/docs`) | [docs-site-layout.md](docs-site-layout.md) |
 | docs-site-examples (örnek bloğu `docs-example`, kod bloğu `docs-code-block`, Shiki, metin import'u) | ortak yapı (uygulama) | yok (`projects/docs`) | [docs-site-examples.md](docs-site-examples.md) |
 | docs-site-pages (doküman spec yardımcıları: `unknownInternalLinks`, `apiMismatches` directive desteği, `tokenMismatches`, `renderExample`; `properties` tablo türü) | ortak yapı (uygulama) | yok (`projects/docs`) | [docs-site-pages.md](docs-site-pages.md) |
 | docs-site-pages-guides (3c sayfaları: Ripple, Installation, Configuration, Theming, Accessibility; örnekleri, doğrulamaları, token kapsamı değişmezi) | ortak yapı (uygulama) | yok (`projects/docs`) | [docs-site-pages-guides.md](docs-site-pages-guides.md) |

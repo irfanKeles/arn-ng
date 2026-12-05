@@ -3,6 +3,7 @@ import {
   buildRoutes,
   DOCS_NAV,
   pageTitle,
+  routedPages,
   visibleCategories,
   type DocsNavCategory,
 } from './docs-nav';
@@ -18,6 +19,7 @@ const FIXTURE: readonly DocsNavCategory[] = [
   {
     id: 'guides',
     title: 'Guides',
+    icon: 'guides',
     pages: [
       {
         slug: 'first',
@@ -33,11 +35,12 @@ const FIXTURE: readonly DocsNavCategory[] = [
       },
     ],
   },
-  { id: 'empty', title: 'Empty', pages: [] },
+  { id: 'empty', title: 'Empty', icon: 'guides', pages: [] },
 ];
 
 describe('docs nav', () => {
-  const pages = DOCS_NAV.flatMap((category) => category.pages);
+  // Every page with a route: the landing pages too
+  const pages = routedPages(DOCS_NAV);
 
   it('has unique slugs', () => {
     const slugs = pages.map((page) => page.slug);
@@ -84,5 +87,33 @@ describe('docs nav', () => {
     expect(built.map((route) => route.title)).toEqual(['First · arn-ng', 'Second · arn-ng']);
     expect(built.every((route) => route.pathMatch === 'full')).toBe(true);
     expect(await built[1]?.loadComponent?.()).toBe(SecondPage);
+  });
+
+  it('routes a landing page before the pages of its category', () => {
+    const landing = {
+      slug: 'guides',
+      title: 'Guides',
+      sections: [],
+      loadComponent: () => Promise.resolve(FirstPage),
+    };
+    const nav = [{ ...FIXTURE[0], landing } as DocsNavCategory];
+
+    expect(routedPages(nav).map((page) => page.slug)).toEqual(['guides', 'first', 'second']);
+    expect(buildRoutes(nav).map((route) => route.title)).toEqual([
+      'Guides · arn-ng',
+      'First · arn-ng',
+      'Second · arn-ng',
+    ]);
+  });
+
+  it('gives Components a landing page at /components, its pages a description each', () => {
+    const components = DOCS_NAV.find((category) => category.id === 'components');
+
+    expect(components?.landing?.slug).toBe('components');
+    expect(DOCS_NAV.filter((category) => category.landing).length).toBe(1);
+
+    for (const page of components?.pages ?? []) {
+      expect(page.description?.length ?? 0).toBeGreaterThan(0);
+    }
   });
 });

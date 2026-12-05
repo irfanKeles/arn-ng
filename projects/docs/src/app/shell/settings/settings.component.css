@@ -29,3 +29,24 @@
   font-family: inherit;
   font-size: var(--arn-control-font-size-sm);
 }
+
+/*
+ * In the drawer: one setting per row, the label at the start and the select at the end. The rows
+ * share two columns (subgrid): every select is as wide as the widest, which its longest option
+ * sets.
+ */
+:host(.docs-settings-stacked) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: calc(var(--arn-spacing) * 2) var(--arn-control-gap-sm);
+}
+
+:host(.docs-settings-stacked) .docs-setting {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+:host(.docs-settings-stacked) .docs-setting-select {
+  justify-self: stretch;
+}

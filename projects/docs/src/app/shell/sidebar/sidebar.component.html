@@ -1,3 +1,6 @@
+<!-- On a narrow viewport the shell puts the settings here, above the search -->
+<ng-content />
+
 <div class="docs-search" role="search">
   <label class="docs-visually-hidden" for="docs-search-input">Search the documentation</label>
   <div class="docs-search-field">
@@ -37,7 +40,22 @@
 <nav class="docs-nav" aria-label="Documentation">
   @for (result of results(); track result.category.id) {
     <h2 class="docs-nav-heading" [id]="'docs-nav-' + result.category.id">
-      {{ result.category.title }}
+      @if (headingLink(result.category); as landing) {
+        <!-- The category's overview page: the icon and the title are one link -->
+        <a
+          class="docs-nav-heading-link"
+          routerLinkActive="docs-nav-link-active"
+          ariaCurrentWhenActive="page"
+          [routerLink]="link(landing)"
+          [routerLinkActiveOptions]="{ exact: true }"
+        >
+          <ng-container
+            *ngTemplateOutlet="headingContent; context: { $implicit: result.category }"
+          />
+        </a>
+      } @else {
+        <ng-container *ngTemplateOutlet="headingContent; context: { $implicit: result.category }" />
+      }
     </h2>
     <ul class="docs-nav-list" [attr.aria-labelledby]="'docs-nav-' + result.category.id">
       @for (item of result.pages; track item.page.slug) {
@@ -79,3 +97,23 @@
     </ul>
   }
 </nav>
+
+<ng-template #headingContent let-category>
+  <span class="docs-nav-icon-box" aria-hidden="true">
+    <svg
+      class="docs-nav-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      [attr.data-icon]="category.icon"
+    >
+      <path [attr.d]="iconPath(category.icon)" />
+    </svg>
+  </span>
+  {{ category.title }}
+</ng-template>

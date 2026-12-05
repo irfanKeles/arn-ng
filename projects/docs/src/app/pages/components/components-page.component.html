@@ -1,0 +1,50 @@
+<h1>Components</h1>
+
+<p class="docs-lead">
+  Every component of the library, with a live preview. Open one for its examples, accessibility
+  notes and API.
+</p>
+
+<ng-template #grid let-cards>
+  <ul class="docs-component-grid">
+    @for (card of cards; track card.page.slug) {
+      <li class="docs-component-card">
+        <!-- A picture of the component: the link and the text below name it -->
+        <div class="docs-component-preview" inert aria-hidden="true">
+          <!-- One case per card page: the spec finds an empty box if a case is missing -->
+          @switch (card.page.slug) {
+            @case ('button') {
+              <docs-button-preview />
+            }
+            @case ('badge') {
+              <docs-badge-preview />
+            }
+            @case ('input') {
+              <docs-input-preview />
+            }
+            @case ('input-group') {
+              <docs-input-group-preview />
+            }
+            @case ('ripple') {
+              <docs-ripple-preview />
+            }
+          }
+        </div>
+        <h3 class="docs-component-name">
+          <a class="docs-component-link" [routerLink]="'/' + card.page.slug">{{
+            card.page.title
+          }}</a>
+        </h3>
+        <p class="docs-component-description">{{ card.page.description }}</p>
+      </li>
+    }
+  </ul>
+</ng-template>
+
+<!-- Names the list for the heading outline; not a section of "On this page" -->
+<h2 class="docs-visually-hidden">All components</h2>
+<ng-container *ngTemplateOutlet="grid; context: { $implicit: components }" />
+
+<docs-section sectionId="directives" heading="Directives">
+  <ng-container *ngTemplateOutlet="grid; context: { $implicit: directives }" />
+</docs-section>

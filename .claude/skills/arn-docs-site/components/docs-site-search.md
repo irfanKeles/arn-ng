@@ -14,7 +14,7 @@
 
 ## 2. Mimari
 
-- **Kapsam:** sayfa başlıkları ve bölüm başlıkları. Kategori adları aranmaz, yalnız sonuçların grup başlığıdır.
+- **Kapsam:** sayfa başlıkları ve bölüm başlıkları. Kategori adları aranmaz, yalnız sonuçların grup başlığıdır. Kategorinin `landing` sayfası (Components) aranmaz; başlığı sorgu yokken o sayfaya bağlantıdır, arama sırasında düz metindir (duyurulan sayı yalnız sayfa ve bölüm bağlantıları; [docs-site-layout.md](docs-site-layout.md)).
 - **Veri:** `DocsNavPage.sections` (zorunlu, sayfa sırasıyla). Sayfalar lazy olduğu için başlıklar çalışma zamanında okunamaz; `nav/docs-nav-sections.spec.ts` her sayfayı render edip `DocsTocService.sections()` ile birebir karşılaştırır (bozulan başlık spec'i düşürür: denendi).
 - **Filtre, combobox değil:** liste yerinde daralır, nav sırası ve kategoriler korunur, sıralama yok. Sonuçlar sidebar'ın kendi bağlantılarıdır ve Tab sırasındadır; `aria-activedescendant` / listbox gereksiz karmaşıklık olurdu.
 - **Görünüm:**

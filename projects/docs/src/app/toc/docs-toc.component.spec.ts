@@ -11,38 +11,43 @@ import { DocsTocService } from './docs-toc.service';
 
 /**
  * A page that scrolls: two long sections and a short last one, then the end of the content (the
- * shell renders that element). The headings carry the site's scroll margin (`.docs-page h2`).
+ * shell renders that element). Inside `.docs-main`, as in the shell: the headings carry the site's
+ * scroll margin (`.docs-main *`, the sticky header plus a gap).
  */
 @Component({
   selector: 'docs-toc-host',
   imports: [DocsTocComponent],
   template: `
     <docs-toc path="/guide" />
-    <div class="docs-page">
-      <h2 id="intro" tabindex="-1">Intro</h2>
-      <div class="intro-body" style="block-size: 1500px"></div>
-      <h2 id="usage" tabindex="-1">Usage</h2>
-      <div style="block-size: 1500px"></div>
-      <h2 id="api" tabindex="-1">API</h2>
-      <div style="block-size: 40px"></div>
-      <div id="${DOCS_MAIN_END_ID}"></div>
+    <div class="docs-main">
+      <div class="docs-page">
+        <h2 id="intro" tabindex="-1">Intro</h2>
+        <div class="intro-body" style="block-size: 1500px"></div>
+        <h2 id="usage" tabindex="-1">Usage</h2>
+        <div style="block-size: 1500px"></div>
+        <h2 id="api" tabindex="-1">API</h2>
+        <div style="block-size: 40px"></div>
+        <div id="${DOCS_MAIN_END_ID}"></div>
+      </div>
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class TocHostComponent {}
 
-/** A page shorter than the viewport. */
+/** A page shorter than the viewport, inside `.docs-main` too. */
 @Component({
   selector: 'docs-toc-short-host',
   imports: [DocsTocComponent],
   template: `
     <docs-toc path="/guide" />
-    <div class="docs-page">
-      <h2 id="intro" tabindex="-1">Intro</h2>
-      <h2 id="usage" tabindex="-1">Usage</h2>
-      <h2 id="api" tabindex="-1">API</h2>
-      <div id="${DOCS_MAIN_END_ID}"></div>
+    <div class="docs-main">
+      <div class="docs-page">
+        <h2 id="intro" tabindex="-1">Intro</h2>
+        <h2 id="usage" tabindex="-1">Usage</h2>
+        <h2 id="api" tabindex="-1">API</h2>
+        <div id="${DOCS_MAIN_END_ID}"></div>
+      </div>
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -223,6 +228,29 @@ describe('DocsTocComponent', () => {
   });
 
   describe('scrollspy', () => {
+    it('gives the headings the site scroll margin: the header height plus a gap', async () => {
+      await setup();
+
+      // Measured from the tokens, not from the rule under test
+      const probe = document.createElement('div');
+
+      probe.style.blockSize = 'calc(var(--docs-header-height) + var(--arn-spacing) * 4)';
+      document.body.append(probe);
+
+      const expected = probe.getBoundingClientRect().height;
+
+      probe.remove();
+
+      for (const [id] of SECTIONS) {
+        const margin = parseFloat(
+          getComputedStyle(query(document, `#${id}`)).scrollMarginBlockStart,
+        );
+
+        expect(margin).toBeGreaterThan(0);
+        expect(margin).toBe(expected);
+      }
+    });
+
     it('marks the first section at the top of the page, and only that one', async () => {
       const { element } = await setup();
 

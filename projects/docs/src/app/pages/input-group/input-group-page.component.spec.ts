@@ -24,6 +24,7 @@ import {
   INPUT_GROUP_SIZE_TOKENS,
 } from './input-group.api';
 import { InputGroupPageComponent } from './input-group-page.component';
+import { exampleOptions } from '../../testing/example-card';
 
 const GROUP_TOKENS = [
   ...INPUT_GROUP_SIZE_TOKENS,
@@ -187,7 +188,7 @@ describe('InputGroupPageComponent', () => {
 
   describe('examples', () => {
     it('shows ten examples, each with HTML, TS and CSS options', async () => {
-      const { element } = await render();
+      const { element, fixture } = await render();
       const examples = Array.from(element.querySelectorAll('docs-example'));
 
       expect(
@@ -207,11 +208,11 @@ describe('InputGroupPageComponent', () => {
 
       // The options of the card, not a toggle in the demo (Show password has aria-pressed too)
       for (const example of examples) {
-        expect(
-          Array.from(example.querySelectorAll('button[aria-pressed]'))
-            .filter((option) => !option.closest('.docs-example-demo'))
-            .map((option) => text(option)),
-        ).toEqual(['HTML', 'TS', 'CSS']);
+        expect(await exampleOptions(example, () => fixture.whenStable())).toEqual([
+          'HTML',
+          'TS',
+          'CSS',
+        ]);
       }
     });
   });

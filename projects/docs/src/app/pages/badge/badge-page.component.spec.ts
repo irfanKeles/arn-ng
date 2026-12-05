@@ -21,6 +21,7 @@ import {
   BADGE_SLOTS,
 } from './badge.api';
 import { BadgePageComponent } from './badge-page.component';
+import { exampleOptions } from '../../testing/example-card';
 
 const ALL_TOKENS = [...BADGE_SIZE_TOKENS, ...BADGE_COLOR_TOKENS, ...BADGE_MOTION_TOKENS];
 
@@ -117,7 +118,7 @@ describe('BadgePageComponent', () => {
 
   describe('examples', () => {
     it('shows eight examples, each with HTML, TS and CSS options, the last from the Button page', async () => {
-      const { element } = await render();
+      const { element, fixture } = await render();
       const examples = Array.from(element.querySelectorAll('docs-example'));
 
       expect(
@@ -134,11 +135,11 @@ describe('BadgePageComponent', () => {
       ]);
 
       for (const example of examples) {
-        expect(
-          Array.from(example.querySelectorAll('button[aria-pressed]')).map((option) =>
-            text(option),
-          ),
-        ).toEqual(['HTML', 'TS', 'CSS']);
+        expect(await exampleOptions(example, () => fixture.whenStable())).toEqual([
+          'HTML',
+          'TS',
+          'CSS',
+        ]);
       }
     });
   });

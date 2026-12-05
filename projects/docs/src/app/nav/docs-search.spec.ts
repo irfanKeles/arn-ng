@@ -11,6 +11,7 @@ const FIXTURE: readonly DocsNavCategory[] = [
   {
     id: 'start',
     title: 'Getting started',
+    icon: 'start',
     pages: [
       {
         slug: '',
@@ -26,10 +27,11 @@ const FIXTURE: readonly DocsNavCategory[] = [
       },
     ],
   },
-  { id: 'empty', title: 'Empty', pages: [] },
+  { id: 'empty', title: 'Empty', icon: 'guides', pages: [] },
   {
     id: 'guides',
     title: 'Guides',
+    icon: 'guides',
     pages: [
       {
         slug: 'theming',
