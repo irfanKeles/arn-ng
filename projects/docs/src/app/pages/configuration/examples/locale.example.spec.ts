@@ -30,7 +30,7 @@ describe('ConfigurationLocaleExampleComponent', () => {
     expect(values['Days']?.startsWith('Sun, Mon')).toBe(true);
   });
 
-  it('changes at once when the application switches to Turkish, as the header does', async () => {
+  it('changes at once when the application switches to Turkish, as the Language setting does', async () => {
     const { fixture, element } = await renderExample(ConfigurationLocaleExampleComponent);
 
     TestBed.inject(ArnConfigService).update({ locale: 'tr-TR', messages: ARN_MESSAGES_TR });
