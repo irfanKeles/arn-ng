@@ -14,6 +14,7 @@ Tüm docs referans dosyalarının listesi: [components/INDEX.md](components/INDE
 | İş | Oku |
 |---|---|
 | Kabuk, gezinti (`docs-nav.ts`), değiştiriciler, kalıcılık | [components/docs-site.md](components/docs-site.md) |
+| Yerleşim (ortalı genişlik, sticky header, kaydırma payı, çekmece, sidebar ikonları, `/components` sayfası) | [components/docs-site-layout.md](components/docs-site-layout.md) |
 | Sidebar araması | [components/docs-site-search.md](components/docs-site-search.md), [components/docs-site.md](components/docs-site.md) |
 | "On this page", API ve Styling tabloları | [components/docs-site-toc-api.md](components/docs-site-toc-api.md) |
 | Örnek bloğu, kod renklendirme (Shiki), `?source` import'u | [components/docs-site-examples.md](components/docs-site-examples.md) |
@@ -25,7 +26,8 @@ Tüm docs referans dosyalarının listesi: [components/INDEX.md](components/INDE
 ## Site yapısı (eski §13, site kısmı)
 
 **Site yapısı**
-- Solda sidebar: sayfalar kategori başlıkları altında gruplanır (Components, Directives...; bileşen sayfaları "Components" altında, ilki Button). Sidebar'ın en üstünde arama (sayfa ve bölüm başlıkları).
+- Header ve gövde 88rem'de ortalı; header sticky ve tek satır.
+- Solda sidebar: sayfalar ikonlu kategori başlıkları altında gruplanır (Components, Directives...; bileşen sayfaları "Components" altında, ilki Button). "Components" başlığı tüm bileşenlerin kartlı genel bakış sayfasına (`/components`) bağlanır. Sidebar'ın en üstünde arama (sayfa ve bölüm başlıkları).
 - Sağda sayfa içi başlık gezintisi ("bu sayfada").
-- Üstte tema (light/dark), yön (LTR/RTL), yoğunluk (comfortable/compact) ve dil değiştiriciler. Bunlar tüm örnekleri anlık etkiler.
+- Tema (light/dark), yön (LTR/RTL), yoğunluk (comfortable/compact) ve dil ayarları: geniş ekranda header'da, dar ekranda (<56rem) Navigation çekmecesinde aramanın üstünde. Bunlar tüm örnekleri anlık etkiler.
 - Giriş bölümü: Kurulum, Yapılandırma (`provideArn`), Tema ve token'lar, Yoğunluk, RTL ve i18n, Erişilebilirlik. Altı başlık dört sayfada karşılanır: Yoğunluk Theming'de, RTL ve i18n Configuration'da bölümdür ([karar](../arn-ui-library/decisions/2026-10.md)).
