@@ -18,6 +18,7 @@ const FIXTURE: readonly DocsNavCategory[] = [
   {
     id: 'guides',
     title: 'Guides',
+    icon: 'guides',
     pages: [
       {
         slug: 'first',
@@ -33,7 +34,7 @@ const FIXTURE: readonly DocsNavCategory[] = [
       },
     ],
   },
-  { id: 'empty', title: 'Empty', pages: [] },
+  { id: 'empty', title: 'Empty', icon: 'guides', pages: [] },
 ];
 
 describe('docs nav', () => {

@@ -1,4 +1,6 @@
 :host {
+  --docs-nav-icon-box: 1.625rem;
+
   display: block;
 }
 
@@ -86,6 +88,9 @@
 }
 
 .docs-nav-heading {
+  display: flex;
+  gap: var(--arn-control-gap-sm);
+  align-items: center;
   margin-block: 0 calc(var(--arn-spacing) * 2);
   padding-inline: var(--arn-control-padding-inline-sm);
   font-size: var(--arn-text-sm);
@@ -93,11 +98,38 @@
   line-height: var(--arn-text-sm-line-height);
 }
 
+/* Decorative: the heading text names the category */
+.docs-nav-icon-box {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: var(--docs-nav-icon-box);
+  block-size: var(--docs-nav-icon-box);
+  border: var(--arn-border-width) solid var(--arn-border);
+  border-radius: calc(var(--arn-radius) * 0.7);
+  background: var(--arn-muted);
+}
+
+.docs-nav-icon {
+  inline-size: var(--arn-control-icon-size-sm);
+  block-size: var(--arn-control-icon-size-sm);
+}
+
+/* Indented under the heading; the line runs down from the middle of the icon box */
 .docs-nav-list {
   display: grid;
   gap: var(--arn-spacing);
   margin-block: 0 calc(var(--arn-spacing) * 6);
-  padding: 0;
+  margin-inline: calc(
+      var(--arn-control-padding-inline-sm) + var(--docs-nav-icon-box) / 2 -
+        var(--arn-border-width) / 2
+    )
+    0;
+  padding-block: 0;
+  padding-inline: calc(var(--arn-spacing) * 2) 0;
+  border-inline-start: var(--arn-border-width) solid var(--arn-border);
   list-style: none;
 }
 
@@ -113,6 +145,7 @@
   color: var(--arn-muted-foreground);
   font-size: var(--arn-text-sm);
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
 /* Hover only where a pointer hovers: on touch it would stay stuck after the tap */
@@ -135,6 +168,7 @@
   color: var(--arn-muted-foreground);
   font-size: var(--arn-text-xs);
   font-weight: var(--arn-font-weight-medium);
+  overflow-wrap: anywhere;
 }
 
 .docs-nav-sections {

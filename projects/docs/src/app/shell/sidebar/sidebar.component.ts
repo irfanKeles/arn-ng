@@ -12,9 +12,21 @@ import {
 } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { ArnInput } from '@arn-ng/ui/input';
-import type { DocsNavCategory, DocsNavPage, DocsNavSection } from '../../nav/docs-nav';
+import type { DocsNavCategory, DocsNavIcon, DocsNavPage, DocsNavSection } from '../../nav/docs-nav';
 import { normalizeForSearch, resultCount, searchNav } from '../../nav/docs-search';
 import { isPlainClick } from '../../toc/focus-section';
+
+/** The outline of each category icon (24 × 24, stroked). */
+const ICON_PATHS: Readonly<Record<DocsNavIcon, string>> = {
+  // A flag
+  start: 'M5 21V4m0 0h11l-2 4 2 4H5',
+  // An open book
+  guides: 'M12 7v13M3 5h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6v13h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3H3z',
+  // Four tiles
+  components: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  // A wand with sparks
+  directives: 'M4 20 14 10M15 3v2M15 13v2M19 9h2M9 9h2M18 6l1.5-1.5M12 6l-1.5-1.5M18 12l1.5 1.5',
+};
 
 /** A section link was followed: the page path (`/<slug>`) and the section id. */
 export interface DocsSectionSelection {
@@ -93,6 +105,10 @@ export class SidebarComponent {
     } else {
       this.searchInput().nativeElement.focus();
     }
+  }
+
+  protected iconPath(icon: DocsNavIcon): string {
+    return ICON_PATHS[icon];
   }
 
   protected link(page: DocsNavPage): string {

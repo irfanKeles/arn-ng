@@ -20,6 +20,7 @@ const FIXTURE: readonly DocsNavCategory[] = [
   {
     id: 'start',
     title: 'Start',
+    icon: 'start',
     pages: [
       {
         slug: '',
@@ -38,10 +39,11 @@ const FIXTURE: readonly DocsNavCategory[] = [
       },
     ],
   },
-  { id: 'empty', title: 'Empty', pages: [] },
+  { id: 'empty', title: 'Empty', icon: 'guides', pages: [] },
   {
     id: 'forms',
     title: 'Forms',
+    icon: 'guides',
     pages: [
       {
         slug: 'input',
@@ -52,6 +54,18 @@ const FIXTURE: readonly DocsNavCategory[] = [
     ],
   },
 ];
+
+/** The shell projects the settings into the drawer this way. */
+@Component({
+  imports: [SidebarComponent],
+  template: `<docs-sidebar [categories]="categories"
+    ><p class="projected">Settings</p></docs-sidebar
+  >`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class ProjectingHostComponent {
+  readonly categories = FIXTURE;
+}
 
 describe('SidebarComponent', () => {
   let fixture: ComponentFixture<SidebarComponent>;
@@ -171,6 +185,179 @@ describe('SidebarComponent', () => {
       fixture.componentInstance.focusFirstLink();
 
       expect(document.activeElement).toBe(links()[0] ?? null);
+    });
+
+    it('puts projected content (the settings, in the drawer) above the search', async () => {
+      const host = TestBed.createComponent(ProjectingHostComponent);
+
+      await host.whenStable();
+
+      const root = host.nativeElement as HTMLElement;
+      const projected = query(root, 'docs-sidebar > .projected');
+
+      expect(text(projected)).toBe('Settings');
+      expect(
+        projected.compareDocumentPosition(query(root, '[role="search"]')) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+  });
+
+  describe('category icons', () => {
+    function icons(): SVGElement[] {
+      return Array.from(element.querySelectorAll<SVGElement>('nav h2 svg'));
+    }
+
+    function boxes(): HTMLElement[] {
+      return Array.from(element.querySelectorAll<HTMLElement>('nav h2 .docs-nav-icon-box'));
+    }
+
+    /** A CSS expression as the document computes it, in px or as a color. */
+    function resolve(expression: string, property: 'blockSize' | 'color'): string {
+      const probe = document.createElement('div');
+
+      probe.style[property] = expression;
+      element.append(probe);
+
+      const value =
+        property === 'color'
+          ? getComputedStyle(probe).color
+          : String(probe.getBoundingClientRect().height);
+
+      probe.remove();
+
+      return value;
+    }
+
+    it('draws the icon each category names, in a box before its title, hidden from assistive technology', () => {
+      const headings = Array.from(element.querySelectorAll('nav h2'));
+
+      expect(icons().map((icon) => icon.getAttribute('data-icon'))).toEqual(['start', 'guides']);
+      expect(boxes().length).toBe(2);
+
+      for (const [index, icon] of icons().entries()) {
+        expect(icon.parentElement).toBe(boxes()[index]);
+        expect(boxes()[index]?.parentElement).toBe(headings[index]);
+        expect(boxes()[index]?.getAttribute('aria-hidden')).toBe('true');
+        expect(icon.getAttribute('aria-hidden')).toBe('true');
+        expect(icon.getAttribute('focusable')).toBe('false');
+        expect(icon.getAttribute('stroke')).toBe('currentColor');
+        expect(icon.querySelector('path')?.getAttribute('d')).toBeTruthy();
+      }
+
+      // One drawing per icon
+      expect(icons()[0]?.querySelector('path')?.getAttribute('d')).not.toBe(
+        icons()[1]?.querySelector('path')?.getAttribute('d'),
+      );
+      // Not on the page links
+      expect(element.querySelectorAll('nav a svg').length).toBe(0);
+    });
+
+    it('puts the icon in a 1.625rem square box: muted fill, border, a smaller radius', () => {
+      const size = 1.625 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+
+      for (const box of boxes()) {
+        const rect = box.getBoundingClientRect();
+        const style = getComputedStyle(box);
+        const icon = box.querySelector('svg')?.getBoundingClientRect();
+
+        expect(rect.width).toBeCloseTo(size, 1);
+        expect(rect.height).toBeCloseTo(size, 1);
+        expect(style.backgroundColor).toBe(resolve('var(--arn-muted)', 'color'));
+        expect(style.borderTopColor).toBe(resolve('var(--arn-border)', 'color'));
+        expect(style.borderTopWidth).toBe('1px');
+        expect(parseFloat(style.borderTopLeftRadius)).toBeCloseTo(
+          Number(resolve('calc(var(--arn-radius) * 0.7)', 'blockSize')),
+          1,
+        );
+        // The icon is centered in it
+        expect(
+          Math.abs((icon?.left ?? 0) + (icon?.width ?? 0) / 2 - (rect.left + rect.width / 2)),
+        ).toBeLessThanOrEqual(0.5);
+      }
+    });
+
+    for (const scheme of ['light', 'dark'] as const) {
+      it(`keeps the icons at 3:1 against their box in the ${scheme} scheme`, async () => {
+        TestBed.inject(ArnConfigService).update({ colorScheme: scheme });
+        await fixture.whenStable();
+
+        for (const box of boxes()) {
+          const icon = box.querySelector('svg');
+
+          expect(icon).not.toBeNull();
+          expect(
+            contrastRatio(
+              getComputedStyle(icon ?? box).color,
+              getComputedStyle(box).backgroundColor,
+            ),
+          ).toBeGreaterThanOrEqual(3);
+        }
+      });
+    }
+
+    for (const direction of ['ltr', 'rtl'] as const) {
+      it(`indents the page list under a line from the middle of the icon box (${direction})`, async () => {
+        TestBed.inject(ArnConfigService).update({ direction });
+        await fixture.whenStable();
+
+        const lists = Array.from(element.querySelectorAll<HTMLElement>('nav > ul'));
+
+        expect(lists.length).toBe(boxes().length);
+
+        for (const [index, list] of lists.entries()) {
+          const style = getComputedStyle(list);
+          const rect = list.getBoundingClientRect();
+          const box = boxes()[index]?.getBoundingClientRect();
+          const line = direction === 'ltr' ? rect.left + 0.5 : rect.right - 0.5;
+          const links = Array.from(list.querySelectorAll(':scope > li > a'), (link) =>
+            link.getBoundingClientRect(),
+          );
+
+          expect(style.borderInlineStartWidth).toBe('1px');
+          expect(style.borderInlineStartColor).toBe(resolve('var(--arn-border)', 'color'));
+          expect(Math.abs(line - ((box?.left ?? 0) + (box?.width ?? 0) / 2))).toBeLessThanOrEqual(
+            1,
+          );
+
+          // The links start past the line
+          for (const link of links) {
+            if (direction === 'ltr') {
+              expect(link.left).toBeGreaterThan(line);
+            } else {
+              expect(link.right).toBeLessThan(line);
+            }
+          }
+        }
+      });
+    }
+
+    it('keeps a search with section results readable in a 224px sidebar, with no overflow', async () => {
+      element.style.inlineSize = '224px';
+      await search('the');
+
+      const sections = element.querySelectorAll<HTMLElement>('.docs-nav-sections a');
+      const background = getComputedStyle(document.body).backgroundColor;
+      const minimum = parseFloat(resolve('var(--arn-text-sm)', 'blockSize'));
+
+      expect(sections.length).toBeGreaterThan(0);
+      expect(element.scrollWidth).toBeLessThanOrEqual(element.clientWidth);
+
+      for (const item of element.querySelectorAll<HTMLElement>('nav a, nav .docs-nav-label')) {
+        expect(item.scrollWidth).toBeLessThanOrEqual(item.clientWidth);
+        expect(item.getBoundingClientRect().right).toBeLessThanOrEqual(
+          element.getBoundingClientRect().right,
+        );
+      }
+
+      for (const link of sections) {
+        const style = getComputedStyle(link);
+
+        expect(parseFloat(style.fontSize)).toBeGreaterThanOrEqual(minimum);
+        expect(contrastRatio(style.color, background)).toBeGreaterThanOrEqual(4.5);
+        // Room for a word or two per line, not a letter
+        expect(link.getBoundingClientRect().width).toBeGreaterThanOrEqual(8 * 16);
+      }
     });
   });
 

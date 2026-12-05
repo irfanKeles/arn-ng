@@ -24,10 +24,14 @@ export interface DocsNavPage {
   readonly loadComponent: () => Promise<Type<unknown>>;
 }
 
+/** The icon before a category heading in the sidebar; the sidebar draws each one. */
+export type DocsNavIcon = 'start' | 'guides' | 'components' | 'directives';
+
 /** A sidebar group. A category without pages is not shown. */
 export interface DocsNavCategory {
   readonly id: string;
   readonly title: string;
+  readonly icon: DocsNavIcon;
   readonly pages: readonly DocsNavPage[];
 }
 
@@ -36,6 +40,7 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
   {
     id: 'getting-started',
     title: 'Getting started',
+    icon: 'start',
     pages: [
       {
         slug: '',
@@ -69,6 +74,7 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
   {
     id: 'guides',
     title: 'Guides',
+    icon: 'guides',
     pages: [
       {
         slug: 'configuration',
@@ -123,6 +129,7 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
   {
     id: 'components',
     title: 'Components',
+    icon: 'components',
     pages: [
       {
         slug: 'button',
@@ -210,6 +217,7 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
   {
     id: 'directives',
     title: 'Directives',
+    icon: 'directives',
     pages: [
       {
         slug: 'ripple',

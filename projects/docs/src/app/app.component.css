@@ -5,12 +5,15 @@
   min-block-size: 100dvb;
 }
 
-/* Visible only while focused */
+/*
+ * Visible only while focused. Fixed, over the sticky header: on a scrolled page, focusing it does
+ * not scroll the page back to the top.
+ */
 .docs-skip-link {
-  position: absolute;
+  position: fixed;
   inset-block-start: calc(var(--arn-spacing) * 2);
   inset-inline-start: calc(var(--arn-spacing) * 2);
-  z-index: 3;
+  z-index: 4;
   display: inline-flex;
   align-items: center;
   min-block-size: max(
@@ -35,14 +38,30 @@
   white-space: nowrap;
 }
 
+/*
+ * Sticky, one row, one height (--docs-header-height, border included) in both densities. The
+ * border spans the window; the content is centered at the layout width.
+ */
 .docs-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  block-size: var(--docs-header-height);
+  border-block-end: var(--arn-border-width) solid var(--arn-border);
+  background: var(--arn-background);
+}
+
+.docs-header-inner {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: calc(var(--arn-spacing) * 3);
   align-items: center;
-  padding-block: calc(var(--arn-spacing) * 2);
+  box-sizing: border-box;
+  block-size: 100%;
+  max-inline-size: var(--docs-layout-width);
+  margin-inline: auto;
   padding-inline: var(--docs-gutter);
-  border-block-end: var(--arn-border-width) solid var(--arn-border);
 }
 
 .docs-site-name {
@@ -106,13 +125,18 @@
   display: grid;
   flex-grow: 1;
   grid-template-columns: var(--docs-sidebar-width) minmax(0, 1fr);
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: var(--docs-layout-width);
+  margin-inline: auto;
 }
 
+/* Sticks below the header and scrolls on its own when taller than the space left */
 .docs-sidebar {
   position: sticky;
-  inset-block-start: 0;
+  inset-block-start: var(--docs-header-height);
   align-self: start;
-  max-block-size: 100dvb;
+  max-block-size: calc(100dvb - var(--docs-header-height));
   overflow: auto;
 }
 
@@ -130,9 +154,9 @@
 
 .docs-toc {
   position: sticky;
-  inset-block-start: 0;
+  inset-block-start: var(--docs-header-height);
   align-self: start;
-  max-block-size: 100dvb;
+  max-block-size: calc(100dvb - var(--docs-header-height));
   overflow: auto;
 }
 
@@ -141,7 +165,7 @@
   outline-offset: calc(var(--arn-ring-width) * -1);
 }
 
-/* Narrow viewport: one column, the sidebar is a drawer below the header */
+/* Narrow viewport: one column, the sidebar is a drawer below the header with the settings in it */
 .docs-body.docs-narrow {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -154,22 +178,35 @@
   border-inline-start-width: 0;
 }
 
+/*
+ * Fixed between the sticky header and the bottom of the viewport, wherever the page is scrolled;
+ * a long list scrolls inside the drawer, not the page. align-self overrides the sticky sidebar's
+ * start: on a positioned grid child, start ignores the insets (measured in Chromium)
+ */
 .docs-drawer-open .docs-sidebar {
-  position: absolute;
-  inset-block-start: 0;
+  position: fixed;
+  inset-block: var(--docs-header-height) 0;
   inset-inline-start: 0;
   z-index: 2;
   display: block;
+  align-self: stretch;
+  box-sizing: border-box;
   inline-size: min(var(--docs-sidebar-width), 85%);
-  min-block-size: 100%;
   max-block-size: none;
+  overscroll-behavior: contain;
   border-inline-end: var(--arn-border-width) solid var(--arn-border);
   background: var(--arn-background);
 }
 
+.docs-drawer-settings {
+  padding-block: calc(var(--arn-spacing) * 6) 0;
+  padding-inline: calc(var(--arn-spacing) * 4);
+}
+
+/* Black, not the foreground: it darkens the page in both schemes (the dark foreground is light) */
 .docs-backdrop {
-  position: absolute;
-  inset: 0;
+  position: fixed;
+  inset: var(--docs-header-height) 0 0;
   z-index: 1;
-  background: color-mix(in oklch, var(--arn-foreground) 40%, transparent);
+  background: color-mix(in oklch, var(--arn-black) 50%, transparent);
 }

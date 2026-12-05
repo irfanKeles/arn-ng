@@ -1,34 +1,38 @@
 <a class="docs-skip-link" href="#docs-main" (click)="skipToContent($event)">Skip to content</a>
 
 <header class="docs-header">
-  @if (narrow()) {
-    <button
-      #drawerToggle
-      type="button"
-      class="docs-drawer-toggle"
-      aria-controls="docs-sidebar"
-      [attr.aria-expanded]="drawerVisible()"
-      (click)="toggleDrawer()"
-    >
-      <svg
-        class="docs-drawer-icon"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        aria-hidden="true"
-        focusable="false"
+  <div class="docs-header-inner">
+    @if (narrow()) {
+      <button
+        #drawerToggle
+        type="button"
+        class="docs-drawer-toggle"
+        aria-controls="docs-sidebar"
+        [attr.aria-expanded]="drawerVisible()"
+        (click)="toggleDrawer()"
       >
-        <path d="M4 6h16M4 12h16M4 18h16" />
-      </svg>
-      <span class="docs-visually-hidden">Navigation</span>
-    </button>
-  }
+        <svg
+          class="docs-drawer-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <span class="docs-visually-hidden">Navigation</span>
+      </button>
+    }
 
-  <a class="docs-site-name" routerLink="/">{{ siteName }}</a>
+    <a class="docs-site-name" routerLink="/">{{ siteName }}</a>
 
-  <docs-settings class="docs-header-settings" />
+    @if (!narrow()) {
+      <docs-settings class="docs-header-settings" />
+    }
+  </div>
 </header>
 
 <div
@@ -42,7 +46,12 @@
     class="docs-sidebar"
     [categories]="nav"
     (sectionSelected)="onSectionSelected($event)"
-  />
+  >
+    <!-- One place at a time: no duplicate ids. In the drawer, above the search -->
+    @if (narrow()) {
+      <docs-settings class="docs-drawer-settings docs-settings-stacked" />
+    }
+  </docs-sidebar>
 
   @if (drawerVisible()) {
     <div class="docs-backdrop"></div>

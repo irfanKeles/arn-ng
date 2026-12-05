@@ -1,3 +1,4 @@
+import { ViewportScroller } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -18,11 +19,12 @@ import { DOCS_NARROW_VIEWPORT, DOCS_TOC_VIEWPORT } from './shell/viewport';
 import { DocsTocComponent } from './toc/docs-toc.component';
 import { DocsTocService } from './toc/docs-toc.service';
 import { focusSection } from './toc/focus-section';
+import { scrollOffset } from './toc/scroll-offset';
 
 /**
- * The site shell: header with the switchers, sidebar, the page and, on a wide viewport, "On this
- * page". On a narrow viewport the sidebar is a drawer that opens below the header (a disclosure,
- * not a modal: the header stays usable).
+ * The site shell: a sticky header with the settings, sidebar, the page and, on a wide viewport, "On
+ * this page". On a narrow viewport the sidebar is a drawer that opens below the header, with the
+ * settings at its top (a disclosure, not a modal: the header stays usable).
  */
 @Component({
   selector: 'docs-root',
@@ -65,6 +67,10 @@ export class AppComponent {
   );
 
   constructor() {
+    // The router scrolls an anchor to a position and ignores scroll-margin: give it the same
+    // offset, read when it scrolls, so a heading stops below the sticky header as a list click does.
+    inject(ViewportScroller).setOffset(() => [0, scrollOffset(this.document)]);
+
     const subscription = inject(Router).events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
         this.onNavigated(event.urlAfterRedirects);

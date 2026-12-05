@@ -60,6 +60,68 @@ describe('SettingsComponent', () => {
     }
   });
 
+  it('stacks one setting per row in the drawer, label at the start and select at the end', async () => {
+    element.classList.add('docs-settings-stacked');
+    element.style.inlineSize = '224px';
+    await fixture.whenStable();
+
+    const rows = Array.from(element.querySelectorAll('.docs-setting'));
+    const tops = rows.map((row) => row.getBoundingClientRect().top);
+    const end = element.getBoundingClientRect().right;
+
+    expect(rows.length).toBe(4);
+    expect([...tops].sort((a, b) => a - b)).toEqual(tops);
+    expect(new Set(tops).size).toBe(4);
+
+    for (const row of rows) {
+      const control = queryAs(row, 'select', HTMLSelectElement);
+
+      expect(Math.abs(control.getBoundingClientRect().right - end)).toBeLessThanOrEqual(1);
+    }
+
+    expect(element.scrollWidth).toBeLessThanOrEqual(element.clientWidth);
+  });
+
+  for (const density of ['comfortable', 'compact'] as const) {
+    it(`gives the four selects in the drawer the width of the widest, at the end (${density})`, async () => {
+      const selects = (): HTMLSelectElement[] =>
+        Array.from(element.querySelectorAll<HTMLSelectElement>('select'));
+      const widths = (): number[] =>
+        selects().map((control) => control.getBoundingClientRect().width);
+
+      config.update({ density });
+      await fixture.whenStable();
+
+      // In the header each select is as wide as its own longest option
+      const own = widths();
+      const widest = Math.max(...own);
+
+      element.classList.add('docs-settings-stacked');
+      element.style.inlineSize = '240px';
+      await fixture.whenStable();
+
+      const end = element.getBoundingClientRect().right;
+
+      expect(widths().length).toBe(4);
+
+      for (const width of widths()) {
+        expect(Math.abs(width - widest)).toBeLessThanOrEqual(1);
+      }
+
+      for (const control of selects()) {
+        expect(Math.abs(control.getBoundingClientRect().right - end)).toBeLessThanOrEqual(1);
+      }
+
+      expect(element.scrollWidth).toBeLessThanOrEqual(element.clientWidth);
+
+      // Back in the header, each select has its own width again
+      element.classList.remove('docs-settings-stacked');
+      element.style.inlineSize = '';
+      await fixture.whenStable();
+      expect(widths()).toEqual(own);
+    });
+  }
+
   it('shows the values in effect', () => {
     expect(select('color-scheme').value).toBe('system');
     expect(select('direction').value).toBe('ltr');

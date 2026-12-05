@@ -7,12 +7,28 @@
   --docs-content-width: calc(var(--arn-spacing) * 192);
   --docs-gutter: calc(var(--arn-spacing) * 6);
 
+  /* The widest the header content and the body get; both are centered in a wider window */
+  --docs-layout-width: 88rem;
+
+  /* The sticky header, its bottom border included; the same in both densities */
+  --docs-header-height: calc(var(--arn-spacing) * 14);
+
   /*
-   * Room above a heading scrolled to the top, and the reading line of "On this page": a heading
-   * at or above it is the one being read. The header does not stick; if it ever does, its height
-   * goes in here and both follow.
+   * Room above anything in the page scrolled to the top: the sticky header plus a gap. It is the
+   * reading line of "On this page" and the offset the router scrolls an anchor to (the router
+   * scrolls to a position, so it reads this value instead of honoring scroll-margin).
    */
-  --docs-scroll-margin: calc(var(--arn-spacing) * 4);
+  --docs-scroll-margin: calc(var(--docs-header-height) + var(--arn-spacing) * 4);
+}
+
+/*
+ * Whatever scrolls into view in the page (a focused control, a heading) stops below the sticky
+ * header. On main, not on the root (scroll-padding): a header control taking focus would scroll
+ * the page too.
+ */
+.docs-main,
+.docs-main * {
+  scroll-margin-block-start: var(--docs-scroll-margin);
 }
 
 body {
@@ -71,7 +87,6 @@ summary {
   font-size: var(--arn-text-xl);
   font-weight: var(--arn-font-weight-semibold);
   line-height: var(--arn-text-xl-line-height);
-  scroll-margin-block-start: var(--docs-scroll-margin);
 }
 
 .docs-page p,

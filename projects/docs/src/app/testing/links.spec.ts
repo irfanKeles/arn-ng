@@ -9,6 +9,7 @@ const NAV: readonly DocsNavCategory[] = [
   {
     id: 'guides',
     title: 'Guides',
+    icon: 'guides',
     pages: [
       { slug: '', title: 'Home', sections: [], loadComponent: () => Promise.resolve(FixturePage) },
       {
