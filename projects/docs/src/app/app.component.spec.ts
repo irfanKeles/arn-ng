@@ -169,7 +169,7 @@ describe('AppComponent', () => {
       expect(query(element, `${SIDEBAR_NAV} a`).getAttribute('aria-current')).toBe('page');
     });
 
-    it('lists every visible page in the sidebar', async () => {
+    it('lists every visible page in the sidebar, the Components overview at its heading', async () => {
       const { element } = await setup();
 
       expect(
@@ -180,6 +180,7 @@ describe('AppComponent', () => {
         'Configuration',
         'Theming',
         'Accessibility',
+        'Components',
         'Button',
         'Badge',
         'Input',
@@ -870,6 +871,52 @@ describe('AppComponent', () => {
     }
   });
 
+  describe('components page', () => {
+    it('lays four cards in a row at 1600px, wider than the other pages, with no list', async () => {
+      await page.viewport(1600, 900);
+
+      try {
+        const shell = await setup({ toc: true, url: '/components' });
+        const cards = Array.from(shell.element.querySelectorAll('.docs-component-card'), (card) =>
+          card.getBoundingClientRect(),
+        );
+
+        expect(cards.length).toBeGreaterThanOrEqual(5);
+        expect(new Set(cards.slice(0, 4).map((card) => Math.round(card.top))).size).toBe(1);
+        expect(cards[4]?.top ?? 0).toBeGreaterThan(cards[0]?.bottom ?? 0);
+        expect(query(shell.element, '.docs-page').getBoundingClientRect().width).toBeGreaterThan(
+          48 * 16,
+        );
+        // One section only: no "On this page" column
+        expect(shell.element.querySelector('docs-toc')).toBeNull();
+
+        await shell.router.navigateByUrl('/button');
+        await shell.fixture.whenStable();
+
+        expect(
+          query(shell.element, '.docs-page').getBoundingClientRect().width,
+        ).toBeLessThanOrEqual(48 * 16);
+      } finally {
+        await page.viewport(...TEST_WINDOW);
+      }
+    });
+
+    it('reaches the page from the Components heading in the sidebar', async () => {
+      const shell = await setup();
+      const link = queryAs(shell.element, `${SIDEBAR_NAV} h2 a`, HTMLAnchorElement);
+
+      expect(text(link)).toBe('Components');
+
+      link.click();
+      await shell.fixture.whenStable();
+
+      expect(shell.router.url).toBe('/components');
+      expect(link.getAttribute('aria-current')).toBe('page');
+      expect(text(query(shell.element, 'h1'))).toBe('Components');
+      expect(document.title).toBe('Components · arn-ng');
+    });
+  });
+
   describe('sticky columns and the skip link on a scrolled page', () => {
     it('keeps the sidebar and the list below the header and inside the window; the sidebar scrolls on its own', async () => {
       // Short enough that the sidebar list does not fit below the header
@@ -1248,7 +1295,8 @@ describe('AppComponent', () => {
         `header a, header button, header select, docs-sidebar select, ${SIDEBAR_NAV} a`,
       );
 
-      expect(targets.length).toBe(16);
+      // The Components heading is a link too
+      expect(targets.length).toBe(17);
 
       for (const target of Array.from(targets)) {
         expect(target.getBoundingClientRect().height).toBeGreaterThanOrEqual(minimum);

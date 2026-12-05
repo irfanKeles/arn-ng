@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { ArnConfigService, provideArn } from '@arn-ng/ui/core';
+import { userEvent } from 'vitest/browser';
 import { expectNoA11yViolations } from '../../../../../ui/testing/a11y';
 import { contrastRatio } from '../../../../../ui/testing/contrast';
 import type { DocsNavCategory } from '../../nav/docs-nav';
@@ -54,6 +55,16 @@ const FIXTURE: readonly DocsNavCategory[] = [
     ],
   },
 ];
+
+/** The fixture with an overview page for Forms: its heading links there. */
+const WITH_LANDING: readonly DocsNavCategory[] = FIXTURE.map((category) =>
+  category.id === 'forms'
+    ? {
+        ...category,
+        landing: { slug: 'forms', title: 'Forms', sections: [], loadComponent: load },
+      }
+    : category,
+);
 
 /** The shell projects the settings into the drawer this way. */
 @Component({
@@ -122,6 +133,7 @@ describe('SidebarComponent', () => {
           { path: '', pathMatch: 'full', component: EmptyPageComponent },
           { path: 'install', component: EmptyPageComponent },
           { path: 'input', component: EmptyPageComponent },
+          { path: 'forms', component: EmptyPageComponent },
         ]),
         provideArn({ applyToDocument: true }),
       ],
@@ -359,6 +371,132 @@ describe('SidebarComponent', () => {
         expect(link.getBoundingClientRect().width).toBeGreaterThanOrEqual(8 * 16);
       }
     });
+  });
+
+  describe('category heading link', () => {
+    function headingLink(): HTMLAnchorElement | null {
+      return element.querySelector<HTMLAnchorElement>('#docs-nav-forms a');
+    }
+
+    function resolveColor(expression: string): string {
+      const probe = document.createElement('div');
+
+      probe.style.color = expression;
+      element.append(probe);
+
+      const value = getComputedStyle(probe).color;
+
+      probe.remove();
+
+      return value;
+    }
+
+    beforeEach(async () => {
+      fixture.componentRef.setInput('categories', WITH_LANDING);
+      await fixture.whenStable();
+    });
+
+    it('makes the icon box and the title of a category with an overview page one link', () => {
+      const heading = query(element, '#docs-nav-forms');
+      const link = headingLink();
+
+      expect(link?.getAttribute('href')).toBe('/forms');
+      expect(link?.parentElement).toBe(heading);
+      expect(link?.querySelector('.docs-nav-icon-box')).not.toBeNull();
+      expect(text(link ?? heading)).toBe('Forms');
+      // The list is still named by the heading; a category without one has no link
+      expect(
+        query(element, 'ul[aria-labelledby="docs-nav-forms"]').getAttribute('aria-labelledby'),
+      ).toBe(heading.id);
+      expect(query(element, '#docs-nav-start').querySelector('a')).toBeNull();
+    });
+
+    it('marks the overview page as the current page, keeping the heading weight', async () => {
+      const heading = query(element, '#docs-nav-forms');
+
+      await navigate('/forms');
+
+      const link = headingLink();
+
+      expect(link?.getAttribute('aria-current')).toBe('page');
+      expect(link?.classList.contains('docs-nav-link-active')).toBe(true);
+      expect(getComputedStyle(link ?? heading).backgroundColor).toBe(
+        resolveColor('var(--arn-accent)'),
+      );
+      expect(getComputedStyle(link ?? heading).fontWeight).toBe(
+        getComputedStyle(heading).fontWeight,
+      );
+
+      await navigate('/input');
+
+      expect(headingLink()?.hasAttribute('aria-current')).toBe(false);
+    });
+
+    it('shows a hover background and the focus ring on the whole link', async () => {
+      const link = headingLink();
+      const previous = Array.from(element.querySelectorAll<HTMLElement>('nav a')).at(-3);
+
+      if (!link || !previous) {
+        throw new Error('Expected the heading link and the link before it.');
+      }
+
+      await userEvent.hover(link);
+
+      // The pointer goes back out even if an assertion fails: the next test starts without hover
+      try {
+        expect(getComputedStyle(link).backgroundColor).toBe(resolveColor('var(--arn-accent)'));
+      } finally {
+        await userEvent.unhover(link);
+      }
+
+      previous.focus();
+      await userEvent.tab();
+
+      const box = link.getBoundingClientRect();
+      const iconBox = query(link, '.docs-nav-icon-box').getBoundingClientRect();
+
+      expect(document.activeElement).toBe(link);
+      expect(getComputedStyle(link).outlineStyle).toBe('solid');
+      expect(parseFloat(getComputedStyle(link).outlineWidth)).toBeGreaterThan(0);
+      // The ring goes around the icon box too
+      expect(box.left).toBeLessThan(iconBox.left);
+      expect(box.right).toBeGreaterThan(iconBox.right);
+    });
+
+    it('is plain text while searching: the results are pages and sections only', async () => {
+      await search('input');
+
+      expect(query(element, '#docs-nav-forms').querySelector('a')).toBeNull();
+      expect(status()).toBe(`${String(links().length)} result${links().length === 1 ? '' : 's'}`);
+
+      await search('');
+
+      expect(headingLink()).not.toBeNull();
+    });
+
+    for (const direction of ['ltr', 'rtl'] as const) {
+      it(`keeps the icon box, and the line under it, where an unlinked heading has them (${direction})`, async () => {
+        TestBed.inject(ArnConfigService).update({ direction });
+        await fixture.whenStable();
+
+        const linked = query(element, '#docs-nav-forms .docs-nav-icon-box').getBoundingClientRect();
+        const plain = query(element, '#docs-nav-start .docs-nav-icon-box').getBoundingClientRect();
+        const list = query(element, 'ul[aria-labelledby="docs-nav-forms"]').getBoundingClientRect();
+        const line = direction === 'ltr' ? list.left + 0.5 : list.right - 0.5;
+
+        expect(Math.abs(linked.left - plain.left)).toBeLessThanOrEqual(1);
+        expect(Math.abs(line - (linked.left + linked.width / 2))).toBeLessThanOrEqual(1);
+      });
+    }
+
+    for (const mode of A11Y_MODES) {
+      it(`has no violations with the linked heading in ${mode.name} mode`, async () => {
+        TestBed.inject(ArnConfigService).update(mode.config);
+        await navigate('/forms');
+
+        await expectNoA11yViolations(element);
+      });
+    }
   });
 
   describe('search field', () => {

@@ -1,4 +1,4 @@
-import { DOCS_NAV, type DocsNavCategory } from '../nav/docs-nav';
+import { DOCS_NAV, routedPages, type DocsNavCategory } from '../nav/docs-nav';
 import { docsPaths, unknownInternalLinks } from './links';
 
 class FixturePage {
@@ -40,8 +40,24 @@ describe('docsPaths', () => {
     expect([...docsPaths(NAV)]).toEqual(['/', '/ripple']);
   });
 
-  it('covers the real navigation', () => {
-    expect(docsPaths().size).toBe(DOCS_NAV.flatMap((category) => category.pages).length);
+  it('covers the real navigation, landing pages included', () => {
+    expect(docsPaths().size).toBe(routedPages(DOCS_NAV).length);
+    expect(docsPaths().has('/components')).toBe(true);
+  });
+
+  it('adds the landing page of a category', () => {
+    const landing = {
+      slug: 'guides',
+      title: 'Guides',
+      sections: [],
+      loadComponent: () => Promise.resolve(FixturePage),
+    };
+
+    expect([...docsPaths([{ ...NAV[0], landing } as DocsNavCategory])]).toEqual([
+      '/guides',
+      '/',
+      '/ripple',
+    ]);
   });
 });
 

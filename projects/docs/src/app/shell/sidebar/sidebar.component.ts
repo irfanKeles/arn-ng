@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -41,7 +42,7 @@ export interface DocsSectionSelection {
  */
 @Component({
   selector: 'docs-sidebar',
-  imports: [ArnInput, RouterLink, RouterLinkActive],
+  imports: [ArnInput, NgTemplateOutlet, RouterLink, RouterLinkActive],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -109,6 +110,14 @@ export class SidebarComponent {
 
   protected iconPath(icon: DocsNavIcon): string {
     return ICON_PATHS[icon];
+  }
+
+  /**
+   * The overview page a category heading links to. None while searching: the results are the
+   * matching pages and sections, and the status counts only those links.
+   */
+  protected headingLink(category: DocsNavCategory): DocsNavPage | undefined {
+    return normalizeForSearch(this.query()) === '' ? category.landing : undefined;
   }
 
   protected link(page: DocsNavPage): string {

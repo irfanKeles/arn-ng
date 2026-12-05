@@ -75,6 +75,11 @@ summary {
   max-inline-size: var(--docs-content-width);
 }
 
+/* A page of cards (Components) uses the whole width of the main column */
+.docs-page.docs-page-wide {
+  max-inline-size: none;
+}
+
 .docs-page h1 {
   margin-block: 0 calc(var(--arn-spacing) * 4);
   font-size: calc(var(--arn-text-xl) * 1.5);

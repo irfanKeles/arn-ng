@@ -1,10 +1,10 @@
-import { DOCS_NAV, type DocsNavCategory } from '../nav/docs-nav';
+import { DOCS_NAV, routedPages, type DocsNavCategory } from '../nav/docs-nav';
 
 // Used in specs only: a page links only to pages that exist.
 
-/** The paths of the pages in the navigation (`/` and `/<slug>`). */
+/** The paths of the pages in the navigation (`/` and `/<slug>`), landing pages included. */
 export function docsPaths(nav: readonly DocsNavCategory[] = DOCS_NAV): ReadonlySet<string> {
-  return new Set(nav.flatMap((category) => category.pages.map((page) => `/${page.slug}`)));
+  return new Set(routedPages(nav).map((page) => `/${page.slug}`));
 }
 
 /**
