@@ -23,7 +23,7 @@
 
 ## 3. Token'lar
 
-Bileşen token'ı tanımlanmaz, yedekle okunur; seçiciler `:where()` içinde ([button.md](button.md) §3). Kural sırası önemli (hepsi özgüllük 0): hover → focus → hata → disabled.
+Bileşen token'ı tanımlanmaz, yedekle okunur; seçiciler `@layer arn.components` içinde ve `:where()`'li ([button.md](button.md) §3). Kural sırası önemli (katman içinde hepsi özgüllük 0): hover → focus → hata → disabled.
 
 | Ad | Yedek (okunan değer) | Bağlı anlamlı token |
 |---|---|---|
@@ -46,7 +46,7 @@ Token'sız sabitler: `box-sizing: border-box`, `inline-size: 100%`, `min-inline-
 
 - **Global:** `:root { --arn-input-radius: …; }` ya da anlamlı token (`--arn-input`, `--arn-ring`).
 - **Container:** `.form-dense { --arn-input-height: 2rem; }` (host'ta tanım olmadığı için içteki girdiler izler; spec).
-- **Tek örnek:** tek sınıf yeter (genişlik dahil: tam genişlik varsayılan); `:where()` sayesinde kütüphane kuralını yener (spec).
+- **Tek örnek:** tek sınıf yeter (genişlik dahil: tam genişlik varsayılan); katmansız olduğu için kütüphane kuralını yener (spec).
 - **Tuzak:** tüketicinin global `input {}` / `textarea {}` reset'i de kazanır. Docs'un global `:focus-visible` kuralı `:not(.arn-button, .arn-badge, .arn-input)` oldu.
 
 ## 5. Durumlar ve a11y

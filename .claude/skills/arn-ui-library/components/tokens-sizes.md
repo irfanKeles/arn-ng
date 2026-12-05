@@ -21,7 +21,7 @@ Kapsam yalnızca CSS'tir. `size` / `density` TS tipleri (`ArnSize`, `ArnDensity`
 - **Density uygulanmamış ham ölçüdür.** Çarpan ve taban bileşen host'unda uygulanır.
 - **Sınır:** bileşen token'ı (`--arn-button-height`) TANIMLANMAZ; özellik onu seçili boyutun kontrol token'ından kurulan yedekle okur (`block-size: var(--arn-button-height, max(…))`). Yedek host'ta çözülür. Önceki örüntü (host'ta `--arn-button-*` tanımı) button'la değişti: container'da verilen değeri eziyordu ([karar](../decisions/2026-11.md) "ArnButton uygulaması").
 - **Density:** `--arn-density` çarpanı. `:root`'ta 1; `[data-density='compact']` 0.875, `[data-density='comfortable']` 1 yapar. Kalıtımla iner, en yakın `data-density` geçerlidir, iç içe çalışır.
-- **Kural sırası:** `[data-density]` kuralları `:root` bloğundan SONRA durur. İkisi aynı özgüllüktedir (0,1,0); `<html data-density="compact">` ancak bu sırayla çalışır. Spec sabitler.
+- **Kural sırası:** `[data-density]` kuralları katman DIŞINDA, `:root` bloğu `@layer arn.theme` içinde; katmansız kural kazandığı için `<html data-density="compact">` sıradan bağımsız çalışır, tüketicinin katmansız `html { --arn-density }`'i de onu ezmez (cascade.spec D3). Dosyada yine `:root`'tan sonra durur.
 
 ### Host'ta hesaplama örüntüsü ([../rules/styling.md](../rules/styling.md))
 
@@ -104,7 +104,7 @@ Yok.
 - **Density bizim ekimiz**; shadcn'de yok.
 - shadcn input'ta boyut varyantı yok (`h-9 px-3 text-base md:text-sm`). md'de shadcn input padding'i (0.75rem) kontrol token'ından (1rem) farklı; arnInput kontrol token'ını kullanır (1rem, sapma yok; [input.md](input.md)).
 - shadcn ikonlu butonda padding'i daraltır (`has-[>svg]:px-3`) ve `icon-*` boyutları var. Button'da daraltma yok; `icon-*` yerine `iconOnly` (kare, `aspect-ratio: 1`) her boyutta ([button.md](button.md)).
-- Boyut seçicisi tüketicinin tek sınıflı override'ından özgül olmasın diye button kuralları `:where()` içinde (özgüllük 0); spec sınar.
+- Boyut seçicisi tüketicinin tek sınıflı override'ından özgül olmasın diye button kuralları `@layer arn.components` içinde ve `:where()`'li; spec sınar.
 - **Dosya yeri:** ayrı CSS dosyası reddedildi (ikinci `exports`/import, unutulursa sıfır yükseklik). `theme.css` içinde.
 - **Tarayıcı:** `max()` / `calc()` evergreen; taban değişmedi.
 

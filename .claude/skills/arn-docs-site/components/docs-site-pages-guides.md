@@ -30,7 +30,7 @@ Bölümler: `import`, `basic`, `turning-it-on`, `color`, `centered`, `accessibil
 
 ### Installation (`/installation`)
 
-Bölümler: `requirements`, `browsers`, `install`, `theme`, `configuration`, `imports`. Örnek yok, beş kod bloğu (shell `shellscript`). "Browser support" (`browsers`): `BROWSER_SUPPORT` (`installation.data.ts`) listesi, `light-dark()` (Chrome, Edge, Safari) ve `:has()` (Firefox 121, input-group) gerekçesi ve "fallback yok" cümlesi; spec sürümleri karar maddelerindekilere sabitler (arn-ui-library decisions 2026-11 "Tarayıcı tabanı", 2026-12 "Firefox 121").
+Bölümler: `requirements`, `browsers`, `install`, `theme`, `frameworks`, `global-styles`, `configuration`, `imports`. Örnek yok, 14 kod bloğu (shell `shellscript`; `angular.json` parçaları `typescript`: Shiki'de JSON dili yüklü değil). "Browser support" (`browsers`): `BROWSER_SUPPORT` (`installation.data.ts`) listesi, `light-dark()` (Chrome, Edge, Safari) ve `:has()` (Firefox 121, input-group) gerekçesi ve "fallback yok" cümlesi; spec sürümleri karar maddelerindekilere sabitler (arn-ui-library decisions 2026-11 "Tarayıcı tabanı", 2026-12 "Firefox 121").
 
 | Konu | Karar |
 |---|---|
@@ -39,6 +39,7 @@ Bölümler: `requirements`, `browsers`, `install`, `theme`, `configuration`, `im
 | Adımlar | Yalnız Verdaccio çalıştırmalarında denenenler (`local-package-test.md` 2.-7.); `angular.json` `styles` ve başka paket yöneticileri yazılmadı |
 | Entry point'ler | core, ripple, locales/tr, theme.css; kök boş, iç yollar çözülmez; boş `button` pilotu listelenmez |
 | Bağlantı | "Provide the configuration" → `/configuration` |
+| Cascade katmanları | Tarifler tek kaynak `css-layers.data.ts` (`CSS_RECIPES`: plain, Tailwind v3 / v4, Bootstrap 5, kendi reset'i; `PANE_CODE`, `ANGULAR_JSON_*`, `LAYERS_CODE`, `HOOKS_CODE`); "Add the theme" plain tarifi gösterir ve `cdk-overlay`'in nedenini, kapatma seçeneği olmadığını yazar; `frameworks` diğer dört tarif, TW notları (`@layer properties`, token'ı `base`'e yazma), ölçülmeyenler, overlay pane (TS bloğu `!block` / `block!`, CSS bloğu iki sınıflı kural), font / cursor farkı; `global-styles` `angular.json` taşıma ve 9 özellik. `css-layers.data.spec.ts` sırayı (reset → `cdk-overlay` → `arn` → utility'ler) ve `theme.css` bildirimini kilitler. Her tarif lab'da birebir derlenip ölçüldü (decisions 2026-12 "Cascade katmanları") |
 
 ### Configuration (`/configuration`)
 
@@ -55,7 +56,7 @@ Bölümler: `precedence`, `global`, `sections`, `runtime`, `own-code`, `locale-a
 
 ### Theming (`/theming`)
 
-Bölümler: `theme-file`, `color-tokens`, `dark-mode`, `sizes`, `density`, `overriding`. Kaynak `theme.css`, [tokens.md](../../arn-ui-library/components/tokens.md), [tokens-sizes.md](../../arn-ui-library/components/tokens-sizes.md). Site yapısındaki ([../SKILL.md](../SKILL.md)) "Yoğunluk" başlığı bu sayfanın bölümüdür.
+Bölümler: `theme-file`, `color-tokens`, `dark-mode`, `sizes`, `density`, `overriding`, `layers`, `hooks`. Kaynak `theme.css`, [tokens.md](../../arn-ui-library/components/tokens.md), [tokens-sizes.md](../../arn-ui-library/components/tokens-sizes.md). Site yapısındaki ([../SKILL.md](../SKILL.md)) "Yoğunluk" başlığı bu sayfanın bölümüdür.
 
 | Konu | Karar |
 |---|---|
@@ -65,7 +66,9 @@ Bölümler: `theme-file`, `color-tokens`, `dark-mode`, `sizes`, `density`, `over
 | Sizes örneği | Sahte bileşen YOK: her boyut için host formülüyle boyutlanan kesik kenarlı kutu ve `ResizeObserver` ile ölçülen gerçek yükseklik (`ngAfterViewInit` + `DestroyRef`; `afterNextRender` yok). `box-sizing: border-box` (yoksa kenarlık 2px ekliyordu; host kod örneğinde de var: Faz 4 kenarlıklı bileşen notu) |
 | Density örneği | Önceki örneğin bileşeni `density="comfortable"` ve `"compact"` bölümlerinde; ölçü canlı, başlıktaki Density de anında yansır |
 | Override örneği | `.brand` `--arn-primary` ve `--arn-radius`'ı ezer (`!important` / `::ng-deep` yok; spec CSS metninde arar). Tuzak görünür: `calc(var(--arn-radius) * 0.8)` izler, `--arn-radius-md` izlemez |
-| Bağlantılar | `/configuration`; "Sizes" → `/accessibility` (spec bölüme bağlı arar); Configuration ve Installation'dan Theming'e |
+| Katmanlar | Import kodu Installation'ın plain tarifiyle başlar (`PLAIN_RECIPE`); "Cascade layers" katman adları, katman dışı üç kural ve nedeni (`LAYERS_CODE`), `/installation#frameworks` bağlantısı; Dark mode ve Density katman dışı notu; "Overriding tokens" katmansız override'ın sıradan bağımsız kazandığını yazar |
+| Stil kancaları | `data-variant` / `data-size` sözleşmesi; grup boyutu içteki input / düğmeye geçmez (spec: grup `lg`, içteki `md`), gruptaki input `.arn-input-group[data-size='lg'] > .arn-input` ile seçilir; `HOOKS_CODE` spec'te gerçek button / input / grup üzerinde uygulanıp ölçülür |
+| Bağlantılar | `/configuration`, `/installation`; "Sizes" → `/accessibility` (spec bölüme bağlı arar); Configuration ve Installation'dan Theming'e |
 
 ### Accessibility (`/accessibility`)
 

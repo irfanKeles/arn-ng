@@ -23,7 +23,7 @@
 
 ## 3. Token'lar
 
-Bileşen token'ları HOST'TA TANIMLANMAZ, yalnız yedekli okunur (`background: var(--arn-button-bg, var(--arn-primary))`). Gerekçe ve kuralı güncellediği yer: §7. Hepsi `:where()` içinde, özgüllük 0.
+Bileşen token'ları HOST'TA TANIMLANMAZ, yalnız yedekli okunur (`background: var(--arn-button-bg, var(--arn-primary))`). Gerekçe ve kuralı güncellediği yer: §7. Hepsi `@layer arn.components` içinde ve `:where()`'li (özgüllük 0).
 
 | Ad | Yedek (okunan değer) | Bağlı anlamlı token |
 |---|---|---|
@@ -44,7 +44,7 @@ Global token'lar (bu PR, `theme.css`): `--arn-black`, `--arn-destructive-foregro
 
 - **Global:** `:root { --arn-button-radius: …; }` ya da anlamlı token (`--arn-primary`).
 - **Container:** `.toolbar { --arn-button-height: 2rem; }`: içteki her button izler (host'ta tanım olmadığı için).
-- **Tek örnek:** tek sınıf yeter (`.brand { --arn-button-bg: …; }` ya da doğrudan `background`); `:where()` sayesinde kütüphane kuralını yener.
+- **Tek örnek:** tek sınıf yeter (`.brand { --arn-button-bg: …; }` ya da doğrudan `background`); kütüphane `arn.components` katmanında olduğu için katmansız kural sıra ve özgüllükten bağımsız yener.
 - **Tuzak:** tüketicinin global reset'i (`button { … }`, `a { color: inherit }`) de kazanır. Docs bunu yaşadı: `.docs-page a` ve global `:focus-visible` `:not(.arn-button)` ile daraltıldı.
 
 ## 5. Davranış ve a11y
