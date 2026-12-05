@@ -87,4 +87,4 @@ Karar: [decisions/2026-12.md](../../arn-ui-library/decisions/2026-12.md) "Docs y
 
 Mutasyonla gösterildi: `setOffset` kalkınca 6 router testi, `.docs-main *` kuralı kalkınca toc testi, sticky ofsetleri geri alınınca sticky testi, üç sütun, geniş sayfa, başlık dolgusu, açıklama rengi ve `::after` bozulunca ilgili testler düştü.
 
-Elle (kullanıcı, Windows, CP1b'den önce): Edge ve Firefox'ta fragment'lı açılış, kaydırılmış sayfada header select'i, eşik civarında yeniden boyutlandırma, çekmece ve açık select'te Esc; sorun yok. Ölçülmedi: macOS, Safari, iOS; gerçek kaydırma çubuğu genişliği (headless 0px, spec 20px pay verir); Ubuntu fontuyla header genişliği.
+Elle (kullanıcı, Windows, CP1b'den önce): Edge ve Firefox'ta fragment'lı açılış, kaydırılmış sayfada header select'i, eşik civarında yeniden boyutlandırma, çekmece ve açık select'te Esc; sorun yok. PR #22 merge'inden önce kullanıcı Windows'ta Edge ve Firefox'ta son hali elle kontrol etti, sorun görmedi (decisions 2026-12 "Docs yerleşimi elle kontrolü"). Ölçülmedi: macOS, Safari, iOS; gerçek kaydırma çubuğu genişliği (headless 0px, spec 20px pay verir); Ubuntu fontuyla header genişliği.

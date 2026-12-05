@@ -8,8 +8,10 @@
  * token for the same thing, the group falls back to it first (--arn-input-group-radius →
  * --arn-input-radius → the library value), so a container that restyles inputs restyles groups too.
  *
- * Specificity: the group's own rules are wrapped in :where() (zero), so a consumer's single class
- * wins. The rules for the children of another component (the inner input, an xs button) are
+ * Cascade: in @layer arn.components, as input.css and button.css (decisions 2026-12, "Cascade
+ * katmanları"). Any unlayered rule of the consumer wins over every rule here, whatever its
+ * specificity or load order. Inside the layer the group's own rules are wrapped in :where() (zero);
+ * the rules for the children of another component (the inner input, an xs button) are
  * .arn-input-group > :where(…), one class (0,1,0): they beat input.css and button.css, whose rules
  * all have zero specificity, whatever order the stylesheets load in (decisions 2026-12).
  *
@@ -17,535 +19,537 @@
  * look, so an invalid group keeps its red border on hover and a focused one shows the ring.
  */
 
-:where(.arn-input-group) {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  inline-size: 100%;
-  min-inline-size: 0;
-  border: var(--arn-border-width) solid
-    var(--arn-input-group-border-color, var(--arn-input-border-color, var(--arn-input)));
-  border-radius: var(
-    --arn-input-group-radius,
-    var(--arn-input-radius, calc(var(--arn-radius) * 0.8))
-  );
-  background-color: var(--arn-input-group-bg, var(--arn-input-bg, transparent));
-  color: var(--arn-input-group-addon-color, var(--arn-muted-foreground));
-  cursor: text;
-}
+@layer arn.components {
+  :where(.arn-input-group) {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    inline-size: 100%;
+    min-inline-size: 0;
+    border: var(--arn-border-width) solid
+      var(--arn-input-group-border-color, var(--arn-input-border-color, var(--arn-input)));
+    border-radius: var(
+      --arn-input-group-radius,
+      var(--arn-input-radius, calc(var(--arn-radius) * 0.8))
+    );
+    background-color: var(--arn-input-group-bg, var(--arn-input-bg, transparent));
+    color: var(--arn-input-group-addon-color, var(--arn-muted-foreground));
+    cursor: text;
+  }
 
-/* Sizes: height (density, 24px floor), inline padding (density), gap and font */
-:where(.arn-input-group[data-size='xs']) {
-  block-size: var(
-    --arn-input-group-height,
-    var(
-      --arn-input-height,
-      max(var(--arn-control-min-size), calc(var(--arn-control-height-xs) * var(--arn-density)))
-    )
-  );
-  padding-inline: var(
-    --arn-input-group-padding-inline,
-    calc(var(--arn-spacing) * 2 * var(--arn-density))
-  );
-  gap: var(--arn-input-group-gap, var(--arn-control-gap-xs));
-  font-size: var(
-    --arn-input-group-font-size,
-    var(--arn-input-font-size, var(--arn-control-font-size-xs))
-  );
-}
-
-:where(.arn-input-group[data-size='sm']) {
-  block-size: var(
-    --arn-input-group-height,
-    var(
-      --arn-input-height,
-      max(var(--arn-control-min-size), calc(var(--arn-control-height-sm) * var(--arn-density)))
-    )
-  );
-  padding-inline: var(
-    --arn-input-group-padding-inline,
-    calc(var(--arn-spacing) * 2 * var(--arn-density))
-  );
-  gap: var(--arn-input-group-gap, var(--arn-control-gap-sm));
-  font-size: var(
-    --arn-input-group-font-size,
-    var(--arn-input-font-size, var(--arn-control-font-size-sm))
-  );
-}
-
-:where(.arn-input-group[data-size='md']) {
-  block-size: var(
-    --arn-input-group-height,
-    var(
-      --arn-input-height,
-      max(var(--arn-control-min-size), calc(var(--arn-control-height-md) * var(--arn-density)))
-    )
-  );
-  padding-inline: var(
-    --arn-input-group-padding-inline,
-    calc(var(--arn-spacing) * 3 * var(--arn-density))
-  );
-  gap: var(--arn-input-group-gap, var(--arn-control-gap-md));
-  font-size: var(
-    --arn-input-group-font-size,
-    var(--arn-input-font-size, var(--arn-control-font-size-md))
-  );
-}
-
-:where(.arn-input-group[data-size='lg']) {
-  block-size: var(
-    --arn-input-group-height,
-    var(
-      --arn-input-height,
-      max(var(--arn-control-min-size), calc(var(--arn-control-height-lg) * var(--arn-density)))
-    )
-  );
-  padding-inline: var(
-    --arn-input-group-padding-inline,
-    calc(var(--arn-spacing) * 3 * var(--arn-density))
-  );
-  gap: var(--arn-input-group-gap, var(--arn-control-gap-lg));
-  font-size: var(
-    --arn-input-group-font-size,
-    var(--arn-input-font-size, var(--arn-control-font-size-lg))
-  );
-}
-
-:where(.arn-input-group[data-size='xl']) {
-  block-size: var(
-    --arn-input-group-height,
-    var(
-      --arn-input-height,
-      max(var(--arn-control-min-size), calc(var(--arn-control-height-xl) * var(--arn-density)))
-    )
-  );
-  padding-inline: var(
-    --arn-input-group-padding-inline,
-    calc(var(--arn-spacing) * 4 * var(--arn-density))
-  );
-  gap: var(--arn-input-group-gap, var(--arn-control-gap-xl));
-  font-size: var(
-    --arn-input-group-font-size,
-    var(--arn-input-font-size, var(--arn-control-font-size-xl))
-  );
-}
-
-/* Icons: only an <svg> directly in the group; a button sizes the icon inside it */
-:where(.arn-input-group) > :where(svg) {
-  flex-shrink: 0;
-}
-
-:where(.arn-input-group[data-size='xs']) > :where(svg) {
-  inline-size: var(--arn-input-group-icon-size, var(--arn-control-icon-size-xs));
-  block-size: var(--arn-input-group-icon-size, var(--arn-control-icon-size-xs));
-}
-
-:where(.arn-input-group[data-size='sm']) > :where(svg) {
-  inline-size: var(--arn-input-group-icon-size, var(--arn-control-icon-size-sm));
-  block-size: var(--arn-input-group-icon-size, var(--arn-control-icon-size-sm));
-}
-
-:where(.arn-input-group[data-size='md']) > :where(svg) {
-  inline-size: var(--arn-input-group-icon-size, var(--arn-control-icon-size-md));
-  block-size: var(--arn-input-group-icon-size, var(--arn-control-icon-size-md));
-}
-
-:where(.arn-input-group[data-size='lg']) > :where(svg) {
-  inline-size: var(--arn-input-group-icon-size, var(--arn-control-icon-size-lg));
-  block-size: var(--arn-input-group-icon-size, var(--arn-control-icon-size-lg));
-}
-
-:where(.arn-input-group[data-size='xl']) > :where(svg) {
-  inline-size: var(--arn-input-group-icon-size, var(--arn-control-icon-size-xl));
-  block-size: var(--arn-input-group-icon-size, var(--arn-control-icon-size-xl));
-}
-
-/*
- * Read-only: the --arn-muted fill. The addon text takes --arn-foreground: --arn-muted-foreground
- * on --arn-muted is below 4.5:1 in the light theme (input-group.contrast.spec.ts).
- */
-:where(.arn-input-group:has(> .arn-input[readonly])) {
-  background-color: var(--arn-input-group-bg, var(--arn-input-bg, var(--arn-muted)));
-  color: var(--arn-input-group-addon-color, var(--arn-foreground));
-}
-
-/* Hover: only where a pointer can hover; not while the input is disabled or read-only */
-@media (hover: hover) {
-  :where(.arn-input-group:not(:has(> .arn-input:is(:disabled, [readonly]))):hover) {
-    border-color: var(
-      --arn-input-group-border-color-hover,
+  /* Sizes: height (density, 24px floor), inline padding (density), gap and font */
+  :where(.arn-input-group[data-size='xs']) {
+    block-size: var(
+      --arn-input-group-height,
       var(
-        --arn-input-border-color-hover,
-        color-mix(in oklab, var(--arn-input) 70%, var(--arn-foreground))
+        --arn-input-height,
+        max(var(--arn-control-min-size), calc(var(--arn-control-height-xs) * var(--arn-density)))
       )
     );
-  }
-}
-
-/*
- * Focus: only when the input has it (a button in the group draws its own ring). The border takes
- * the ring color and a 3px halo is drawn outside it. The transparent outline shows in
- * forced-colors mode, where box-shadow is not painted.
- */
-:where(.arn-input-group:has(> .arn-input:focus-visible)) {
-  outline: var(--arn-ring-width) solid transparent;
-  border-color: var(--arn-input-group-ring-color, var(--arn-input-ring-color, var(--arn-ring)));
-  box-shadow: 0 0 0 var(--arn-ring-width)
-    color-mix(
-      in oklab,
-      var(--arn-input-group-ring-color, var(--arn-input-ring-color, var(--arn-ring))) 50%,
-      transparent
+    padding-inline: var(
+      --arn-input-group-padding-inline,
+      calc(var(--arn-spacing) * 2 * var(--arn-density))
     );
-}
+    gap: var(--arn-input-group-gap, var(--arn-control-gap-xs));
+    font-size: var(
+      --arn-input-group-font-size,
+      var(--arn-input-font-size, var(--arn-control-font-size-xs))
+    );
+  }
 
-/* Error: the same union as input.css, read from the input */
-:where(
-  .arn-input-group:has(
-    > .arn-input[aria-invalid='true'],
-    > .arn-input:user-invalid:not([aria-invalid='false'])
-  )
-) {
-  border-color: var(
-    --arn-input-group-border-color-invalid,
-    var(--arn-input-border-color-invalid, var(--arn-destructive))
-  );
-}
-
-/* The halo follows the error border color, not the focus ring color */
-:where(
-  .arn-input-group:has(
-    > .arn-input[aria-invalid='true']:focus-visible,
-    > .arn-input:user-invalid:not([aria-invalid='false']):focus-visible
-  )
-) {
-  border-color: var(
-    --arn-input-group-border-color-invalid,
-    var(--arn-input-border-color-invalid, var(--arn-destructive))
-  );
-  box-shadow: 0 0 0 var(--arn-ring-width)
-    color-mix(
-      in oklab,
+  :where(.arn-input-group[data-size='sm']) {
+    block-size: var(
+      --arn-input-group-height,
       var(
-          --arn-input-group-border-color-invalid,
-          var(--arn-input-border-color-invalid, var(--arn-destructive))
-        )
-        30%,
-      transparent
+        --arn-input-height,
+        max(var(--arn-control-min-size), calc(var(--arn-control-height-sm) * var(--arn-density)))
+      )
     );
-}
+    padding-inline: var(
+      --arn-input-group-padding-inline,
+      calc(var(--arn-spacing) * 2 * var(--arn-density))
+    );
+    gap: var(--arn-input-group-gap, var(--arn-control-gap-sm));
+    font-size: var(
+      --arn-input-group-font-size,
+      var(--arn-input-font-size, var(--arn-control-font-size-sm))
+    );
+  }
 
-/* Disabled: the native attribute on the input (also inside a disabled fieldset) */
-:where(.arn-input-group:has(> .arn-input:disabled)) {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
+  :where(.arn-input-group[data-size='md']) {
+    block-size: var(
+      --arn-input-group-height,
+      var(
+        --arn-input-height,
+        max(var(--arn-control-min-size), calc(var(--arn-control-height-md) * var(--arn-density)))
+      )
+    );
+    padding-inline: var(
+      --arn-input-group-padding-inline,
+      calc(var(--arn-spacing) * 3 * var(--arn-density))
+    );
+    gap: var(--arn-input-group-gap, var(--arn-control-gap-md));
+    font-size: var(
+      --arn-input-group-font-size,
+      var(--arn-input-font-size, var(--arn-control-font-size-md))
+    );
+  }
 
-/*
- * Loading: the consumer puts an <svg class="arn-input-group-spinner" aria-hidden="true"> in the
- * group and aria-busy="true" on the input. It keeps turning under reduced motion, three times
- * slower (as ArnBadge).
- */
-:where(.arn-input-group) > :where(.arn-input-group-spinner) {
-  animation: arn-input-group-spin var(--arn-input-group-spinner-duration, 1s) linear infinite;
-}
+  :where(.arn-input-group[data-size='lg']) {
+    block-size: var(
+      --arn-input-group-height,
+      var(
+        --arn-input-height,
+        max(var(--arn-control-min-size), calc(var(--arn-control-height-lg) * var(--arn-density)))
+      )
+    );
+    padding-inline: var(
+      --arn-input-group-padding-inline,
+      calc(var(--arn-spacing) * 3 * var(--arn-density))
+    );
+    gap: var(--arn-input-group-gap, var(--arn-control-gap-lg));
+    font-size: var(
+      --arn-input-group-font-size,
+      var(--arn-input-font-size, var(--arn-control-font-size-lg))
+    );
+  }
 
-@media (prefers-reduced-motion: reduce) {
+  :where(.arn-input-group[data-size='xl']) {
+    block-size: var(
+      --arn-input-group-height,
+      var(
+        --arn-input-height,
+        max(var(--arn-control-min-size), calc(var(--arn-control-height-xl) * var(--arn-density)))
+      )
+    );
+    padding-inline: var(
+      --arn-input-group-padding-inline,
+      calc(var(--arn-spacing) * 4 * var(--arn-density))
+    );
+    gap: var(--arn-input-group-gap, var(--arn-control-gap-xl));
+    font-size: var(
+      --arn-input-group-font-size,
+      var(--arn-input-font-size, var(--arn-control-font-size-xl))
+    );
+  }
+
+  /* Icons: only an <svg> directly in the group; a button sizes the icon inside it */
+  :where(.arn-input-group) > :where(svg) {
+    flex-shrink: 0;
+  }
+
+  :where(.arn-input-group[data-size='xs']) > :where(svg) {
+    inline-size: var(--arn-input-group-icon-size, var(--arn-control-icon-size-xs));
+    block-size: var(--arn-input-group-icon-size, var(--arn-control-icon-size-xs));
+  }
+
+  :where(.arn-input-group[data-size='sm']) > :where(svg) {
+    inline-size: var(--arn-input-group-icon-size, var(--arn-control-icon-size-sm));
+    block-size: var(--arn-input-group-icon-size, var(--arn-control-icon-size-sm));
+  }
+
+  :where(.arn-input-group[data-size='md']) > :where(svg) {
+    inline-size: var(--arn-input-group-icon-size, var(--arn-control-icon-size-md));
+    block-size: var(--arn-input-group-icon-size, var(--arn-control-icon-size-md));
+  }
+
+  :where(.arn-input-group[data-size='lg']) > :where(svg) {
+    inline-size: var(--arn-input-group-icon-size, var(--arn-control-icon-size-lg));
+    block-size: var(--arn-input-group-icon-size, var(--arn-control-icon-size-lg));
+  }
+
+  :where(.arn-input-group[data-size='xl']) > :where(svg) {
+    inline-size: var(--arn-input-group-icon-size, var(--arn-control-icon-size-xl));
+    block-size: var(--arn-input-group-icon-size, var(--arn-control-icon-size-xl));
+  }
+
+  /*
+   * Read-only: the --arn-muted fill. The addon text takes --arn-foreground: --arn-muted-foreground
+   * on --arn-muted is below 4.5:1 in the light theme (input-group.contrast.spec.ts).
+   */
+  :where(.arn-input-group:has(> .arn-input[readonly])) {
+    background-color: var(--arn-input-group-bg, var(--arn-input-bg, var(--arn-muted)));
+    color: var(--arn-input-group-addon-color, var(--arn-foreground));
+  }
+
+  /* Hover: only where a pointer can hover; not while the input is disabled or read-only */
+  @media (hover: hover) {
+    :where(.arn-input-group:not(:has(> .arn-input:is(:disabled, [readonly]))):hover) {
+      border-color: var(
+        --arn-input-group-border-color-hover,
+        var(
+          --arn-input-border-color-hover,
+          color-mix(in oklab, var(--arn-input) 70%, var(--arn-foreground))
+        )
+      );
+    }
+  }
+
+  /*
+   * Focus: only when the input has it (a button in the group draws its own ring). The border takes
+   * the ring color and a 3px halo is drawn outside it. The transparent outline shows in
+   * forced-colors mode, where box-shadow is not painted.
+   */
+  :where(.arn-input-group:has(> .arn-input:focus-visible)) {
+    outline: var(--arn-ring-width) solid transparent;
+    border-color: var(--arn-input-group-ring-color, var(--arn-input-ring-color, var(--arn-ring)));
+    box-shadow: 0 0 0 var(--arn-ring-width)
+      color-mix(
+        in oklab,
+        var(--arn-input-group-ring-color, var(--arn-input-ring-color, var(--arn-ring))) 50%,
+        transparent
+      );
+  }
+
+  /* Error: the same union as input.css, read from the input */
+  :where(
+    .arn-input-group:has(
+      > .arn-input[aria-invalid='true'],
+      > .arn-input:user-invalid:not([aria-invalid='false'])
+    )
+  ) {
+    border-color: var(
+      --arn-input-group-border-color-invalid,
+      var(--arn-input-border-color-invalid, var(--arn-destructive))
+    );
+  }
+
+  /* The halo follows the error border color, not the focus ring color */
+  :where(
+    .arn-input-group:has(
+      > .arn-input[aria-invalid='true']:focus-visible,
+      > .arn-input:user-invalid:not([aria-invalid='false']):focus-visible
+    )
+  ) {
+    border-color: var(
+      --arn-input-group-border-color-invalid,
+      var(--arn-input-border-color-invalid, var(--arn-destructive))
+    );
+    box-shadow: 0 0 0 var(--arn-ring-width)
+      color-mix(
+        in oklab,
+        var(
+            --arn-input-group-border-color-invalid,
+            var(--arn-input-border-color-invalid, var(--arn-destructive))
+          )
+          30%,
+        transparent
+      );
+  }
+
+  /* Disabled: the native attribute on the input (also inside a disabled fieldset) */
+  :where(.arn-input-group:has(> .arn-input:disabled)) {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  /*
+   * Loading: the consumer puts an <svg class="arn-input-group-spinner" aria-hidden="true"> in the
+   * group and aria-busy="true" on the input. It keeps turning under reduced motion, three times
+   * slower (as ArnBadge).
+   */
   :where(.arn-input-group) > :where(.arn-input-group-spinner) {
-    animation-duration: calc(var(--arn-input-group-spinner-duration, 1s) * 3);
+    animation: arn-input-group-spin var(--arn-input-group-spinner-duration, 1s) linear infinite;
   }
-}
 
-@keyframes arn-input-group-spin {
-  to {
-    rotate: 1turn;
+  @media (prefers-reduced-motion: reduce) {
+    :where(.arn-input-group) > :where(.arn-input-group-spinner) {
+      animation-duration: calc(var(--arn-input-group-spinner-duration, 1s) * 3);
+    }
   }
-}
 
-/*
- * The bare input (0,1,0, see the top): no border, ring, outline, fill or fade of its own; it fills
- * the space the addons leave, at the group's height and font size. One rule covers every state of
- * input.css (sizes, read-only, hover, focus, error, disabled).
- */
-.arn-input-group > :where(.arn-input) {
-  flex: 1 1 0;
-  min-inline-size: 0;
-  inline-size: auto;
-  block-size: 100%;
-  border: 0;
-  border-radius: 0;
-  margin-inline: 0;
-  padding-inline: 0;
-  outline: none;
-  background-color: transparent;
-  box-shadow: none;
-  font-size: inherit;
-  opacity: 1;
-}
+  @keyframes arn-input-group-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
 
-/*
- * The input's box covers the space next to it, so a fill the browser paints on it (autofill) has
- * no gap around it; the text stays where it was. Toward a neighbour it reaches over the gap
- * (margin -gap, padding +gap); at the group's edge it reaches over the group's padding, and its
- * corners follow the group's inner radius. A neighbour hidden with display: none keeps the input
- * from being :first-child or :last-child: the box then reaches over one gap only, the text still
- * does not move.
- *
- * One rule per size, as the size rules of the group: the gap and the padding are read from the same
- * tokens with the same fallbacks, so the input's margin always cancels its padding. Set gap and
- * padding with the tokens; padding-inline or gap set on the group by a class is not followed here.
- */
-.arn-input-group > :where(.arn-input:first-child) {
-  border-start-start-radius: calc(
-    var(--arn-input-group-radius, var(--arn-input-radius, calc(var(--arn-radius) * 0.8))) -
-      var(--arn-border-width)
-  );
-  border-end-start-radius: calc(
-    var(--arn-input-group-radius, var(--arn-input-radius, calc(var(--arn-radius) * 0.8))) -
-      var(--arn-border-width)
-  );
-}
-
-.arn-input-group > :where(.arn-input:last-child) {
-  border-start-end-radius: calc(
-    var(--arn-input-group-radius, var(--arn-input-radius, calc(var(--arn-radius) * 0.8))) -
-      var(--arn-border-width)
-  );
-  border-end-end-radius: calc(
-    var(--arn-input-group-radius, var(--arn-input-radius, calc(var(--arn-radius) * 0.8))) -
-      var(--arn-border-width)
-  );
-}
-
-.arn-input-group:where([data-size='xs']) > :where(.arn-input) {
-  margin-inline: calc(var(--arn-input-group-gap, var(--arn-control-gap-xs)) * -1);
-  padding-inline: var(--arn-input-group-gap, var(--arn-control-gap-xs));
-}
-
-.arn-input-group:where([data-size='xs']) > :where(.arn-input:first-child) {
-  margin-inline-start: calc(
-    var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 2 * var(--arn-density))) * -1
-  );
-  padding-inline-start: var(
-    --arn-input-group-padding-inline,
-    calc(var(--arn-spacing) * 2 * var(--arn-density))
-  );
-}
-
-.arn-input-group:where([data-size='xs']) > :where(.arn-input:last-child) {
-  margin-inline-end: calc(
-    var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 2 * var(--arn-density))) * -1
-  );
-  padding-inline-end: var(
-    --arn-input-group-padding-inline,
-    calc(var(--arn-spacing) * 2 * var(--arn-density))
-  );
-}
-
-.arn-input-group:where([data-size='sm']) > :where(.arn-input) {
-  margin-inline: calc(var(--arn-input-group-gap, var(--arn-control-gap-sm)) * -1);
-  padding-inline: var(--arn-input-group-gap, var(--arn-control-gap-sm));
-}
-
-.arn-input-group:where([data-size='sm']) > :where(.arn-input:first-child) {
-  margin-inline-start: calc(
-    var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 2 * var(--arn-density))) * -1
-  );
-  padding-inline-start: var(
-    --arn-input-group-padding-inline,
-    calc(var(--arn-spacing) * 2 * var(--arn-density))
-  );
-}
-
-.arn-input-group:where([data-size='sm']) > :where(.arn-input:last-child) {
-  margin-inline-end: calc(
-    var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 2 * var(--arn-density))) * -1
-  );
-  padding-inline-end: var(
-    --arn-input-group-padding-inline,
-    calc(var(--arn-spacing) * 2 * var(--arn-density))
-  );
-}
-
-.arn-input-group:where([data-size='md']) > :where(.arn-input) {
-  margin-inline: calc(var(--arn-input-group-gap, var(--arn-control-gap-md)) * -1);
-  padding-inline: var(--arn-input-group-gap, var(--arn-control-gap-md));
-}
-
-.arn-input-group:where([data-size='md']) > :where(.arn-input:first-child) {
-  margin-inline-start: calc(
-    var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 3 * var(--arn-density))) * -1
-  );
-  padding-inline-start: var(
-    --arn-input-group-padding-inline,
-    calc(var(--arn-spacing) * 3 * var(--arn-density))
-  );
-}
-
-.arn-input-group:where([data-size='md']) > :where(.arn-input:last-child) {
-  margin-inline-end: calc(
-    var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 3 * var(--arn-density))) * -1
-  );
-  padding-inline-end: var(
-    --arn-input-group-padding-inline,
-    calc(var(--arn-spacing) * 3 * var(--arn-density))
-  );
-}
-
-.arn-input-group:where([data-size='lg']) > :where(.arn-input) {
-  margin-inline: calc(var(--arn-input-group-gap, var(--arn-control-gap-lg)) * -1);
-  padding-inline: var(--arn-input-group-gap, var(--arn-control-gap-lg));
-}
-
-.arn-input-group:where([data-size='lg']) > :where(.arn-input:first-child) {
-  margin-inline-start: calc(
-    var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 3 * var(--arn-density))) * -1
-  );
-  padding-inline-start: var(
-    --arn-input-group-padding-inline,
-    calc(var(--arn-spacing) * 3 * var(--arn-density))
-  );
-}
-
-.arn-input-group:where([data-size='lg']) > :where(.arn-input:last-child) {
-  margin-inline-end: calc(
-    var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 3 * var(--arn-density))) * -1
-  );
-  padding-inline-end: var(
-    --arn-input-group-padding-inline,
-    calc(var(--arn-spacing) * 3 * var(--arn-density))
-  );
-}
-
-.arn-input-group:where([data-size='xl']) > :where(.arn-input) {
-  margin-inline: calc(var(--arn-input-group-gap, var(--arn-control-gap-xl)) * -1);
-  padding-inline: var(--arn-input-group-gap, var(--arn-control-gap-xl));
-}
-
-.arn-input-group:where([data-size='xl']) > :where(.arn-input:first-child) {
-  margin-inline-start: calc(
-    var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 4 * var(--arn-density))) * -1
-  );
-  padding-inline-start: var(
-    --arn-input-group-padding-inline,
-    calc(var(--arn-spacing) * 4 * var(--arn-density))
-  );
-}
-
-.arn-input-group:where([data-size='xl']) > :where(.arn-input:last-child) {
-  margin-inline-end: calc(
-    var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 4 * var(--arn-density))) * -1
-  );
-  padding-inline-end: var(
-    --arn-input-group-padding-inline,
-    calc(var(--arn-spacing) * 4 * var(--arn-density))
-  );
-}
-
-/*
- * An action button at the group's edge (:first-child, :last-child) has the gap on both sides: its
- * margin on the edge side is gap - padding (negative while the padding is the larger), so the
- * space between it and the group's border is the gap, as between it and the input. The input next
- * to it stops covering the space between them. A button that is not at the edge, and the other
- * neighbours (an icon, text, the spinner), keep the rules above. A button hidden with
- * display: none still counts as :last-child.
- */
-.arn-input-group > :where(.arn-input:has(+ .arn-button:last-child)) {
-  margin-inline-end: 0;
-  padding-inline-end: 0;
-}
-
-.arn-input-group > :where(.arn-button:first-child + .arn-input) {
-  margin-inline-start: 0;
-  padding-inline-start: 0;
-}
-
-.arn-input-group:where([data-size='xs']) > :where(.arn-button:first-child) {
-  margin-inline-start: calc(
-    var(--arn-input-group-gap, var(--arn-control-gap-xs)) -
-      var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 2 * var(--arn-density)))
-  );
-}
-
-.arn-input-group:where([data-size='xs']) > :where(.arn-button:last-child) {
-  margin-inline-end: calc(
-    var(--arn-input-group-gap, var(--arn-control-gap-xs)) -
-      var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 2 * var(--arn-density)))
-  );
-}
-
-.arn-input-group:where([data-size='sm']) > :where(.arn-button:first-child) {
-  margin-inline-start: calc(
-    var(--arn-input-group-gap, var(--arn-control-gap-sm)) -
-      var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 2 * var(--arn-density)))
-  );
-}
-
-.arn-input-group:where([data-size='sm']) > :where(.arn-button:last-child) {
-  margin-inline-end: calc(
-    var(--arn-input-group-gap, var(--arn-control-gap-sm)) -
-      var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 2 * var(--arn-density)))
-  );
-}
-
-.arn-input-group:where([data-size='md']) > :where(.arn-button:first-child) {
-  margin-inline-start: calc(
-    var(--arn-input-group-gap, var(--arn-control-gap-md)) -
-      var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 3 * var(--arn-density)))
-  );
-}
-
-.arn-input-group:where([data-size='md']) > :where(.arn-button:last-child) {
-  margin-inline-end: calc(
-    var(--arn-input-group-gap, var(--arn-control-gap-md)) -
-      var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 3 * var(--arn-density)))
-  );
-}
-
-.arn-input-group:where([data-size='lg']) > :where(.arn-button:first-child) {
-  margin-inline-start: calc(
-    var(--arn-input-group-gap, var(--arn-control-gap-lg)) -
-      var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 3 * var(--arn-density)))
-  );
-}
-
-.arn-input-group:where([data-size='lg']) > :where(.arn-button:last-child) {
-  margin-inline-end: calc(
-    var(--arn-input-group-gap, var(--arn-control-gap-lg)) -
-      var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 3 * var(--arn-density)))
-  );
-}
-
-.arn-input-group:where([data-size='xl']) > :where(.arn-button:first-child) {
-  margin-inline-start: calc(
-    var(--arn-input-group-gap, var(--arn-control-gap-xl)) -
-      var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 4 * var(--arn-density)))
-  );
-}
-
-.arn-input-group:where([data-size='xl']) > :where(.arn-button:last-child) {
-  margin-inline-end: calc(
-    var(--arn-input-group-gap, var(--arn-control-gap-xl)) -
-      var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 4 * var(--arn-density)))
-  );
-}
-
-/*
- * At xs the 24px button is as tall as the group, border included: its fill stops inside its own
- * transparent border, so the group's border shows across it on hover and press. button.css sets
- * the background shorthand, which resets background-clip: this rule (0,1,0) wins over it.
- */
-.arn-input-group:where([data-size='xs']) > :where(.arn-button) {
-  background-clip: padding-box;
-}
-
-/* iOS Safari zooms in on focus below 16px: on a coarse pointer the input gets 1rem (as input.css) */
-@media (pointer: coarse) {
+  /*
+   * The bare input (0,1,0, see the top): no border, ring, outline, fill or fade of its own; it fills
+   * the space the addons leave, at the group's height and font size. One rule covers every state of
+   * input.css (sizes, read-only, hover, focus, error, disabled).
+   */
   .arn-input-group > :where(.arn-input) {
-    font-size: var(--arn-input-group-font-size, var(--arn-input-font-size, 1rem));
+    flex: 1 1 0;
+    min-inline-size: 0;
+    inline-size: auto;
+    block-size: 100%;
+    border: 0;
+    border-radius: 0;
+    margin-inline: 0;
+    padding-inline: 0;
+    outline: none;
+    background-color: transparent;
+    box-shadow: none;
+    font-size: inherit;
+    opacity: 1;
   }
-}
 
-/* A disabled group is already half opaque: a disabled button in it does not fade a second time */
-.arn-input-group:where(:has(> .arn-input:disabled)) > :where(:disabled) {
-  opacity: 1;
+  /*
+   * The input's box covers the space next to it, so a fill the browser paints on it (autofill) has
+   * no gap around it; the text stays where it was. Toward a neighbour it reaches over the gap
+   * (margin -gap, padding +gap); at the group's edge it reaches over the group's padding, and its
+   * corners follow the group's inner radius. A neighbour hidden with display: none keeps the input
+   * from being :first-child or :last-child: the box then reaches over one gap only, the text still
+   * does not move.
+   *
+   * One rule per size, as the size rules of the group: the gap and the padding are read from the same
+   * tokens with the same fallbacks, so the input's margin always cancels its padding. Set gap and
+   * padding with the tokens; padding-inline or gap set on the group by a class is not followed here.
+   */
+  .arn-input-group > :where(.arn-input:first-child) {
+    border-start-start-radius: calc(
+      var(--arn-input-group-radius, var(--arn-input-radius, calc(var(--arn-radius) * 0.8))) -
+        var(--arn-border-width)
+    );
+    border-end-start-radius: calc(
+      var(--arn-input-group-radius, var(--arn-input-radius, calc(var(--arn-radius) * 0.8))) -
+        var(--arn-border-width)
+    );
+  }
+
+  .arn-input-group > :where(.arn-input:last-child) {
+    border-start-end-radius: calc(
+      var(--arn-input-group-radius, var(--arn-input-radius, calc(var(--arn-radius) * 0.8))) -
+        var(--arn-border-width)
+    );
+    border-end-end-radius: calc(
+      var(--arn-input-group-radius, var(--arn-input-radius, calc(var(--arn-radius) * 0.8))) -
+        var(--arn-border-width)
+    );
+  }
+
+  .arn-input-group:where([data-size='xs']) > :where(.arn-input) {
+    margin-inline: calc(var(--arn-input-group-gap, var(--arn-control-gap-xs)) * -1);
+    padding-inline: var(--arn-input-group-gap, var(--arn-control-gap-xs));
+  }
+
+  .arn-input-group:where([data-size='xs']) > :where(.arn-input:first-child) {
+    margin-inline-start: calc(
+      var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 2 * var(--arn-density))) * -1
+    );
+    padding-inline-start: var(
+      --arn-input-group-padding-inline,
+      calc(var(--arn-spacing) * 2 * var(--arn-density))
+    );
+  }
+
+  .arn-input-group:where([data-size='xs']) > :where(.arn-input:last-child) {
+    margin-inline-end: calc(
+      var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 2 * var(--arn-density))) * -1
+    );
+    padding-inline-end: var(
+      --arn-input-group-padding-inline,
+      calc(var(--arn-spacing) * 2 * var(--arn-density))
+    );
+  }
+
+  .arn-input-group:where([data-size='sm']) > :where(.arn-input) {
+    margin-inline: calc(var(--arn-input-group-gap, var(--arn-control-gap-sm)) * -1);
+    padding-inline: var(--arn-input-group-gap, var(--arn-control-gap-sm));
+  }
+
+  .arn-input-group:where([data-size='sm']) > :where(.arn-input:first-child) {
+    margin-inline-start: calc(
+      var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 2 * var(--arn-density))) * -1
+    );
+    padding-inline-start: var(
+      --arn-input-group-padding-inline,
+      calc(var(--arn-spacing) * 2 * var(--arn-density))
+    );
+  }
+
+  .arn-input-group:where([data-size='sm']) > :where(.arn-input:last-child) {
+    margin-inline-end: calc(
+      var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 2 * var(--arn-density))) * -1
+    );
+    padding-inline-end: var(
+      --arn-input-group-padding-inline,
+      calc(var(--arn-spacing) * 2 * var(--arn-density))
+    );
+  }
+
+  .arn-input-group:where([data-size='md']) > :where(.arn-input) {
+    margin-inline: calc(var(--arn-input-group-gap, var(--arn-control-gap-md)) * -1);
+    padding-inline: var(--arn-input-group-gap, var(--arn-control-gap-md));
+  }
+
+  .arn-input-group:where([data-size='md']) > :where(.arn-input:first-child) {
+    margin-inline-start: calc(
+      var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 3 * var(--arn-density))) * -1
+    );
+    padding-inline-start: var(
+      --arn-input-group-padding-inline,
+      calc(var(--arn-spacing) * 3 * var(--arn-density))
+    );
+  }
+
+  .arn-input-group:where([data-size='md']) > :where(.arn-input:last-child) {
+    margin-inline-end: calc(
+      var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 3 * var(--arn-density))) * -1
+    );
+    padding-inline-end: var(
+      --arn-input-group-padding-inline,
+      calc(var(--arn-spacing) * 3 * var(--arn-density))
+    );
+  }
+
+  .arn-input-group:where([data-size='lg']) > :where(.arn-input) {
+    margin-inline: calc(var(--arn-input-group-gap, var(--arn-control-gap-lg)) * -1);
+    padding-inline: var(--arn-input-group-gap, var(--arn-control-gap-lg));
+  }
+
+  .arn-input-group:where([data-size='lg']) > :where(.arn-input:first-child) {
+    margin-inline-start: calc(
+      var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 3 * var(--arn-density))) * -1
+    );
+    padding-inline-start: var(
+      --arn-input-group-padding-inline,
+      calc(var(--arn-spacing) * 3 * var(--arn-density))
+    );
+  }
+
+  .arn-input-group:where([data-size='lg']) > :where(.arn-input:last-child) {
+    margin-inline-end: calc(
+      var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 3 * var(--arn-density))) * -1
+    );
+    padding-inline-end: var(
+      --arn-input-group-padding-inline,
+      calc(var(--arn-spacing) * 3 * var(--arn-density))
+    );
+  }
+
+  .arn-input-group:where([data-size='xl']) > :where(.arn-input) {
+    margin-inline: calc(var(--arn-input-group-gap, var(--arn-control-gap-xl)) * -1);
+    padding-inline: var(--arn-input-group-gap, var(--arn-control-gap-xl));
+  }
+
+  .arn-input-group:where([data-size='xl']) > :where(.arn-input:first-child) {
+    margin-inline-start: calc(
+      var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 4 * var(--arn-density))) * -1
+    );
+    padding-inline-start: var(
+      --arn-input-group-padding-inline,
+      calc(var(--arn-spacing) * 4 * var(--arn-density))
+    );
+  }
+
+  .arn-input-group:where([data-size='xl']) > :where(.arn-input:last-child) {
+    margin-inline-end: calc(
+      var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 4 * var(--arn-density))) * -1
+    );
+    padding-inline-end: var(
+      --arn-input-group-padding-inline,
+      calc(var(--arn-spacing) * 4 * var(--arn-density))
+    );
+  }
+
+  /*
+   * An action button at the group's edge (:first-child, :last-child) has the gap on both sides: its
+   * margin on the edge side is gap - padding (negative while the padding is the larger), so the
+   * space between it and the group's border is the gap, as between it and the input. The input next
+   * to it stops covering the space between them. A button that is not at the edge, and the other
+   * neighbours (an icon, text, the spinner), keep the rules above. A button hidden with
+   * display: none still counts as :last-child.
+   */
+  .arn-input-group > :where(.arn-input:has(+ .arn-button:last-child)) {
+    margin-inline-end: 0;
+    padding-inline-end: 0;
+  }
+
+  .arn-input-group > :where(.arn-button:first-child + .arn-input) {
+    margin-inline-start: 0;
+    padding-inline-start: 0;
+  }
+
+  .arn-input-group:where([data-size='xs']) > :where(.arn-button:first-child) {
+    margin-inline-start: calc(
+      var(--arn-input-group-gap, var(--arn-control-gap-xs)) -
+        var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 2 * var(--arn-density)))
+    );
+  }
+
+  .arn-input-group:where([data-size='xs']) > :where(.arn-button:last-child) {
+    margin-inline-end: calc(
+      var(--arn-input-group-gap, var(--arn-control-gap-xs)) -
+        var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 2 * var(--arn-density)))
+    );
+  }
+
+  .arn-input-group:where([data-size='sm']) > :where(.arn-button:first-child) {
+    margin-inline-start: calc(
+      var(--arn-input-group-gap, var(--arn-control-gap-sm)) -
+        var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 2 * var(--arn-density)))
+    );
+  }
+
+  .arn-input-group:where([data-size='sm']) > :where(.arn-button:last-child) {
+    margin-inline-end: calc(
+      var(--arn-input-group-gap, var(--arn-control-gap-sm)) -
+        var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 2 * var(--arn-density)))
+    );
+  }
+
+  .arn-input-group:where([data-size='md']) > :where(.arn-button:first-child) {
+    margin-inline-start: calc(
+      var(--arn-input-group-gap, var(--arn-control-gap-md)) -
+        var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 3 * var(--arn-density)))
+    );
+  }
+
+  .arn-input-group:where([data-size='md']) > :where(.arn-button:last-child) {
+    margin-inline-end: calc(
+      var(--arn-input-group-gap, var(--arn-control-gap-md)) -
+        var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 3 * var(--arn-density)))
+    );
+  }
+
+  .arn-input-group:where([data-size='lg']) > :where(.arn-button:first-child) {
+    margin-inline-start: calc(
+      var(--arn-input-group-gap, var(--arn-control-gap-lg)) -
+        var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 3 * var(--arn-density)))
+    );
+  }
+
+  .arn-input-group:where([data-size='lg']) > :where(.arn-button:last-child) {
+    margin-inline-end: calc(
+      var(--arn-input-group-gap, var(--arn-control-gap-lg)) -
+        var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 3 * var(--arn-density)))
+    );
+  }
+
+  .arn-input-group:where([data-size='xl']) > :where(.arn-button:first-child) {
+    margin-inline-start: calc(
+      var(--arn-input-group-gap, var(--arn-control-gap-xl)) -
+        var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 4 * var(--arn-density)))
+    );
+  }
+
+  .arn-input-group:where([data-size='xl']) > :where(.arn-button:last-child) {
+    margin-inline-end: calc(
+      var(--arn-input-group-gap, var(--arn-control-gap-xl)) -
+        var(--arn-input-group-padding-inline, calc(var(--arn-spacing) * 4 * var(--arn-density)))
+    );
+  }
+
+  /*
+   * At xs the 24px button is as tall as the group, border included: its fill stops inside its own
+   * transparent border, so the group's border shows across it on hover and press. button.css sets
+   * the background shorthand, which resets background-clip: this rule (0,1,0) wins over it.
+   */
+  .arn-input-group:where([data-size='xs']) > :where(.arn-button) {
+    background-clip: padding-box;
+  }
+
+  /* iOS Safari zooms in on focus below 16px: on a coarse pointer the input gets 1rem (as input.css) */
+  @media (pointer: coarse) {
+    .arn-input-group > :where(.arn-input) {
+      font-size: var(--arn-input-group-font-size, var(--arn-input-font-size, 1rem));
+    }
+  }
+
+  /* A disabled group is already half opaque: a disabled button in it does not fade a second time */
+  .arn-input-group:where(:has(> .arn-input:disabled)) > :where(:disabled) {
+    opacity: 1;
+  }
 }

@@ -71,10 +71,85 @@
   </p>
 
   <p>
-    The components' own rules have no specificity (<code>:where()</code>). A global
-    <code>button &#123;&nbsp;&#125;</code> or <code>a &#123;&nbsp;&#125;</code> rule in your styles
-    therefore overrides the component's look; leave the components out of it, as this site does with
-    <code>:not(.arn-button)</code>.
+    The first line sets the order of the cascade layers. The library's styles are in two of them,
+    <code>arn.theme</code> for the tokens and <code>arn.components</code> for every rule that styles
+    an element. <code>cdk-overlay</code> is in the line because Angular CDK adds its overlay styles
+    in that layer when the first overlay opens, after your stylesheet: named first, it stays below
+    your own layers.
+  </p>
+
+  <p>
+    Any rule of yours outside a layer wins over the library, whatever its specificity and wherever
+    it loads, except over the few library rules that are outside the layers too:
+    <code>.dark</code> / <code>.light</code>, <code>[data-density]</code> and the overlay z-index
+    rules (<a routerLink="/theming" fragment="layers">Theming</a>). So does a global
+    <code>button &#123;&nbsp;&#125;</code> or <code>a &#123;&nbsp;&#125;</code> reset: it changes
+    the components' look. Put such a reset in a layer named before <code>arn</code>, as the recipes
+    below do, or leave the components out of it with <code>:not(.arn-button)</code>. There is no
+    option to turn the layers off: the component styles come with the components, already in their
+    layer.
+  </p>
+</docs-section>
+
+<docs-section sectionId="frameworks" heading="CSS frameworks and resets">
+  <p>
+    A framework's reset is an element rule. Outside a layer it would win over the library, so each
+    recipe puts it in a layer named before <code>arn</code>, and the utilities in a layer named
+    after it, where they win on the components. Each recipe was built for production with Angular 22
+    and checked in Chromium, Firefox and WebKit, with Tailwind CSS 3.4 and 4.3 and Bootstrap 5.3.
+  </p>
+
+  @for (recipe of recipes; track recipe.id) {
+    <docs-code-block [code]="recipe.code" language="css" [label]="recipe.label" />
+  }
+
+  <p>
+    Tailwind CSS v3 needs its <code>tailwind.config.js</code>; Tailwind CSS v4 needs
+    <code>&#64;tailwindcss/postcss</code> in a <code>.postcssrc.json</code>. Tailwind CSS v4 writes
+    <code>&#64;layer properties;</code> before your order line in the built stylesheet: that layer
+    comes first, below all the others, and changes nothing for the library. Set tokens outside any
+    layer, not in <code>&#64;layer base</code>: <code>base</code> comes before <code>arn</code>, so
+    a token set there loses to the theme.
+  </p>
+
+  <p>Bootstrap's Sass sources and Angular Material have not been tried with the layers.</p>
+
+  <p>
+    <strong>Overlay panels.</strong> The backdrop color, its transition and the z-index values are
+    in <code>cdk-overlay</code>, which is why the order line names it. The pane's
+    <code>display</code>, <code>position</code>, <code>box-sizing</code>,
+    <code>pointer-events</code>, <code>max-width</code> and <code>max-height</code> are outside any
+    layer in CDK, so a normal utility in a layer does not change them; use the utility's
+    <code>!important</code> form, or a rule of yours outside any layer with more than one class.
+    This comes from CDK, not from the layers: it was the same before them.
+  </p>
+
+  <docs-code-block [code]="paneCode" language="typescript" label="Overlay panels" />
+  <docs-code-block [code]="paneCssCode" language="css" label="Overlay panels in CSS" />
+
+  <p>
+    <strong>What the page still decides.</strong> The components take the page's font family, as
+    they do without a framework. Tailwind CSS v3 and Bootstrap 5 also give every button
+    <code>cursor: pointer</code>, an arn button included; the library sets no cursor on an enabled
+    button, so with Tailwind CSS v4, your own reset or none it shows the arrow.
+  </p>
+</docs-section>
+
+<docs-section sectionId="global-styles" heading="Stylesheets in angular.json">
+  <p>
+    A stylesheet listed in the <code>styles</code> array of <code>angular.json</code> is outside any
+    layer, so it wins over the library. Move it into <code>styles.css</code> with
+    <code>&#64;import … layer()</code>:
+  </p>
+
+  <docs-code-block [code]="angularJsonBefore" language="typescript" label="Before" />
+  <docs-code-block [code]="angularJsonAfter" language="typescript" label="After" />
+  <docs-code-block [code]="bootstrapCode" language="css" label="styles.css" />
+
+  <p>
+    Left in the array, Bootstrap 5 changes 9 properties of the components: the corners of a button
+    and of the button in a group are square, button and input text is 16px, a badge link is blue and
+    underlined, and the input and the button in a group lose their margins.
   </p>
 </docs-section>
 

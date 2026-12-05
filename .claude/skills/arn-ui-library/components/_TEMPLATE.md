@@ -34,7 +34,7 @@ Bileşen token'ı TANIMLANMAZ (ne host'ta ne :root'ta), özellik onu yedekle oku
   padding-inline: var(--arn-<ad>-padding-inline, calc(var(--arn-control-padding-inline-<boyut>) * var(--arn-density)));
   font-size: var(--arn-<ad>-font-size, var(--arn-control-font-size-<boyut>));   (density uygulanmaz)
   border-radius: var(--arn-<ad>-radius, calc(var(--arn-radius) * 0.8));          (--arn-radius-md KULLANILMAZ)
-Seçiciler :where() içinde. Yükseklik yedeği max()'lidir (24px tabanı, WCAG 2.2 SC 2.5.8). :root'ta türetilen adımlar
+CSS dosyasının tamamı @layer arn.components { … } içinde, seçiciler :where()'li. Yükseklik yedeği max()'lidir (24px tabanı, WCAG 2.2 SC 2.5.8). :root'ta türetilen adımlar
 (--arn-radius-sm vb.) bileşende kullanılmaz. "Hesap" sütununa yedek ifadeyi yaz.
 -->
 

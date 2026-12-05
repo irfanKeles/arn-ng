@@ -11,6 +11,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { ArnConfigDirective, ArnConfigService, type ArnSize, provideArn } from '@arn-ng/ui/core';
 import { userEvent } from 'vitest/browser';
 import { expectNoA11yViolations } from '../../testing/a11y';
+import { mediaStyleRules } from '../../testing/css-rules';
 import { moveOff, moveOnto } from '../../testing/pointer';
 import { ArnInput } from './input';
 
@@ -377,15 +378,9 @@ after the break</textarea>`,
     it('the stylesheet sets 1rem on every size under (pointer: coarse)', async () => {
       await render('<input arnInput />');
 
-      const rules = Array.from(document.styleSheets)
-        .flatMap((sheet) => Array.from(sheet.cssRules))
-        .filter(
-          (rule): rule is CSSMediaRule =>
-            rule instanceof CSSMediaRule && rule.conditionText === '(pointer: coarse)',
-        )
-        .flatMap((rule) => Array.from(rule.cssRules))
-        .filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule)
-        .filter((rule) => rule.selectorText.includes('.arn-input'));
+      const rules = mediaStyleRules(document, '(pointer: coarse)').filter((rule) =>
+        rule.selectorText.includes('.arn-input'),
+      );
 
       expect(rules.map((rule) => [rule.selectorText, rule.style.fontSize])).toEqual([
         [':where(.arn-input[data-size])', 'var(--arn-input-font-size, 1rem)'],
@@ -473,7 +468,7 @@ after the break</textarea>`,
       expect(getComputedStyle(el(root)).borderTopColor).toBe('rgb(7, 7, 7)');
     });
 
-    it('a single-class rule of the consumer wins over the library rules (:where)', async () => {
+    it('a single-class rule of the consumer wins over the library rules (unlayered over @layer arn.components)', async () => {
       const style = document.createElement('style');
 
       style.textContent = '.mine { inline-size: 120px; padding-inline: 3px; }';

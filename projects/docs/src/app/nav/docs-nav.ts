@@ -71,6 +71,8 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
           { id: 'browsers', heading: 'Browser support' },
           { id: 'install', heading: 'Install' },
           { id: 'theme', heading: 'Add the theme' },
+          { id: 'frameworks', heading: 'CSS frameworks and resets' },
+          { id: 'global-styles', heading: 'Stylesheets in angular.json' },
           { id: 'configuration', heading: 'Provide the configuration' },
           { id: 'imports', heading: 'Import what you use' },
         ],
@@ -113,6 +115,8 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
           { id: 'sizes', heading: 'Sizes' },
           { id: 'density', heading: 'Density' },
           { id: 'overriding', heading: 'Overriding tokens' },
+          { id: 'layers', heading: 'Cascade layers' },
+          { id: 'hooks', heading: 'Styling hooks' },
         ],
         loadComponent: () =>
           import('../pages/theming/theming-page.component').then((m) => m.ThemingPageComponent),

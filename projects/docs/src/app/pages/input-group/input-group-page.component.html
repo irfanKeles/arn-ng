@@ -290,14 +290,11 @@
   </p>
 
   <p>
-    The group's own rules have no specificity, so a single class of yours wins over them. The rule
-    that strips the input inside has one class, so it wins over the input's own rules whatever order
-    the stylesheets load in. A single class of yours on that input ties with it, and the stylesheet
-    that loads later wins. In this site's production build the global stylesheet loads before the
-    component styles, so a single class there loses; a class in a component's own stylesheet wins,
-    because Angular adds an attribute to its selector. Either way, a class on the group and
-    <code>.your-group &gt; .arn-input</code> wins. A font token goes on the group or a container:
-    set on the input inside, it has no effect, because the input takes its size from the group.
+    The group's rules are in the <code>arn.components</code> cascade layer, so a single class of
+    yours outside a layer wins over them, on the group and on the input inside, whatever order the
+    stylesheets load in. Inside the layer, the rule that strips the input has one class, so it wins
+    over the input's own rules. A font token goes on the group or a container: set on the input
+    inside, it has no effect, because the input takes its size from the group.
   </p>
 
   <docs-code-block [code]="overrideCode" language="css" label="Overriding the tokens" />

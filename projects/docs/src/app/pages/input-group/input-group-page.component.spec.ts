@@ -298,7 +298,8 @@ describe('InputGroupPageComponent', () => {
     });
   });
 
-  // The library rules have zero specificity: the site's own focus rule must skip the input
+  // The library rules are in @layer arn.components and an unlayered rule beats them:
+  // the site's own focus rule must skip the input
   describe('site styles', () => {
     it('does not add the site focus outline to the input in a group: the group draws the ring', async () => {
       const element = await create();

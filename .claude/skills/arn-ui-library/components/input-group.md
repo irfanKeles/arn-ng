@@ -47,7 +47,7 @@ Docs Styling iki tablo kümesini `componentTokenMismatches` ile ayrı doğrular 
 ## 4. Override rehberi
 
 - **Global / container:** token'ı container'a ver; grup ve içteki input izler.
-- **Tek örnek:** grubun kuralları `:where()` (0): tek sınıf kazanır.
+- **Tek örnek:** grubun kuralları `@layer arn.components` içinde: katmansız tek sınıf kazanır, içteki input'ta da, iki yükleme sırasında (cascade.spec C2).
 - **İçteki input:** grubun ona yazdığı kurallar (0,1,0): tek sınıf berabere, sonra yüklenen stil kazanır. Docs production derlemesinde ölçüldü (üç motor): global stylesheet önce yüklenir → kaybeder; bileşen stylesheet'i `[_ngcontent-…]` ile (0,2,0) → kazanır. Güvenli yol: `.your-group > .arn-input`.
 - **Font token'ı** grupta ya da container'da; içteki input'a verilirse masaüstünde etkisiz (inherit).
 - **Gap / padding token'la verilir:** input kutusu ve uçtaki düğme margin'i token'ları okur; grupta sınıfla verilen `padding-inline` / `gap`'i izlemez.
@@ -75,7 +75,7 @@ Grup form kontrolü değil; içteki native input dört yolda çalışır (spec't
 
 ## 7. Kısıtlar ve kararlar
 
-- **(0,1,0) sapması:** içteki input ve xs düğme kuralları `.arn-input-group > :where(…)`; input.css / button.css (0) her yükleme sırasında yenilir (iki stil sırası spec'te). styling.md "seçiciler `:where()` içinde" kuralından bilinçli sapma.
+- **(0,1,0) sapması:** içteki input ve xs düğme kuralları `.arn-input-group > :where(…)`; aynı katmandaki input.css / button.css (0) her yükleme sırasında yenilir (iki stil sırası spec'te). styling.md "seçiciler `:where()` içinde" kuralından bilinçli sapma; katmansız tüketici kuralına karşı koruma değildir (eleman reset'i ezer: cascade.spec F1).
 - **Input kutusu (autofill için):** komşu ikon/metin/spinner tarafında `margin-inline: -gap` + `padding-inline: gap`; `:first-child` başta, `:last-child` sonda grubun padding'i; kenar köşeleri `grup radius - --arn-border-width`, diğerleri 0. Metin 1px bile kaymaz (100 düzen × 3 motor önce/sonra). Boyut başına kural: iç değişken (`--_…`) stylelint `custom-property-pattern`'e, `--arn-input-group-…` adı "token tanımlanmaz" kuralına takılır.
 - **Uçtaki düğme:** `:first-child` / `:last-child` `.arn-button` kenar tarafında `margin = gap - padding` (boyut başına) → iki yanında gap; komşu input o tarafta margin/padding 0. Uçta olmayan düğme ve iki düğmeden ilki: input boşluğu kaplar. `display: none` son düğme hâlâ `:last-child`: metin kaymaz, önündeki görünür düğmenin arkasında padding kalır → düğme `@if` ile kaldırılır (docs).
 - **xs düğme zemini:** `background-clip: padding-box` (yalnız xs, doğrudan çocuk `.arn-button`); button.css'in `background` kısaltması clip'i sıfırladığı için (0,1,0). Ghost/secondary'de grup kenarlığı düğme boyunca görünür (piksel, üç motor, açık/koyu, rest/hover/active). **Outline sınırı:** xs'te kendi kenarlığını grubunkinin üstüne çizer (açıkta belirgin); kod yok, docs ghost önerir.

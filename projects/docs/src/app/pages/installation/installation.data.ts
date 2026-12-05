@@ -54,9 +54,6 @@ export const BROWSER_SUPPORT: readonly DocsBrowserSupport[] = [
 
 export const INSTALL_COMMAND = 'npm install @arn-ng/ui';
 
-export const THEME_CODE = `/* src/styles.css */
-@import '@arn-ng/ui/theme.css';`;
-
 export const CONFIG_CODE = `// src/app/app.config.ts
 import { ApplicationConfig } from '@angular/core';
 import { provideArn } from '@arn-ng/ui/core';

@@ -188,7 +188,8 @@
   <docs-token-table [rows]="motionTokens" caption="Motion" />
 
   <p>
-    The library's rules have no specificity of their own, so a single class of yours wins over them.
+    The library's rules are in the <code>arn.components</code> cascade layer, so a single class of
+    yours outside a layer wins over them.
   </p>
 
   <docs-code-block [code]="overrideCode" language="css" label="Overriding the tokens" />

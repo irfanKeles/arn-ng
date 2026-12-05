@@ -23,7 +23,7 @@
 
 ## 3. Token'lar
 
-Hiçbiri tanımlanmaz, yedekle okunur ([../rules/styling.md](../rules/styling.md)); seçiciler `:where()` içinde. Yeni global token yok.
+Hiçbiri tanımlanmaz, yedekle okunur ([../rules/styling.md](../rules/styling.md)); seçiciler `@layer arn.components` içinde ve `:where()`'li. Yeni global token yok.
 
 | Ad | Yedek | Not |
 |---|---|---|
@@ -44,7 +44,7 @@ Hiçbiri tanımlanmaz, yedekle okunur ([../rules/styling.md](../rules/styling.md
 
 - **Global:** `:root { --arn-badge-radius: …; }` ya da anlamlı token.
 - **Container:** `.toolbar { --arn-badge-height: 1.25rem; }` (host'ta tanım yok, içteki her rozet izler).
-- **Tek örnek:** tek sınıf (`.brand { --arn-badge-bg: …; }` ya da doğrudan `background`); `:where()` sayesinde kazanır.
+- **Tek örnek:** tek sınıf (`.brand { --arn-badge-bg: …; }` ya da doğrudan `background`); katmansız olduğu için kazanır (kütüphane `arn.components`'ta).
 
 ## 5. Davranış ve a11y
 
