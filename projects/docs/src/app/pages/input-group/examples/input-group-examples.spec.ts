@@ -358,7 +358,7 @@ describe('Input group examples', () => {
         expect(widths.length).toBe(EXAMPLES.length);
         expect(widths).toEqual(widths.map(() => 20 * 16));
       } finally {
-        await page.viewport(414, 896);
+        await page.viewport(800, 600);
       }
     });
   });
