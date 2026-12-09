@@ -1,0 +1,4 @@
+<label for="greeting-name">Your name</label>
+<input arnInput id="greeting-name" autocomplete="name" (input)="onInput($event)" />
+<button arnButton type="button" (click)="greet()">Greet</button>
+<p role="status">{{ message() }}</p>

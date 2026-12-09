@@ -3,8 +3,13 @@ import { RouterLink } from '@angular/router';
 import { CodeBlockComponent } from '../../code/code-block.component';
 import { DocsSectionComponent } from '../../toc/docs-section.component';
 import {
+  APP_HTML_CHANGE,
+  APP_TS_IMPORT,
+  APP_TS_IMPORTS,
   BROWSER_SUPPORT,
   CONFIG_CODE,
+  GREETING_HTML,
+  GREETING_TS,
   IMPORT_CODE,
   INSTALL_COMMAND,
   LIBRARY_PEERS,
@@ -32,6 +37,11 @@ export class InstallationPageComponent {
   protected readonly browsers = BROWSER_SUPPORT;
   protected readonly installCommand = INSTALL_COMMAND;
   protected readonly themeCode = PLAIN_RECIPE.code;
+  protected readonly greetingTs = GREETING_TS;
+  protected readonly greetingHtml = GREETING_HTML;
+  protected readonly appTsImport = APP_TS_IMPORT;
+  protected readonly appTsImports = APP_TS_IMPORTS;
+  protected readonly appHtmlChange = APP_HTML_CHANGE;
   /** The framework and reset recipes; the plain one is the theme step above. */
   protected readonly recipes = CSS_RECIPES.filter((recipe) => recipe !== PLAIN_RECIPE);
   protected readonly paneCode = PANE_CODE;

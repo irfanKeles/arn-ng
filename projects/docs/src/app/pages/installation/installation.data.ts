@@ -1,4 +1,6 @@
 import libraryPackage from '../../../../../ui/package.json?source' with { loader: 'text' };
+import greetingHtml from './first-component/greeting.html?source' with { loader: 'text' };
+import greetingTs from './first-component/greeting.ts?source' with { loader: 'text' };
 
 /** A peer dependency of the library, as its package.json states it. */
 export interface DocsPeerDependency {
@@ -53,6 +55,24 @@ export const BROWSER_SUPPORT: readonly DocsBrowserSupport[] = [
 // local-package-test.md).
 
 export const INSTALL_COMMAND = 'npm install @arn-ng/ui';
+
+/**
+ * The first component, as its files are on disk: `greeting.spec.ts` renders the same files, so
+ * the code on the page is the code that was compiled and tested.
+ */
+export const GREETING_TS = greetingTs.trimEnd();
+export const GREETING_HTML = greetingHtml.trimEnd();
+
+/**
+ * The two changes to `src/app/app.ts` as `ng new` (Angular CLI 22) writes it: a line for the
+ * imports at the top, and the `imports` line of its `@Component` decorator. Two parts, not the
+ * whole file: pasted over the file, a whole-file snippet would drop `title`, which app.html reads.
+ */
+export const APP_TS_IMPORT = `import { Greeting } from './greeting';`;
+export const APP_TS_IMPORTS = `imports: [RouterOutlet, Greeting],`;
+
+export const APP_HTML_CHANGE = `<!-- src/app/app.html: under <h1>Hello, {{ title() }}</h1> and its paragraph -->
+<app-greeting />`;
 
 export const CONFIG_CODE = `// src/app/app.config.ts
 import { ApplicationConfig } from '@angular/core';

@@ -91,6 +91,53 @@
   </p>
 </docs-section>
 
+<docs-section sectionId="first-component" heading="Your first component">
+  <p>
+    Using Tailwind, Bootstrap or a CSS reset? Do the next section first:
+    <a routerLink="/installation" fragment="frameworks">CSS frameworks and resets</a>.
+  </p>
+
+  <p>
+    A standalone component with an input and a button. Put both files in
+    <code>src/app/</code>:
+  </p>
+
+  <docs-code-block [code]="greetingTs" language="typescript" label="greeting.ts" />
+  <docs-code-block [code]="greetingHtml" language="html" label="greeting.html" />
+
+  <p>
+    Then show it in the root component. In <code>src/app/app.ts</code>, add this line to the imports
+    at the top:
+  </p>
+
+  <docs-code-block [code]="appTsImport" language="typescript" label="app.ts" />
+
+  <p>
+    and add <code>Greeting</code> to the <code>imports</code> line in the
+    <code>&#64;Component</code> decorator:
+  </p>
+
+  <docs-code-block [code]="appTsImports" language="typescript" label="app.ts" />
+
+  <p>
+    In <code>src/app/app.html</code>, put its element where it should appear, for example under the
+    heading:
+  </p>
+
+  <docs-code-block [code]="appHtmlChange" language="html" label="app.html" />
+
+  <p>
+    The <code>ng new</code> start page has its own light colors: with a dark system theme, put
+    <code>class="light"</code> on <code>&lt;html&gt;</code> or replace the start page.
+  </p>
+
+  <p>
+    <code>provideArn()</code> is not needed for this; without it every component uses its defaults.
+    To give every button or input another default size or variant:
+    <a routerLink="/configuration" fragment="component-defaults">Component defaults</a>.
+  </p>
+</docs-section>
+
 <docs-section sectionId="frameworks" heading="CSS frameworks and resets">
   <p>
     A framework's reset is an element rule. Outside a layer it would win over the library, so each

@@ -1,7 +1,7 @@
 {
   "$schema": "../../node_modules/ng-packagr/ng-package.schema.json",
   "dest": "../../dist/ui",
-  "assets": ["CHANGELOG.md", "theme.css"],
+  "assets": ["CHANGELOG.md", "theme.css", "THIRD_PARTY_NOTICES.md"],
   "lib": {
     "entryFile": "src/public-api.ts"
   }
