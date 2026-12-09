@@ -71,6 +71,7 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
           { id: 'browsers', heading: 'Browser support' },
           { id: 'install', heading: 'Install' },
           { id: 'theme', heading: 'Add the theme' },
+          { id: 'first-component', heading: 'Your first component' },
           { id: 'frameworks', heading: 'CSS frameworks and resets' },
           { id: 'global-styles', heading: 'Stylesheets in angular.json' },
           { id: 'configuration', heading: 'Provide the configuration' },

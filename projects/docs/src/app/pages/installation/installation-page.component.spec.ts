@@ -18,7 +18,12 @@ import { A11Y_MODES } from '../../testing/render-example';
 import { InstallationPageComponent } from './installation-page.component';
 import { CSS_RECIPES, PANE_CODE, PANE_CSS_CODE } from './css-layers.data';
 import {
+  APP_HTML_CHANGE,
+  APP_TS_IMPORT,
+  APP_TS_IMPORTS,
   BROWSER_SUPPORT,
+  GREETING_HTML,
+  GREETING_TS,
   LIBRARY_PACKAGE_JSON,
   LIBRARY_PEERS,
   peerDependencies,
@@ -82,6 +87,7 @@ describe('InstallationPageComponent', () => {
         'browsers',
         'install',
         'theme',
+        'first-component',
         'frameworks',
         'global-styles',
         'configuration',
@@ -107,7 +113,7 @@ describe('InstallationPageComponent', () => {
       const { fixture, element } = await render();
 
       expect(element.querySelector('docs-example')).toBeNull();
-      expect(codeBlocks(fixture).length).toBe(14);
+      expect(codeBlocks(fixture).length).toBe(19);
     });
   });
 
@@ -174,12 +180,17 @@ describe('InstallationPageComponent', () => {
   });
 
   describe('code', () => {
-    it('writes shell commands as shellscript and the rest as typescript or css', async () => {
+    it('writes shell commands as shellscript and the rest as typescript, html or css', async () => {
       const { fixture } = await render();
 
       expect(codeBlocks(fixture).map((block) => block.language())).toEqual([
         'shellscript',
         'css',
+        'typescript',
+        'html',
+        'typescript',
+        'typescript',
+        'html',
         'css',
         'css',
         'css',
@@ -220,15 +231,73 @@ describe('InstallationPageComponent', () => {
     });
   });
 
+  describe('your first component', () => {
+    it('shows greeting.ts and greeting.html as they are on disk, then the App changes in three parts', async () => {
+      const blocks = codeBlocks((await render()).fixture);
+
+      expect(
+        blocks.slice(2, 7).map((block) => [block.label(), block.language(), block.code()]),
+      ).toEqual([
+        ['greeting.ts', 'typescript', GREETING_TS],
+        ['greeting.html', 'html', GREETING_HTML],
+        ['app.ts', 'typescript', APP_TS_IMPORT],
+        ['app.ts', 'typescript', APP_TS_IMPORTS],
+        ['app.html', 'html', APP_HTML_CHANGE],
+      ]);
+    });
+
+    it('keeps the App snippets consistent with the greeting files', () => {
+      const selector = /selector: '([a-z-]+)'/.exec(GREETING_TS)?.[1];
+      const className = /export class (\w+) \{/.exec(GREETING_TS)?.[1];
+
+      expect(selector).toBe('app-greeting');
+      expect(className).toBe('Greeting');
+      expect(GREETING_TS).toContain('imports: [ArnButton, ArnInput]');
+      expect(GREETING_TS).not.toContain('provideArn');
+      expect(APP_TS_IMPORT).toBe(`import { ${String(className)} } from './greeting';`);
+      expect(APP_TS_IMPORTS).toBe(`imports: [RouterOutlet, ${String(className)}],`);
+      expect(APP_HTML_CHANGE).toContain(`<${String(selector)} />`);
+    });
+
+    it('sends readers with a framework or a reset to the next section first', async () => {
+      const { element } = await render();
+      const section = query(element, 'docs-section:has(#first-component)');
+
+      expect(text(section)).toContain(
+        'Using Tailwind, Bootstrap or a CSS reset? Do the next section first',
+      );
+      expect(section.querySelector('a[href="/installation#frameworks"]')).not.toBeNull();
+      expect(section.nextElementSibling?.querySelector('h2')?.id).toBe('frameworks');
+    });
+
+    it('says what to do about the light start page of ng new with a dark system theme', async () => {
+      const section = query((await render()).element, 'docs-section:has(#first-component)');
+
+      expect(text(section)).toContain(
+        'The ng new start page has its own light colors: with a dark system theme, put class="light" on <html> or replace the start page.',
+      );
+    });
+
+    it('says provideArn() is not needed and links to the component defaults', async () => {
+      const section = query((await render()).element, 'docs-section:has(#first-component)');
+
+      expect(text(section)).toContain(
+        'provideArn() is not needed for this; without it every component uses its defaults.',
+      );
+      expect(section.querySelector('a[href="/configuration#component-defaults"]')).not.toBeNull();
+    });
+  });
+
   describe('cascade layers', () => {
     it('shows every recipe from the shared source, the plain one in the theme step', async () => {
       const { fixture } = await render();
       const blocks = codeBlocks(fixture);
 
-      expect(blocks.slice(1, 6).map((block) => block.code())).toEqual(
+      // The theme step is block 1; the first component's five blocks come before the recipes.
+      expect([blocks[1], ...blocks.slice(7, 11)].map((block) => block?.code())).toEqual(
         CSS_RECIPES.map((recipe) => recipe.code),
       );
-      expect(blocks.slice(2, 6).map((block) => block.label())).toEqual(
+      expect(blocks.slice(7, 11).map((block) => block.label())).toEqual(
         CSS_RECIPES.slice(1).map((recipe) => recipe.label),
       );
     });

@@ -124,6 +124,17 @@ export default tseslint.config(
     },
   },
   {
+    // Installation shows this file as an application writes it (`app-` prefix); a disable comment
+    // would show on the page too.
+    files: ['projects/docs/src/app/pages/installation/first-component/greeting.ts'],
+    rules: {
+      '@angular-eslint/component-selector': [
+        'error',
+        { type: 'element', prefix: 'app', style: 'kebab-case' },
+      ],
+    },
+  },
+  {
     files: ['**/*.spec.ts'],
     rules: {
       // Spec'lerde document/window serbest; yasak olan Jasmine'e özgü global'ler
