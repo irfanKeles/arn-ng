@@ -1,63 +1,139 @@
-# Ui
+# @arn-ng/ui
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.0.
+Angular UI components on Angular CDK, with themeable design tokens, dark mode, density and RTL.
+Its visual language follows shadcn/ui.
 
-## Code scaffolding
+> **Not published yet.** `@arn-ng/ui` is in early development (0.x) and is not on npm. The steps
+> below are for its first release, 0.1.0; they have been run against a local registry.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Requirements
 
-```bash
-ng generate component component-name
+Peer dependencies:
+
+- `@angular/cdk` `^22.0.0`
+- `@angular/common` `^22.2.5`
+- `@angular/core` `^22.2.5`
+- `@angular/forms` `^22.2.5`
+
+Browsers, from these versions on: Chrome 123, Edge 123, Firefox 121, Safari (macOS and iOS) 17.5.
+Older browsers get no fallback.
+
+## Install
+
+```sh
+npm install @arn-ng/ui
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+npm installs `@angular/cdk` with it, as a peer dependency, in the version that matches your
+Angular. Other package managers have not been tried yet.
 
-```bash
-ng generate --help
+## Add the theme
+
+**Using Tailwind CSS, Bootstrap or a CSS reset?** Your order line is different: the reset goes in
+a layer before `arn` and the utilities in a layer after it. Take the recipe for yours from
+[`projects/docs/src/app/pages/installation/css-layers.data.ts`](https://github.com/irfanKeles/arn-ng/blob/main/projects/docs/src/app/pages/installation/css-layers.data.ts)
+(the Installation page of the documentation site, which runs locally with `npm run serve:docs`)
+and use it instead of the lines below.
+
+Import the theme once, in the application's global stylesheet. Add these lines to
+`src/styles.css`:
+
+```css
+/* src/styles.css */
+@layer cdk-overlay, arn;
+@import '@arn-ng/ui/theme.css';
 ```
 
-## Building
+The first line sets the order of the cascade layers. The library's styles are in the `arn` layer,
+so any rule of yours outside a layer wins over them. The theme follows the system's light or dark
+preference; `.dark` or `.light` on an element forces one.
 
-To build the library, run:
+## Your first component
 
-```bash
-ng build ui
+A standalone component with an input and a button. `provideArn()` is not needed for this; without
+it every component uses its defaults.
+
+`src/app/greeting.ts`:
+
+```ts
+import { Component, signal } from '@angular/core';
+import { ArnButton } from '@arn-ng/ui/button';
+import { ArnInput } from '@arn-ng/ui/input';
+
+@Component({
+  selector: 'app-greeting',
+  imports: [ArnButton, ArnInput],
+  templateUrl: './greeting.html',
+})
+export class Greeting {
+  protected readonly name = signal('');
+  protected readonly message = signal('');
+
+  protected onInput(event: Event): void {
+    this.name.set((event.target as HTMLInputElement).value);
+  }
+
+  protected greet(): void {
+    this.message.set(`Hello, ${this.name().trim() || 'world'}!`);
+  }
+}
 ```
 
-This command will compile your project, and the build artifacts will be placed in the `dist/` directory.
+`src/app/greeting.html`:
 
-### Publishing the Library
-
-Once the project is built, you can publish your library by following these steps:
-
-1. Navigate to the `dist` directory:
-   ```bash
-   cd dist/ui
-   ```
-
-2. Run the `npm publish` command to publish your library to the npm registry:
-   ```bash
-   npm publish
-   ```
-
-## Running unit tests
-
-To execute unit tests with [Vitest](https://vitest.dev) in browser mode (Chromium via Playwright), use the following command:
-
-```bash
-ng test
+```html
+<label for="greeting-name">Your name</label>
+<input arnInput id="greeting-name" autocomplete="name" (input)="onInput($event)" />
+<button arnButton type="button" (click)="greet()">Greet</button>
+<p role="status">{{ message() }}</p>
 ```
 
-## Running end-to-end tests
+Then show it in the root component. In `src/app/app.ts`, add this line to the imports at the top:
 
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
+```ts
+import { Greeting } from './greeting';
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+and add `Greeting` to the `imports` line in the `@Component` decorator:
 
-## Additional Resources
+```ts
+imports: [RouterOutlet, Greeting],
+```
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+In `src/app/app.html`, put its element where it should appear, for example under the heading:
+
+```html
+<!-- src/app/app.html: under <h1>Hello, {{ title() }}</h1> and its paragraph -->
+<app-greeting />
+```
+
+The `ng new` start page has its own light colors: with a dark system theme, put `class="light"` on
+`<html>` or replace the start page.
+
+## Entry points
+
+Everything is imported from a secondary entry point, so an application only pays for what it
+uses. Paths inside the package are not part of its API.
+
+| Import | What it has |
+| --- | --- |
+| `@arn-ng/ui/core` | `provideArn`, the `arnConfig` directive, `ArnConfigService`, `injectArnConfig`, `ArnOverlayService` and their types |
+| `@arn-ng/ui/button` | `ArnButton`: `arnButton` on a `<button>` or `<a>` |
+| `@arn-ng/ui/badge` | `ArnBadge`: `<arn-badge>`, and `arnBadge` on an `<a>` |
+| `@arn-ng/ui/input` | `ArnInput`: `arnInput` on an `<input>` or `<textarea>` |
+| `@arn-ng/ui/input-group` | `ArnInputGroup`: `<arn-input-group>`, icons, text or buttons around an input |
+| `@arn-ng/ui/ripple` | `ArnRippleDirective`: `arnRipple` |
+| `@arn-ng/ui/locales/tr` | `ARN_MESSAGES_TR`: Turkish texts |
+| `@arn-ng/ui/theme.css` | The theme (a stylesheet, not a script) |
+
+`@arn-ng/ui` itself exports nothing.
+
+## Documentation
+
+The documentation site is in the repository, in `projects/docs`. It is not hosted yet: clone the
+repository, run `npm install`, then `npm run serve:docs`.
+
+## License
+
+MIT, see `LICENSE`. Values and drawings taken from Tailwind CSS, shadcn/ui and Lucide, and their
+licenses, are listed in `THIRD_PARTY_NOTICES.md`. Both files are in the package.
