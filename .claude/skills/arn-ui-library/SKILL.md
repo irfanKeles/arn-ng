@@ -54,6 +54,7 @@ Bir bileşen ancak hepsi tamamsa bitmiştir:
 - [ ] `components/<ad>.md` yazıldı/güncellendi ve `INDEX.md`'ye eklendi ([rules/component-files.md](rules/component-files.md))
 - [ ] Public API gözden geçirildi, gereksiz export yok
 - [ ] Çok parçalı bileşense (select, dialog, menu) ek (a), (b), (c) maddeleri de sağlandı ([rules/quality.md](rules/quality.md), "Çok parçalı bileşenin Bitti tanımına ek")
+- [ ] Overview "What exists today" ve README entry point listesi güncellendi
 
 ## Yapılmaması gerekenler (özet) (eski §14)
 
