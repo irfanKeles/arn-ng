@@ -10,7 +10,7 @@ export const INPUT_GROUP_INPUTS: readonly DocsApiInput[] = [
     type: "'xs' | 'sm' | 'md' | 'lg' | 'xl'",
     default: 'undefined',
     description:
-      'Height, inline padding, gap, icon and font size of the group and the input in it. Not given, it follows the size configuration, md by default. The inputSize of the input inside has no effect.',
+      'Height, inline padding, gap, icon and font size of the group and the input in it. Not given, it comes from defaults.input.size of the configuration (the group has no key of its own), else the size configuration, md by default. The inputSize of the input inside has no effect.',
   },
 ];
 

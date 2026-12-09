@@ -11,15 +11,21 @@ export type { ArnConfigRef } from './config/config.scope';
 export { devWarn as ɵdevWarn } from './config/dev-mode';
 /** Internal, like ɵdevWarn: the disabled-link behavior shared by ArnButton and ArnBadge. */
 export { disabledLink as ɵdisabledLink } from './a11y/disabled-link';
+/** Internal, like ɵdevWarn: how ArnButton, ArnBadge, ArnInput and ArnInputGroup read their defaults. */
+export { injectArnDefault as ɵinjectArnDefault } from './config/inject-arn-config';
 export { ArnConfigService } from './config/config.service';
 export type {
+  ArnBadgeVariant,
+  ArnButtonVariant,
   ArnColorScheme,
+  ArnComponentDefaults,
   ArnConfig,
   ArnDeepPartial,
   ArnDensity,
   ArnDirection,
   ArnFormErrorTrigger,
   ArnFormsConfig,
+  ArnResolvedComponentDefaults,
   ArnResolvedConfig,
   ArnRootConfig,
   ArnSize,

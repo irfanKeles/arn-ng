@@ -1,6 +1,6 @@
 import { assertInInjectionContext, computed, inject, type Signal } from '@angular/core';
 import { ARN_CONFIG_SCOPE, type ArnConfigRef } from './config.scope';
-import type { ArnResolvedConfig } from './config.types';
+import type { ArnResolvedComponentDefaults, ArnResolvedConfig } from './config.types';
 
 /**
  * Returns the config in effect here (nearest `[arnConfig]` section > `provideArn` > default).
@@ -34,4 +34,28 @@ export function injectArnConfig<K extends keyof ArnResolvedConfig>(
   const inherited = scope[key];
 
   return computed(() => own() ?? inherited());
+}
+
+/**
+ * Internal (exported as `ɵinjectArnDefault`): the look of a library component. The value of
+ * `own()` when it gives one, else the component default in effect here, which is already filled
+ * from the global `size` and the library default. Must be called in an injection context.
+ *
+ * @example
+ * readonly size = input<ArnSize>();
+ * protected readonly resolvedSize = ɵinjectArnDefault('button', 'size', this.size);
+ */
+export function injectArnDefault<
+  C extends keyof ArnResolvedComponentDefaults,
+  K extends keyof ArnResolvedComponentDefaults[C],
+>(
+  component: C,
+  key: K,
+  own: () => ArnResolvedComponentDefaults[C][K] | undefined,
+): Signal<ArnResolvedComponentDefaults[C][K]> {
+  assertInInjectionContext(injectArnDefault);
+
+  const defaults = inject(ARN_CONFIG_SCOPE).defaults;
+
+  return computed(() => own() ?? defaults()[component][key]);
 }

@@ -1,0 +1,30 @@
+<div class="parts">
+  <section class="part" aria-labelledby="defaults-app">
+    <h3 id="defaults-app" class="part-title">Without defaults</h3>
+    <div class="row">
+      <button arnButton type="button">Save</button>
+      <arn-badge>New</arn-badge>
+      <input arnInput aria-label="Name (application)" placeholder="Name" />
+    </div>
+  </section>
+
+  <section class="part" aria-labelledby="defaults-section" arnConfig [defaults]="defaults">
+    <h3 id="defaults-section" class="part-title">A section with [defaults]</h3>
+    <div class="row">
+      <button arnButton type="button">Save</button>
+      <button arnButton type="button" variant="default">Own input</button>
+      <arn-badge>New</arn-badge>
+      <arn-input-group>
+        <input arnInput aria-label="Name (section)" placeholder="Name" />
+      </arn-input-group>
+    </div>
+  </section>
+
+  <section class="part" aria-labelledby="defaults-nested" arnConfig [defaults]="defaults">
+    <h3 id="defaults-nested" class="part-title">size="lg" inside that section</h3>
+    <div class="row" arnConfig size="lg">
+      <button arnButton type="button">Still sm</button>
+      <input arnInput aria-label="Name (nested)" placeholder="Still sm" />
+    </div>
+  </section>
+</div>

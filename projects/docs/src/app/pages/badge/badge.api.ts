@@ -9,8 +9,9 @@ export const BADGE_INPUTS: readonly DocsApiInput[] = [
   {
     name: 'variant',
     type: "'default' | 'secondary' | 'destructive' | 'outline'",
-    default: "'default'",
-    description: 'The look of the badge. A link is not a variant: put arnBadge on an <a>.',
+    default: 'undefined',
+    description:
+      "The look of the badge. Not given, it comes from defaults.badge.variant of the configuration, else 'default'. A link is not a variant: put arnBadge on an <a>.",
   },
   {
     name: 'count',

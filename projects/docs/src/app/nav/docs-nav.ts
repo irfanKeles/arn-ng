@@ -96,6 +96,7 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
           { id: 'global', heading: 'The application: provideArn' },
           { id: 'sections', heading: 'A part of the page: arnConfig' },
           { id: 'runtime', heading: 'At runtime: ArnConfigService' },
+          { id: 'component-defaults', heading: 'Component defaults' },
           { id: 'own-code', heading: 'In your own components: injectArnConfig' },
           { id: 'locale-and-messages', heading: 'Locale and messages' },
           { id: 'direction', heading: 'Direction (RTL)' },

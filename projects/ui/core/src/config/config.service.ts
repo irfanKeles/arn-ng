@@ -3,6 +3,7 @@ import { deepMerge, sanitizeConfig } from './config.merge';
 import { ARN_CONFIG_SCOPE, ARN_ROOT_OVERRIDES, type ArnConfigRef } from './config.scope';
 import type {
   ArnColorScheme,
+  ArnComponentDefaults,
   ArnConfig,
   ArnDeepPartial,
   ArnDensity,
@@ -40,6 +41,8 @@ export class ArnConfigService implements ArnConfigRef {
   readonly locale = this.scope.locale;
   readonly messages = this.scope.messages;
   readonly forms = this.scope.forms;
+  /** The component defaults in effect application-wide, every value filled. */
+  readonly defaults = this.scope.defaults;
 
   setSize(size: ArnSize): void {
     this.update({ size });
@@ -74,7 +77,15 @@ export class ArnConfigService implements ArnConfigRef {
     this.update({ forms });
   }
 
-  /** Changes several fields at once. `messages` and `forms` are deep-merged. */
+  /**
+   * Deep-merges the given component defaults with the current application-wide ones. A value once
+   * given cannot be taken back here (there is no reset); give the value you want instead.
+   */
+  setDefaults(defaults: ArnComponentDefaults): void {
+    this.update({ defaults });
+  }
+
+  /** Changes several fields at once. `messages`, `forms` and `defaults` are deep-merged. */
   update(config: ArnConfig): void {
     const patch = sanitizeConfig(config, 'ArnConfigService');
 

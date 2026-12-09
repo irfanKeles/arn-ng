@@ -157,6 +157,26 @@ describe('BadgePageComponent', () => {
   });
 
   describe('API and Styling', () => {
+    it('says where a default comes from: the component default, then the configuration', () => {
+      const find = (name: string) => BADGE_INPUTS.find((entry) => entry.name === name);
+      const row = (name: string) => ({
+        default: find(name)?.default,
+        source: [
+          find(name)?.description.includes('Not given') ?? false,
+          find(name)?.description.includes('of the configuration') ?? false,
+        ],
+      });
+      const cell = (name: string, key: string, fallback: string): boolean =>
+        (find(name)?.description.includes(key) ?? false) &&
+        (find(name)?.description.includes(fallback) ?? false);
+
+      expect(row('variant')).toEqual({
+        default: 'undefined',
+        source: [true, true],
+      });
+      expect(cell('variant', 'defaults.badge.variant', "'default'")).toBe(true);
+    });
+
     it('documents exactly the inputs of ArnBadge', () => {
       expectApiMatchesComponent(ArnBadge, { inputs: BADGE_INPUTS });
     });

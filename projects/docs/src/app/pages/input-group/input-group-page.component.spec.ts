@@ -228,6 +228,26 @@ describe('InputGroupPageComponent', () => {
   });
 
   describe('API and Styling', () => {
+    it('says where a default comes from: the component default, then the configuration', () => {
+      const find = (name: string) => INPUT_GROUP_INPUTS.find((entry) => entry.name === name);
+      const row = (name: string) => ({
+        default: find(name)?.default,
+        source: [
+          find(name)?.description.includes('Not given') ?? false,
+          find(name)?.description.includes('of the configuration') ?? false,
+        ],
+      });
+      const cell = (name: string, key: string, fallback: string): boolean =>
+        (find(name)?.description.includes(key) ?? false) &&
+        (find(name)?.description.includes(fallback) ?? false);
+
+      expect(row('size')).toEqual({
+        default: 'undefined',
+        source: [true, true],
+      });
+      expect(cell('size', 'defaults.input.size', 'no key of its own')).toBe(true);
+    });
+
     it('documents exactly the inputs of ArnInputGroup', () => {
       expectApiMatchesComponent(ArnInputGroup, { inputs: INPUT_GROUP_INPUTS });
     });

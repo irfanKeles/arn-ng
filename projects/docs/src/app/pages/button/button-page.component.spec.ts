@@ -164,6 +164,31 @@ describe('ButtonPageComponent', () => {
   });
 
   describe('API and Styling', () => {
+    it('says where a default comes from: the component default, then the configuration', () => {
+      const find = (name: string) => BUTTON_INPUTS.find((entry) => entry.name === name);
+      const row = (name: string) => ({
+        default: find(name)?.default,
+        source: [
+          find(name)?.description.includes('Not given') ?? false,
+          find(name)?.description.includes('of the configuration') ?? false,
+        ],
+      });
+      const cell = (name: string, key: string, fallback: string): boolean =>
+        (find(name)?.description.includes(key) ?? false) &&
+        (find(name)?.description.includes(fallback) ?? false);
+
+      expect(row('variant')).toEqual({
+        default: 'undefined',
+        source: [true, true],
+      });
+      expect(cell('variant', 'defaults.button.variant', "'default'")).toBe(true);
+      expect(row('size')).toEqual({
+        default: 'undefined',
+        source: [true, true],
+      });
+      expect(cell('size', 'defaults.button.size', 'md by default')).toBe(true);
+    });
+
     // reflectComponentType lists the component's own inputs, not those of its host directives
     it('documents exactly the own inputs of ArnButton', () => {
       expectApiMatchesComponent(ArnButton, {

@@ -13,7 +13,7 @@ import {
   Renderer2,
   ViewEncapsulation,
 } from '@angular/core';
-import { ɵdevWarn, ɵdisabledLink } from '@arn-ng/ui/core';
+import { ɵdevWarn, ɵdisabledLink, ɵinjectArnDefault } from '@arn-ng/ui/core';
 import type { ArnBadgeVariant } from './badge.types';
 
 /** The default `max`: a larger count shows as "99+". */
@@ -51,7 +51,7 @@ const isWholeNumber = (value: number, min: number): boolean =>
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'arn-badge',
-    '[attr.data-variant]': 'variant()',
+    '[attr.data-variant]': 'resolvedVariant()',
     '[attr.data-dot]': 'mode() === "dot" ? "" : null',
     '[attr.data-count]': 'mode() === "count" ? "" : null',
     '[attr.data-hidden]': 'hidden() ? "" : null',
@@ -69,8 +69,10 @@ export class ArnBadge {
   /** On the corner of an `ArnButton`: the button's name carries the count. */
   private readonly corner = this.host.hasAttribute('arnButtonBadge');
 
-  /** The look of the badge. */
-  readonly variant = input<ArnBadgeVariant>('default');
+  /** The look of the badge. Not given: `defaults.badge.variant` of the config, else `default`. */
+  readonly variant = input<ArnBadgeVariant>();
+
+  protected readonly resolvedVariant = ɵinjectArnDefault('badge', 'variant', this.variant);
 
   /**
    * A count shown instead of the content. Hidden while 0 (see `showZero`); above `max` it shows as

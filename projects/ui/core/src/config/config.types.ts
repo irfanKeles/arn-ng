@@ -25,6 +25,40 @@ export interface ArnFormsConfig {
 }
 
 /**
+ * The look of an `ArnButton`; the names follow shadcn/ui. Defined in core so that
+ * `ArnConfig.defaults` can name it; `@arn-ng/ui/button` exports it too.
+ */
+export type ArnButtonVariant =
+  'default' | 'secondary' | 'destructive' | 'outline' | 'ghost' | 'link';
+
+/**
+ * The look of an `ArnBadge`; the names follow shadcn/ui. A link is `a[arnBadge]`, not a variant.
+ * Defined in core so that `ArnConfig.defaults` can name it; `@arn-ng/ui/badge` exports it too.
+ */
+export type ArnBadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline';
+
+/**
+ * Per-component defaults of the look. Each one applies where the component's own input is not
+ * given; it wins over the global `size`. State and accessibility inputs (`disabled`, `loading`,
+ * `aria-*`) have no defaults.
+ */
+export interface ArnComponentDefaults {
+  /** `button[arnButton]`, `a[arnButton]`. */
+  button?: { size?: ArnSize; variant?: ArnButtonVariant };
+  /** `arn-badge`, `a[arnBadge]`. */
+  badge?: { variant?: ArnBadgeVariant };
+  /** `input[arnInput]`, `textarea[arnInput]`, and `arn-input-group` (it has no key of its own). */
+  input?: { size?: ArnSize };
+}
+
+/** The component defaults in effect: every value is filled (sizes from the global `size`). */
+export interface ArnResolvedComponentDefaults {
+  button: { size: ArnSize; variant: ArnButtonVariant };
+  badge: { variant: ArnBadgeVariant };
+  input: { size: ArnSize };
+}
+
+/**
  * Recursively optional type for objects. Arrays are not split; they are given as a whole
  * (e.g. `monthNames` is given with all 12 items or not at all).
  */
@@ -70,6 +104,12 @@ export interface ArnConfig {
   messages?: ArnDeepPartial<ArnMessages>;
   /** Shared behavior of form controls. */
   forms?: ArnFormsConfig;
+  /**
+   * Per-component defaults (`defaults.button.size`, `defaults.badge.variant` …). Precedence: the
+   * component's input, then this, then the global `size`, then the library default. Levels are
+   * deep-merged, so a default given higher up still wins over a `size` given in a nearer section.
+   */
+  defaults?: ArnComponentDefaults;
 }
 
 /** The config passed to `provideArn()`: `ArnConfig` plus options that only make sense at the root. */
@@ -93,4 +133,5 @@ export interface ArnResolvedConfig {
   locale: string;
   messages: ArnMessages;
   forms: Required<ArnFormsConfig>;
+  defaults: ArnResolvedComponentDefaults;
 }

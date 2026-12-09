@@ -5,7 +5,23 @@ import type { DocsApiTable } from '../../api/docs-api';
 import { CodeBlockComponent } from '../../code/code-block.component';
 import { ExampleComponent } from '../../example/example.component';
 import { DocsSectionComponent } from '../../toc/docs-section.component';
-import { CONFIG_PROPERTIES, CONFIG_SERVICE_METHODS } from './configuration.api';
+import { DocsTableComponent } from '../../api/docs-table.component';
+import {
+  CONFIG_PROPERTIES,
+  CONFIG_SERVICE_METHODS,
+  DEFAULTS_PRECEDENCE,
+} from './configuration.api';
+import {
+  ConfigurationDefaultsExampleComponent,
+  EXAMPLE_DEFAULTS,
+} from './examples/defaults.example';
+import defaultsCss from './examples/defaults.example.css?source' with { loader: 'text' };
+import defaultsHtml from './examples/defaults.example.html?source' with { loader: 'text' };
+import defaultsTs from './examples/defaults.example.ts?source' with { loader: 'text' };
+import { ConfigurationPillExampleComponent } from './examples/pill.example';
+import pillCss from './examples/pill.example.css?source' with { loader: 'text' };
+import pillHtml from './examples/pill.example.html?source' with { loader: 'text' };
+import pillTs from './examples/pill.example.ts?source' with { loader: 'text' };
 import { ConfigurationLocaleExampleComponent } from './examples/locale.example';
 import localeCss from './examples/locale.example.css?source' with { loader: 'text' };
 import localeHtml from './examples/locale.example.html?source' with { loader: 'text' };
@@ -36,6 +52,40 @@ const config = inject(ArnConfigService);
 config.setDensity('compact');
 config.update({ colorScheme: 'dark', direction: 'rtl' });
 config.density(); // 'compact': every field is also a signal`;
+
+/** `{ a: 'x', b: { c: 'y' } }`, as TypeScript source on one line. */
+function literal(value: unknown): string {
+  if (typeof value === 'string') {
+    return `'${value}'`;
+  }
+
+  const entries = Object.entries(value as Record<string, unknown>).map(
+    ([key, item]) => `${key}: ${literal(item)}`,
+  );
+
+  return `{ ${entries.join(', ')} }`;
+}
+
+/** Built from the object the section example uses, so the two cannot drift apart. */
+const DEFAULTS_CODE = `import { provideArn } from '@arn-ng/ui/core';
+
+provideArn({
+  size: 'lg',
+  defaults: {
+${Object.entries(EXAMPLE_DEFAULTS)
+  .map(([component, fields]) => `    ${component}: ${literal(fields)},`)
+  .join('\n')}
+  },
+});
+// Every component with a size has a default here, so none of them is lg.
+// size: 'lg' reaches only components without a default and your own code that reads
+// injectArnConfig('size').`;
+
+/** Shown only: written on the site it would change the site's own buttons. */
+const PILL_ROOT_CODE = `/* Your global stylesheet: every button is a pill */
+:root {
+  --arn-button-radius: var(--arn-radius-full);
+}`;
 
 const OWN_CODE = `import { Component, input } from '@angular/core';
 import { injectArnConfig, type ArnSize } from '@arn-ng/ui/core';
@@ -70,9 +120,12 @@ const DIRECTION_CODE = `<!-- The whole application: set it on <html>, also right
   imports: [
     ApiTableComponent,
     CodeBlockComponent,
+    ConfigurationDefaultsExampleComponent,
     ConfigurationLocaleExampleComponent,
+    ConfigurationPillExampleComponent,
     ConfigurationSectionsExampleComponent,
     DocsSectionComponent,
+    DocsTableComponent,
     ExampleComponent,
     RouterLink,
   ],
@@ -87,6 +140,12 @@ export class ConfigurationPageComponent {
   protected readonly ownCode = OWN_CODE;
   protected readonly messagesCode = MESSAGES_CODE;
   protected readonly directionCode = DIRECTION_CODE;
+  protected readonly defaultsCode = DEFAULTS_CODE;
+  protected readonly pillRootCode = PILL_ROOT_CODE;
+  protected readonly defaultsPrecedence = DEFAULTS_PRECEDENCE;
+
+  protected readonly defaultsExample = { html: defaultsHtml, ts: defaultsTs, css: defaultsCss };
+  protected readonly pill = { html: pillHtml, ts: pillTs, css: pillCss };
 
   protected readonly locale = { html: localeHtml, ts: localeTs, css: localeCss };
   protected readonly sections = { html: sectionsHtml, ts: sectionsTs, css: sectionsCss };
