@@ -23,3 +23,4 @@
 - En güncel Angular'da derleme kontrolü tüketici uyumluluk testiyle gelecek (ROADMAP Faz 4).
 - Yayın: npm trusted publishing (OIDC). Saklı npm token KULLANILMAZ. Workflow Faz 5'te yazılacak.
 - Cross-browser görsel testleri (ekran görüntüsü karşılaştırması). Birim testler üç motorda koşuyor (yukarıda).
+- **Çok parçalı bileşenin Bitti tanımına ek** (select, dialog, menu gibi; [karar](../decisions/2026-12.md) "Faz 4 sırası ve 0.1.0 kapsamı"): (a) şablon ya da slot override edildiğinde klavye çalışmaya devam eder (testle); (b) her kapanma yolu (düğme, Esc, dışarı tıklama, navigasyon, açanın yok olması) tek olay ve neden üretir; (c) model referansı değişince DOM yeniden kurulmaz (aynı öğeler yerinde kalır; testle).

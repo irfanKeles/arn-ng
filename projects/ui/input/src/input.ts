@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, ViewEncapsulation } from '@angular/core';
-import { type ArnSize, injectArnConfig } from '@arn-ng/ui/core';
+import { type ArnSize, ɵinjectArnDefault } from '@arn-ng/ui/core';
 
 /**
  * Styles a native `<input>` (text, email, password, search) or `<textarea>`. The element stays the
@@ -29,10 +29,11 @@ import { type ArnSize, injectArnConfig } from '@arn-ng/ui/core';
 })
 export class ArnInput {
   /**
-   * Height, padding and font size. Not given, it follows the `size` config (default `md`). Named
-   * `inputSize` because `size` is a native attribute of `<input>` (its width in characters).
+   * Height, padding and font size. Not given: `defaults.input.size` of the config, else the `size`
+   * config (default `md`). Named `inputSize` because `size` is a native attribute of `<input>`
+   * (its width in characters).
    */
   readonly inputSize = input<ArnSize>();
 
-  protected readonly resolvedSize = injectArnConfig('size', this.inputSize);
+  protected readonly resolvedSize = ɵinjectArnDefault('input', 'size', this.inputSize);
 }

@@ -1,5 +1,6 @@
+import { signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { ArnConfigDirective, ArnConfigService, provideArn, type ArnConfig } from '@arn-ng/ui/core';
 import { expectNoA11yViolations } from '../../../../../ui/testing/a11y';
 import { apiMismatches } from '../../api/testing/expect-api';
@@ -8,8 +9,13 @@ import { unknownInternalLinks } from '../../testing/links';
 import { expectNoPageOverflow } from '../../testing/page-overflow';
 import { A11Y_MODES } from '../../testing/render-example';
 import { DocsTocService } from '../../toc/docs-toc.service';
+import { AppComponent } from '../../app.component';
+import { routes } from '../../app.routes';
+import { DOCS_STORAGE } from '../../settings/docs-storage';
+import { DOCS_NARROW_VIEWPORT, DOCS_TOC_VIEWPORT } from '../../shell/viewport';
 import { ConfigurationPageComponent } from './configuration-page.component';
 import { CONFIG_PROPERTIES, CONFIG_SERVICE_METHODS } from './configuration.api';
+import { EXAMPLE_DEFAULTS } from './examples/defaults.example';
 
 describe('ConfigurationPageComponent', () => {
   interface Page {
@@ -58,6 +64,7 @@ describe('ConfigurationPageComponent', () => {
         'global',
         'sections',
         'runtime',
+        'component-defaults',
         'own-code',
         'locale-and-messages',
         'direction',
@@ -112,6 +119,7 @@ describe('ConfigurationPageComponent', () => {
         direction: "'auto'",
         ripple: 'false',
         forms: "{ showErrorsOn: 'touched' }",
+        defaults: '{}',
       };
 
       for (const [name, value] of Object.entries(expected)) {
@@ -130,6 +138,12 @@ describe('ConfigurationPageComponent', () => {
         false,
       ]);
       expect(config.forms()).toEqual({ showErrorsOn: 'touched' });
+      // {} given: the sizes follow size, the variants are the library ones
+      expect(config.defaults()).toEqual({
+        button: { size: 'md', variant: 'default' },
+        badge: { variant: 'default' },
+        input: { size: 'md' },
+      });
     });
 
     it('lists exactly the public methods of ArnConfigService', () => {
@@ -150,7 +164,7 @@ describe('ConfigurationPageComponent', () => {
         (caption) => text(caption),
       );
 
-      expect(captions).toEqual(['Properties', 'Methods']);
+      expect(captions).toEqual(['Properties', 'Methods', "Precedence of a component's look"]);
     });
   });
 
@@ -163,6 +177,174 @@ describe('ConfigurationPageComponent', () => {
       expect(
         Array.from(examples).map((example) => example.querySelector('*:first-child > *')?.tagName),
       ).toEqual(['DOCS-CONFIGURATION-LOCALE-EXAMPLE', 'DOCS-CONFIGURATION-SECTIONS-EXAMPLE']);
+    });
+  });
+
+  describe('component defaults', () => {
+    /** [data-size, data-variant] of an element. */
+    function look(element: Element): [string | null, string | null] {
+      return [element.getAttribute('data-size'), element.getAttribute('data-variant')];
+    }
+
+    /** The four corner radii, as one string. */
+    function radius(element: Element): string {
+      const style = getComputedStyle(element);
+
+      return [
+        style.borderStartStartRadius,
+        style.borderStartEndRadius,
+        style.borderEndStartRadius,
+        style.borderEndEndRadius,
+      ].join(' ');
+    }
+
+    it('gives the precedence of a look in four levels, strongest first', async () => {
+      const rows = Array.from(
+        section((await render()).element, 'component-defaults').querySelectorAll('tbody tr'),
+      ).map((row) => text(query(row, 'th')));
+
+      expect(rows).toEqual([
+        "1. The component's input",
+        '2. The component default',
+        '3. The size setting',
+        '4. The library default',
+      ]);
+    });
+
+    it('the provideArn code shows the very object of the section example', async () => {
+      const code = text(query(section((await render()).element, 'component-defaults'), 'pre'));
+
+      expect(code).toContain("button: { size: 'sm', variant: 'outline' },");
+      expect(code).toContain("badge: { variant: 'secondary' },");
+      expect(code).toContain("input: { size: 'sm' },");
+      expect(Object.keys(EXAMPLE_DEFAULTS)).toEqual(['button', 'badge', 'input']);
+    });
+
+    it('the live example: the application, a section with defaults, and size="lg" inside it', async () => {
+      const parts = Array.from(
+        section((await render()).element, 'component-defaults').querySelectorAll(
+          'docs-configuration-defaults-example section',
+        ),
+      );
+      const buttons = (part: Element): [Element, Element] => {
+        const found = Array.from(part.querySelectorAll('.arn-button'));
+
+        return [found[0] ?? part, found[1] ?? part];
+      };
+
+      expect(parts.length).toBe(3);
+      const [app, withDefaults, nested] = parts as [Element, Element, Element];
+      // control: the application has no defaults
+      expect(look(buttons(app)[0])).toEqual(['md', 'default']);
+      expect(look(query(app, '.arn-badge'))).toEqual([null, 'default']);
+      expect(query(app, '.arn-input').getAttribute('data-size')).toBe('md');
+      // the section defaults, and an own input that wins
+      expect(look(buttons(withDefaults)[0])).toEqual(['sm', 'outline']);
+      expect(look(buttons(withDefaults)[1])).toEqual(['sm', 'default']);
+      expect(look(query(withDefaults, '.arn-badge'))).toEqual([null, 'secondary']);
+      expect(query(withDefaults, '.arn-input-group').getAttribute('data-size')).toBe('sm');
+      expect(query(withDefaults, '.arn-input-group > .arn-input').getAttribute('data-size')).toBe(
+        'sm',
+      );
+      // size="lg" inside the section does not beat the component default
+      expect(look(buttons(nested)[0])).toEqual(['sm', 'outline']);
+      expect(query(nested, '.arn-input').getAttribute('data-size')).toBe('sm');
+    });
+
+    it('warns about nested scopes and covers the input group, the missing reset and what has no default', async () => {
+      const element = section((await render()).element, 'component-defaults');
+
+      expect(text(query(element, '.docs-defaults-nested'))).toContain(
+        'A component default given higher up wins over a nearer size.',
+      );
+      expect(text(query(element, '.docs-defaults-group'))).toContain('defaults.input.size');
+      expect(text(query(element, '.docs-defaults-reset'))).toContain(
+        'There is no way back to "not given".',
+      );
+      const excluded = text(query(element, '.docs-defaults-excluded'));
+
+      for (const name of [
+        'disabled',
+        'loading',
+        'required',
+        'aria-*',
+        'round',
+        '--arn-button-radius',
+      ]) {
+        expect(excluded).toContain(name);
+      }
+    });
+
+    it('round buttons: the :root code is only shown; the live example sets the token on its container', async () => {
+      const element = section((await render()).element, 'component-defaults');
+      const blocks = Array.from(element.querySelectorAll('pre')).map((pre) => text(pre));
+      const pills = Array.from(
+        element.querySelectorAll('docs-configuration-pill-example .arn-button'),
+      );
+      const plain = query(element, 'docs-configuration-defaults-example .arn-button');
+
+      expect(
+        blocks.some((code) => code.includes(':root') && code.includes('--arn-button-radius')),
+      ).toBe(true);
+      expect(
+        getComputedStyle(document.documentElement).getPropertyValue('--arn-button-radius'),
+      ).toBe('');
+      expect(pills.length).toBe(3);
+      const [pill] = pills as [Element];
+      // control: a button outside the container keeps the library radius
+      expect(radius(pill)).not.toBe(radius(plain));
+      // the token resolves to the value of --arn-radius-full (custom properties compute their var())
+      expect(getComputedStyle(pill).getPropertyValue('--arn-button-radius').trim()).toBe(
+        getComputedStyle(document.documentElement).getPropertyValue('--arn-radius-full').trim(),
+      );
+    });
+
+    it('leaves the radius of the header and sidebar controls as it is on another page', async () => {
+      async function shellRadii(url: string): Promise<{ radii: string[]; token: string }> {
+        TestBed.resetTestingModule();
+        TestBed.configureTestingModule({
+          providers: [
+            provideRouter(routes),
+            provideArn({ applyToDocument: true }),
+            { provide: DOCS_NARROW_VIEWPORT, useValue: signal(false) },
+            { provide: DOCS_TOC_VIEWPORT, useValue: signal(false) },
+            { provide: DOCS_STORAGE, useValue: null },
+          ],
+        });
+
+        const fixture = TestBed.createComponent(AppComponent);
+
+        await TestBed.inject(Router).navigateByUrl(url);
+        await fixture.whenStable();
+
+        const element = fixture.nativeElement as HTMLElement;
+        const controls = Array.from(
+          element.querySelectorAll(
+            '.docs-header button, .docs-header select, docs-sidebar button, docs-sidebar input',
+          ),
+        );
+        const result = {
+          radii: controls.map((control) => `${control.tagName}: ${radius(control)}`),
+          token: getComputedStyle(document.documentElement).getPropertyValue('--arn-button-radius'),
+        };
+
+        // the page really is the one with the examples
+        if (url === '/configuration') {
+          expect(element.querySelectorAll('docs-configuration-pill-example').length).toBe(1);
+        }
+        fixture.destroy();
+        // applyToDocument wrote to <html>: clean it before the next call, not only after the test
+        resetDocument(document);
+
+        return result;
+      }
+
+      const other = await shellRadii('/installation');
+      const here = await shellRadii('/configuration');
+
+      expect(here.radii.length).toBeGreaterThan(0);
+      expect(here.radii).toEqual(other.radii);
+      expect([here.token, other.token]).toEqual(['', '']);
     });
   });
 

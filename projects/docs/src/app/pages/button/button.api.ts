@@ -8,16 +8,16 @@ export const BUTTON_INPUTS: readonly DocsApiInput[] = [
   {
     name: 'variant',
     type: "'default' | 'secondary' | 'destructive' | 'outline' | 'ghost' | 'link'",
-    default: "'default'",
+    default: 'undefined',
     description:
-      'The look of the button. link has no fill and is underlined only on hover and press: not a fit for a link inside running text.',
+      "The look of the button. Not given, it comes from defaults.button.variant of the configuration, else 'default'. link has no fill and is underlined only on hover and press: not a fit for a link inside running text.",
   },
   {
     name: 'size',
     type: "'xs' | 'sm' | 'md' | 'lg' | 'xl'",
     default: 'undefined',
     description:
-      'Height, padding, font and icon size. Not given, it follows the size configuration, md by default.',
+      'Height, padding, font and icon size. Not given, it comes from defaults.button.size of the configuration, else the size configuration, md by default.',
   },
   {
     name: 'iconOnly',

@@ -16,8 +16,8 @@
 
 - **Neden tek sınıf, iki seçici:** iki yüz de aynı host'u boyar; `<a>` gerçek link kalır (`href`, `routerLink`, orta tık native). `rules/architecture.md`'deki "directive `Arn<Ad>Directive` + element `Arn<Ad>`" adlandırması sarmalayıcılı iki yüz içindir; badge'de sarmalayıcı yok (karar).
 - **Şablon** (`badge.html`): `loading` ise spinner svg; sonra kipe göre biri: dot (`.arn-badge-dot` + `label` varsa gizli `.arn-badge-label`), count (`.arn-badge-count` span'inde `text()`: boşluksuz metin düğümü), içerik (`<ng-content />`). Kip önceliği: `dot` > `count` > içerik.
-- **Config:** yok (`size` / `density` yok, sabit metin yok). `messages` alt başlığı yok.
-- **Core iç export'ları:** `ɵdevWarn`, `ɵdisabledLink` (devre dışı link; ArnButton ile ortak, [config.md](config.md) §7).
+- **Config:** yalnız `ɵinjectArnDefault('badge', 'variant', this.variant)` → `data-variant`; girdi > `defaults.badge.variant` > `'default'` ([config-defaults.md](config-defaults.md)). `variant` girdisi varsayılansız, verilmezse `variant()` `undefined` döner. `size` / `density` yok, global `size` badge'i etkilemez; sabit metin yok, `messages` alt başlığı yok.
+- **Core iç export'ları:** `ɵdevWarn`, `ɵdisabledLink` (devre dışı link; ArnButton ile ortak, [config.md](config.md) §7), `ɵinjectArnDefault` (`variant` için bileşen varsayılanı; [config-defaults.md](config-defaults.md)).
 - **Köşe rozeti:** host `arnButtonBadge` özniteliğini taşıyorsa constructor'da `Renderer2` ile `aria-hidden="true"` yazılır (bağlama değil: bağlama tüketicinin kendi `aria-hidden`'ını da silerdi). Badge button'u import etmez; yerleşim ArnButton'ın `[arnButtonBadge]` CSS'idir.
 - CDK parçası yok (etkileşimsiz; link native).
 
@@ -81,6 +81,7 @@ Yok.
 - `badge.spec.ts` (55): seçiciler, varyant renkleri, 22px / 8px / 12px / tam radius, tek hane daire, density etkisiz, token (host'ta tanım yok, container, eleman, tek sınıf), sayaç (0, `showZero`, max, 99+, statik öznitelik, geçersiz → uyarı), dot (8px, `:empty` değil, gizli label, uyarı, köşede uyarı yok), köşe `aria-hidden`, ikon (12px, gap, iki yan, RTL aynalama), loading (spinner, `aria-busy`, başlangıç ikonu, sonda ikon sınırı, reduced-motion 3s CDP `Emulation.setEmulatedMedia`, dot'ta yok sayma), link (hover yalnız `<a>`, outline `--arn-muted`, halka ve kenarlık, Tab elemanı atlar), devre dışı link (aria, tabindex, `(click)`, `RouterLink`, hover yok, elemanda uyarı), axe dört mod + devre dışı link iki temada, SSR.
 - `badge.contrast.spec.ts` (39): 4 varyant × 2 tema × (`--arn-background`, `--arn-card`) normal, link hover (CDP gerçek fare), dot ≥3:1, halka ≥3:1, devre dışı muafiyet + opaklık.
 - `button.spec.ts` sonundaki "ArnButton with an ArnBadge in the badge slot" (4): köşe yerleşimi + `aria-hidden` + axe, 0 gizli / dot görünür iki stil sırasında, rozet iconOnly adı sayılmaz, köşe dot'u uyarmaz.
+- `badge.defaults.spec.ts` (7): `defaults.badge.variant` kökte, bölümde, `setDefaults`; bölüm `size`'ı badge'i değiştirmez (kontrol); bölüm varsayılanı `provideArn`'ı yener.
 - Not: Tab testleri önce `window.focus()` + `document.body.focus()` ister (test çerçevesi odakta değilse Tab dışarı gider).
 - Boşluk: Firefox / WebKit, gerçek ekran okuyucu.
 

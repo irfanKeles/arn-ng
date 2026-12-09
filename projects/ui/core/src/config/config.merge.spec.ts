@@ -40,6 +40,25 @@ describe('deepMerge', () => {
     expect(result.common).not.toBe(base.common);
   });
 
+  it('on a two-level ArnConfig, a single leaf keeps its siblings at every level', () => {
+    const config: ArnConfig = {
+      size: 'sm',
+      messages: { common: { ok: 'Tamam', yes: 'Evet' }, dialog: { closeLabel: 'Kapat' } },
+      defaults: { button: { size: 'xs', variant: 'ghost' }, badge: { variant: 'outline' } },
+    };
+
+    expect(deepMerge(config, { messages: { common: { ok: 'Peki' } } })).toEqual({
+      size: 'sm',
+      messages: { common: { ok: 'Peki', yes: 'Evet' }, dialog: { closeLabel: 'Kapat' } },
+      defaults: { button: { size: 'xs', variant: 'ghost' }, badge: { variant: 'outline' } },
+    });
+    expect(deepMerge(config, { defaults: { button: { size: 'xl' } } })).toEqual({
+      size: 'sm',
+      messages: { common: { ok: 'Tamam', yes: 'Evet' }, dialog: { closeLabel: 'Kapat' } },
+      defaults: { button: { size: 'xl', variant: 'ghost' }, badge: { variant: 'outline' } },
+    });
+  });
+
   it('the __proto__ key does not change the prototype', () => {
     const patch = JSON.parse('{"__proto__": {"polluted": true}}') as Partial<typeof base>;
     const result = deepMerge(base, patch);
@@ -128,5 +147,105 @@ describe('sanitizeConfig', () => {
     });
 
     expect(warnings.length).toBe(1);
+  });
+
+  describe('defaults', () => {
+    function sanitize(config: object): { result: ArnConfig; warnings: string[] } {
+      let result: ArnConfig = {};
+      const warnings = captureWarnings(() => {
+        result = sanitizeConfig(untyped(config), 'provideArn');
+      });
+
+      return { result, warnings };
+    }
+
+    it('passes valid defaults through unchanged without warning', () => {
+      const defaults = {
+        button: { size: 'xs', variant: 'ghost' },
+        badge: { variant: 'outline' },
+        input: { size: 'xl' },
+      };
+
+      expect(sanitize({ defaults })).toEqual({ result: { defaults }, warnings: [] });
+    });
+
+    it('drops only the invalid leaf; its valid siblings stay', () => {
+      const { result, warnings } = sanitize({
+        defaults: { button: { size: 'huge', variant: 'ghost' }, input: { size: 'lg' } },
+      });
+
+      expect(result).toEqual({ defaults: { button: { variant: 'ghost' }, input: { size: 'lg' } } });
+      expect(warnings).toEqual([
+        '[@arn-ng/ui] provideArn: invalid value "huge" for "defaults.button.size" was ignored.',
+      ]);
+    });
+
+    it('drops an unknown component and an unknown field, each with a warning', () => {
+      const { result, warnings } = sanitize({
+        defaults: { card: { size: 'sm' }, badge: { size: 'sm', variant: 'secondary' } },
+      });
+
+      expect(result).toEqual({ defaults: { badge: { variant: 'secondary' } } });
+      expect(warnings).toEqual([
+        '[@arn-ng/ui] provideArn: unknown config key "defaults.card" was ignored.',
+        '[@arn-ng/ui] provideArn: unknown config key "defaults.badge.size" was ignored.',
+      ]);
+    });
+
+    it('a component that is not an object drops alone', () => {
+      const { result, warnings } = sanitize({
+        defaults: { button: 'sm', badge: { variant: 'destructive' } },
+      });
+
+      expect(result).toEqual({ defaults: { badge: { variant: 'destructive' } } });
+      expect(warnings).toEqual([
+        '[@arn-ng/ui] provideArn: invalid value "sm" for "defaults.button" was ignored.',
+      ]);
+    });
+
+    it('defaults that are not an object drop as a whole', () => {
+      const { result, warnings } = sanitize({ defaults: ['button'], size: 'lg' });
+
+      expect(result).toEqual({ size: 'lg' });
+      expect(warnings).toEqual([
+        '[@arn-ng/ui] provideArn: invalid value ["button"] for "defaults" was ignored.',
+      ]);
+    });
+
+    it('a variant of the other component is rejected (button variants are not badge variants)', () => {
+      const { result, warnings } = sanitize({ defaults: { badge: { variant: 'ghost' } } });
+
+      expect(result).toEqual({ defaults: { badge: {} } });
+      expect(warnings.length).toBe(1);
+    });
+
+    // A key from Object.prototype must not reach a validator table at any level
+    for (const key of ['constructor', 'toString', '__proto__']) {
+      it(`"${key}" is unknown as a top-level key, a component and a field`, () => {
+        const parse = (json: string): object => JSON.parse(json) as object;
+
+        const top = sanitize(parse(`{"${key}": {"polluted": true}, "size": "sm"}`));
+        const component = sanitize(
+          parse(`{"defaults": {"${key}": {"polluted": true}, "input": {"size": "sm"}}}`),
+        );
+        const field = sanitize(
+          parse(`{"defaults": {"button": {"${key}": {"polluted": true}, "variant": "link"}}}`),
+        );
+
+        expect(top.result).toEqual({ size: 'sm' });
+        expect(top.warnings).toEqual([
+          `[@arn-ng/ui] provideArn: unknown config key "${key}" was ignored.`,
+        ]);
+        expect(component.result).toEqual({ defaults: { input: { size: 'sm' } } });
+        expect(component.warnings).toEqual([
+          `[@arn-ng/ui] provideArn: unknown config key "defaults.${key}" was ignored.`,
+        ]);
+        expect(field.result).toEqual({ defaults: { button: { variant: 'link' } } });
+        expect(field.warnings).toEqual([
+          `[@arn-ng/ui] provideArn: unknown config key "defaults.button.${key}" was ignored.`,
+        ]);
+        expect('polluted' in {}).toBe(false);
+      });
+    }
   });
 });

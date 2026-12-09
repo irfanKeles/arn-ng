@@ -53,6 +53,7 @@ Bir bileşen ancak hepsi tamamsa bitmiştir:
 - [ ] Doküman sayfası yazıldı ([rules/docs-page.md](rules/docs-page.md)) ve örnekler çalışıyor
 - [ ] `components/<ad>.md` yazıldı/güncellendi ve `INDEX.md`'ye eklendi ([rules/component-files.md](rules/component-files.md))
 - [ ] Public API gözden geçirildi, gereksiz export yok
+- [ ] Çok parçalı bileşense (select, dialog, menu) ek (a), (b), (c) maddeleri de sağlandı ([rules/quality.md](rules/quality.md), "Çok parçalı bileşenin Bitti tanımına ek")
 
 ## Yapılmaması gerekenler (özet) (eski §14)
 

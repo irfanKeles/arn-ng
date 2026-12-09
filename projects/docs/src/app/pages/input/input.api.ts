@@ -10,7 +10,7 @@ export const INPUT_INPUTS: readonly DocsApiInput[] = [
     type: "'xs' | 'sm' | 'md' | 'lg' | 'xl'",
     default: 'undefined',
     description:
-      'Height, padding and font size. Not given, it follows the size configuration, md by default. Not size: that is the native attribute of <input> (its width in characters), and it keeps working.',
+      'Height, padding and font size. Not given, it comes from defaults.input.size of the configuration, else the size configuration, md by default. Not size: that is the native attribute of <input> (its width in characters), and it keeps working.',
   },
 ];
 

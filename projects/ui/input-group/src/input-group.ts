@@ -7,7 +7,7 @@ import {
   input,
   ViewEncapsulation,
 } from '@angular/core';
-import { type ArnSize, injectArnConfig } from '@arn-ng/ui/core';
+import { type ArnSize, ɵinjectArnDefault } from '@arn-ng/ui/core';
 
 /** A press on one of these (or inside one) is left alone: it has its own behavior. */
 const INTERACTIVE = 'button, a, input, select, textarea, label, [tabindex]';
@@ -41,10 +41,14 @@ const INTERACTIVE = 'button, a, input, select, textarea, label, [tabindex]';
   },
 })
 export class ArnInputGroup {
-  /** Height, padding, gap, icon and font size of the group and the input in it. Not given, it follows the `size` config (default `md`). */
+  /**
+   * Height, padding, gap, icon and font size of the group and the input in it. Not given:
+   * `defaults.input.size` of the config (the group has no key of its own), else the `size` config
+   * (default `md`). The input inside reads the same default itself; this value is not passed to it.
+   */
   readonly size = input<ArnSize>();
 
-  protected readonly resolvedSize = injectArnConfig('size', this.size);
+  protected readonly resolvedSize = ɵinjectArnDefault('input', 'size', this.size);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly document = inject(DOCUMENT);

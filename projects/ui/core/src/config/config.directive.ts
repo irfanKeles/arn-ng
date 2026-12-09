@@ -15,6 +15,7 @@ import {
 import { ARN_CONFIG_SCOPE, createScope } from './config.scope';
 import type {
   ArnColorScheme,
+  ArnComponentDefaults,
   ArnDeepPartial,
   ArnDensity,
   ArnDirection,
@@ -47,6 +48,7 @@ const ARN_SECTION_DIRECTIONALITY = new InjectionToken<SignalDirectionality>(
  * @example
  * <div arnConfig size="sm" density="compact">…</div>
  * <div arnConfig direction="rtl">…</div>
+ * <div arnConfig [defaults]="{ button: { variant: 'outline' } }">…</div>
  */
 @Directive({
   selector: '[arnConfig]',
@@ -95,6 +97,8 @@ export class ArnConfigDirective implements OnChanges, OnInit {
   readonly locale = input<string>();
   readonly messages = input<ArnDeepPartial<ArnMessages>>();
   readonly forms = input<ArnFormsConfig>();
+  /** Per-component defaults; deep-merged over the upper levels (see `ArnConfig.defaults`). */
+  readonly defaults = input<ArnComponentDefaults>();
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['direction']) {

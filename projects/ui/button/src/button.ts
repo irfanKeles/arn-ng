@@ -10,7 +10,7 @@ import {
   PLATFORM_ID,
   ViewEncapsulation,
 } from '@angular/core';
-import { type ArnSize, injectArnConfig, ɵdevWarn, ɵdisabledLink } from '@arn-ng/ui/core';
+import { type ArnSize, ɵdevWarn, ɵdisabledLink, ɵinjectArnDefault } from '@arn-ng/ui/core';
 import { ArnRippleDirective } from '@arn-ng/ui/ripple';
 import type { ArnButtonVariant } from './button.types';
 
@@ -72,7 +72,7 @@ function hasAccessibleName(host: HTMLElement): boolean {
   ],
   host: {
     class: 'arn-button',
-    '[attr.data-variant]': 'variant()',
+    '[attr.data-variant]': 'resolvedVariant()',
     '[attr.data-size]': 'resolvedSize()',
     '[attr.data-icon-only]': 'iconOnly() ? "" : null',
     '[attr.data-round]': 'round() ? "" : null',
@@ -86,10 +86,13 @@ export class ArnButton {
   /** `<button>` (native `disabled`) or `<a>` (`aria-disabled`). */
   protected readonly isButton = this.host.nodeName.toLowerCase() === 'button';
 
-  /** The look of the button. */
-  readonly variant = input<ArnButtonVariant>('default');
+  /** The look of the button. Not given: `defaults.button.variant` of the config, else `default`. */
+  readonly variant = input<ArnButtonVariant>();
 
-  /** Height, padding, font and icon size. Not given, it follows the `size` config (default `md`). */
+  /**
+   * Height, padding, font and icon size. Not given: `defaults.button.size` of the config, else the
+   * `size` config (default `md`).
+   */
   readonly size = input<ArnSize>();
 
   /** A square button for a single icon. It needs a name: `aria-label` or `aria-labelledby`. */
@@ -104,7 +107,8 @@ export class ArnButton {
    */
   readonly disabled = input(false, { transform: booleanAttribute });
 
-  protected readonly resolvedSize = injectArnConfig('size', this.size);
+  protected readonly resolvedVariant = ɵinjectArnDefault('button', 'variant', this.variant);
+  protected readonly resolvedSize = ɵinjectArnDefault('button', 'size', this.size);
 
   constructor() {
     // A disabled link: clicks cancelled, out of the tab order, the consumer's tabindex kept

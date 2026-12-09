@@ -1,5 +1,6 @@
 import type { ArnConfig } from '@arn-ng/ui/core';
 import type { DocsApiInput, DocsApiMethod } from '../../api/docs-api';
+import type { DocsTableView } from '../../api/docs-table';
 
 // The tables of the Configuration page. Keyed by ArnConfig, so adding a field to ArnConfig breaks the
 // build until it is documented; the page spec also checks them against ArnConfigDirective and
@@ -49,11 +50,53 @@ const FIELDS: Record<keyof ArnConfig, Omit<DocsApiInput, 'name'>> = {
     default: "{ showErrorsOn: 'touched' }",
     description: 'When an invalid form control shows its error.',
   },
+  defaults: {
+    type: 'ArnComponentDefaults',
+    default: '{}',
+    description:
+      'The look of a component where its own input is not given: button size and variant, badge variant, input size (also the input group). Wins over size; see Component defaults.',
+  },
 };
 
 export const CONFIG_PROPERTIES: readonly DocsApiInput[] = (
   Object.keys(FIELDS) as (keyof ArnConfig)[]
 ).map((name) => ({ name, ...FIELDS[name] }));
+
+/** The precedence of a component's look (size, variant), strongest first. */
+export const DEFAULTS_PRECEDENCE: DocsTableView = {
+  caption: "Precedence of a component's look",
+  columns: ['Level', 'Example', 'Applies to'],
+  rows: [
+    {
+      name: "1. The component's input",
+      cells: [
+        { text: 'variant="ghost" size="sm" inputSize="sm"', code: true },
+        { text: 'size, variant', code: false },
+      ],
+    },
+    {
+      name: '2. The component default',
+      cells: [
+        { text: "defaults: { button: { size: 'sm' } }", code: true },
+        { text: 'size, variant', code: false },
+      ],
+    },
+    {
+      name: '3. The size setting',
+      cells: [
+        { text: "size: 'lg'", code: true },
+        { text: 'size only', code: false },
+      ],
+    },
+    {
+      name: '4. The library default',
+      cells: [
+        { text: "'md', 'default'", code: true },
+        { text: 'size, variant', code: false },
+      ],
+    },
+  ],
+};
 
 export const CONFIG_SERVICE_METHODS: readonly DocsApiMethod[] = [
   { name: 'setSize', signature: 'setSize(size: ArnSize): void', description: 'Sets size.' },
@@ -83,6 +126,12 @@ export const CONFIG_SERVICE_METHODS: readonly DocsApiMethod[] = [
     name: 'setForms',
     signature: 'setForms(forms: ArnFormsConfig): void',
     description: 'Sets forms.',
+  },
+  {
+    name: 'setDefaults',
+    signature: 'setDefaults(defaults: ArnComponentDefaults): void',
+    description:
+      'Merges component defaults into the current ones. A value once given is not removed: give the value you want instead.',
   },
   {
     name: 'update',

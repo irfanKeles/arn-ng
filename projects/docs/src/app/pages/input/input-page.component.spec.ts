@@ -159,6 +159,26 @@ describe('InputPageComponent', () => {
   });
 
   describe('API and Styling', () => {
+    it('says where a default comes from: the component default, then the configuration', () => {
+      const find = (name: string) => INPUT_INPUTS.find((entry) => entry.name === name);
+      const row = (name: string) => ({
+        default: find(name)?.default,
+        source: [
+          find(name)?.description.includes('Not given') ?? false,
+          find(name)?.description.includes('of the configuration') ?? false,
+        ],
+      });
+      const cell = (name: string, key: string, fallback: string): boolean =>
+        (find(name)?.description.includes(key) ?? false) &&
+        (find(name)?.description.includes(fallback) ?? false);
+
+      expect(row('inputSize')).toEqual({
+        default: 'undefined',
+        source: [true, true],
+      });
+      expect(cell('inputSize', 'defaults.input.size', 'md by default')).toBe(true);
+    });
+
     it('documents exactly the inputs of ArnInput', () => {
       expectApiMatchesComponent(ArnInput, { inputs: INPUT_INPUTS });
     });

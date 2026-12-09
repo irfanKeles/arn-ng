@@ -53,6 +53,51 @@ describe('ArnConfig type', () => {
     expect(rejected.length).toBe(11);
   });
 
+  it('defaults: every component and field is optional', () => {
+    const configs: ArnConfig[] = [
+      { defaults: {} },
+      { defaults: { button: {} } },
+      { defaults: { button: { size: 'xs' } } },
+      { defaults: { button: { variant: 'link' }, badge: { variant: 'outline' } } },
+      { defaults: { input: { size: 'xl' } } },
+    ];
+
+    expect(configs.length).toBe(5);
+  });
+
+  it('defaults: components, fields and values outside the types do not compile', () => {
+    const rejected = [
+      // @ts-expect-error there is no default for an unknown component
+      accept({ defaults: { card: { size: 'sm' } } }),
+      // @ts-expect-error input-group has no key of its own; it follows defaults.input
+      accept({ defaults: { inputGroup: { size: 'sm' } } }),
+      // @ts-expect-error badge has no size
+      accept({ defaults: { badge: { size: 'sm' } } }),
+      // @ts-expect-error state inputs have no defaults
+      accept({ defaults: { button: { disabled: true } } }),
+      // @ts-expect-error round is not a default (decisions 2026-12 "Bileşen varsayılanları")
+      accept({ defaults: { button: { round: true } } }),
+      // @ts-expect-error a size can only be xs | sm | md | lg | xl
+      accept({ defaults: { button: { size: 'huge' } } }),
+      // @ts-expect-error ghost is a button variant, not a badge variant
+      accept({ defaults: { badge: { variant: 'ghost' } } }),
+    ];
+
+    expect(rejected.length).toBe(7);
+  });
+
+  it('the resolved defaults have every value', () => {
+    const resolved: ArnResolvedConfig['defaults'] = {
+      button: { size: 'md', variant: 'default' },
+      badge: { variant: 'default' },
+      input: { size: 'md' },
+    };
+    // @ts-expect-error a resolved default cannot be missing
+    const missing: ArnResolvedConfig['defaults'] = { button: { size: 'md' }, badge: {}, input: {} };
+
+    expect([resolved, missing].length).toBe(2);
+  });
+
   it('the resolved direction is never auto', () => {
     const resolved: ArnResolvedConfig['direction'][] = [
       'ltr',

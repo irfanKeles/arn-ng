@@ -120,6 +120,43 @@ describe('ArnConfigService', () => {
       expect(config.size()).toBe('md');
       expect(config.density()).toBe('compact');
     });
+
+    it('defaults: without any, the sizes follow the global size and the variants are the library ones', () => {
+      expect(setup({ size: 'lg' }).defaults()).toEqual({
+        button: { size: 'lg', variant: 'default' },
+        badge: { variant: 'default' },
+        input: { size: 'lg' },
+      });
+    });
+
+    it('defaults: given ones win over the global size', () => {
+      const config = setup({
+        size: 'lg',
+        defaults: { button: { size: 'xs', variant: 'ghost' }, input: { size: 'xl' } },
+      });
+
+      expect(config.defaults()).toEqual({
+        button: { size: 'xs', variant: 'ghost' },
+        badge: { variant: 'default' },
+        input: { size: 'xl' },
+      });
+    });
+
+    it('defaults: an invalid size in provideArn falls back to the global size (not md), with a warning', () => {
+      const untyped: object = { size: 'lg', defaults: { button: { size: 'huge' } } };
+      let providers = provideArn();
+
+      const warnings = captureWarnings(() => {
+        providers = provideArn(untyped);
+      });
+      TestBed.configureTestingModule({ providers: [providers] });
+      const config = TestBed.inject(ArnConfigService);
+
+      expect(warnings).toEqual([
+        '[@arn-ng/ui] provideArn: invalid value "huge" for "defaults.button.size" was ignored.',
+      ]);
+      expect(config.defaults().button.size).toBe('lg');
+    });
   });
 
   describe('runtime changes', () => {
@@ -164,6 +201,45 @@ describe('ArnConfigService', () => {
       expect(config.messages().common.no).toBe('Hayır');
       expect(config.messages().common.ok).toBe('OK');
       expect(config.messages().dialog.closeLabel).toBe('Kapat');
+    });
+
+    it('setDefaults deep-merges with the previous defaults', () => {
+      const config = setup({ size: 'lg', defaults: { button: { size: 'xs' } } });
+
+      config.setDefaults({ button: { variant: 'ghost' } });
+      config.setDefaults({ badge: { variant: 'outline' } });
+
+      expect(config.defaults()).toEqual({
+        button: { size: 'xs', variant: 'ghost' },
+        badge: { variant: 'outline' },
+        input: { size: 'lg' },
+      });
+    });
+
+    it('setDefaults checks its value at runtime like setForms: the invalid leaf drops, with a warning', () => {
+      const config = setup({ defaults: { button: { size: 'xs' } } });
+      const untyped: object = { button: { size: 'huge', variant: 'ghost' } };
+
+      const warnings = captureWarnings(() => {
+        config.setDefaults(untyped);
+      });
+
+      expect(warnings).toEqual([
+        '[@arn-ng/ui] ArnConfigService: invalid value "huge" for "defaults.button.size" was ignored.',
+      ]);
+      expect(config.defaults().button).toEqual({ size: 'xs', variant: 'ghost' });
+    });
+
+    it('setForms checks its value at runtime too (the pattern setDefaults follows)', () => {
+      const config = setup({ forms: { showErrorsOn: 'dirty' } });
+      const untyped: object = { showErrorsOn: 'blur' };
+
+      const warnings = captureWarnings(() => {
+        config.setForms(untyped);
+      });
+
+      expect(warnings.length).toBe(1);
+      expect(config.forms()).toEqual({ showErrorsOn: 'dirty' });
     });
 
     it('the application-wide Directionality follows setDirection and emits the change', () => {

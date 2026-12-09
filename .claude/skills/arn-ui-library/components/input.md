@@ -17,7 +17,7 @@
 
 - **Neden `@Component`:** stil `styleUrl` + `ViewEncapsulation.None` ile taşınır (ArnButton deseni). `@Directive` `styleUrl` almaz (`TS2353`, ölçüldü). Native eleman kalır: `type`, `name`, `autocomplete`, `required`, `aria-*` ve form direktifleri kendiliğinden çalışır.
 - **Şablon `<ng-content />`:** boş şablonlu `@Component` `<textarea>` statik içeriğini siler (ölçüldü, üç motor). `<ng-content />` korur; üç motorda ölçüldü ve kilitli: statik içerik, çok satırlı içerik, `[value]` bağlaması, açılış etiketinden hemen sonraki satır sonu (yalın `<textarea>` gibi atılır), `{{ }}` interpolasyonu (yalın `<textarea>` gibi görünür ve sinyali izler; `value` ve `defaultValue` ikisinde aynı). `<input>` çocuk düğüm almaz.
-- **Config:** `injectArnConfig('size', this.inputSize)` → `data-size` (varsayılan `md`). Girdi adı `inputSize`: `size` yerel özniteliği gölgeler (`size="20"` `TS2322`, `size="xs"` DOM'da geçersiz öznitelik bırakır). `inputSize` yerel `size`'ı bozmaz (spec: `input.size === 20`).
+- **Config:** `ɵinjectArnDefault('input', 'size', this.inputSize)` → `data-size`; girdi > `defaults.input.size` > global `size` > `md` ([config-defaults.md](config-defaults.md)). Girdi adı `inputSize`: `size` yerel özniteliği gölgeler (`size="20"` `TS2322`, `size="xs"` DOM'da geçersiz öznitelik bırakır). `inputSize` yerel `size`'ı bozmaz (spec: `input.size === 20`).
 - **Yok:** `required` input'u (bağlamayı yutar, native öznitelik düşmez); `NgControl` enjeksiyonu; `aria-invalid` yazımı; CDK parçası; `hostDirectives`. Girdi listesi yalnız `inputSize` (spec `reflectComponentType`).
 - **FESM:** `@angular/core` ve `@arn-ng/ui/core` import eder; `@angular/forms` import'u YOK. Peer `@angular/forms ^22.2.5` yine de bildirilir (form direktifleriyle kullanım için tasarlandı; karar).
 
@@ -82,6 +82,7 @@ Yerel eleman: CVA / FVC uygulanmaz, Angular'ın `DefaultValueAccessor`'ı kullan
 ## 8. Testler
 
 - `input.spec.ts` (43): seçici ve yerel öznitelikler, yalnız `inputSize` girdisi; `<ng-content />` kilitleri (statik, çok satır, `[value]`, satır sonu, interpolasyon, void input); beş boyut + tam genişlik; radius; search = text; density + 24px + iç içe; config önceliği ve canlı değişim; coarse (kural metni); textarea; token'lar (tanım yok, container, eleman, anlamlı token, tek sınıf); görünüm, hover (gerçek fare), focus-visible, readonly, disabled (+ fieldset); hata birleşimi (6); yazılmayan öznitelikler; RTL; axe dört mod; SSR.
+- `input.defaults.spec.ts` (7): `defaults.input.size` önceliği (kök, bölüm, iç içe, `setDefaults`), kontrol iddiaları.
 - `input.forms.spec.ts` (42): dört yol × iki eleman × beş hücre + `[required]` bağlaması + `Validators.required`.
 - `input.contrast.spec.ts` (40): 2 tema × 2 yüzey × 10 çift.
 - Peer kilidi: `npm run check:peers` (CI'da `build:ui`'den sonra); negatif deneme (CDK'sız kopya) çıkış 1 verdi.
