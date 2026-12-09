@@ -2,15 +2,16 @@
 
 ## Merkezi ayar (eski §6)
 
-- Davranışsal ayar tek arayüzdür: `ArnConfig` (`@arn-ng/ui/core`). Alanlar: `size`, `density`, `colorScheme`, `direction`, `ripple`, `locale`, `messages`, `forms`. Hepsi opsiyonel, literal union tipli, index signature YOK. Yeni alan ancak karar günlüğüyle eklenir.
+- Davranışsal ayar tek arayüzdür: `ArnConfig` (`@arn-ng/ui/core`). Alanlar: `size`, `density`, `colorScheme`, `direction`, `ripple`, `locale`, `messages`, `forms`, `defaults` (bileşen başına varsayılan; [components/config-defaults.md](../components/config-defaults.md)). Hepsi opsiyonel, literal union tipli, index signature YOK. Yeni alan ancak karar günlüğüyle eklenir.
 - Görsel ayar (renk, font, kenarlık, radius): CSS değişkenleri. `ArnConfig`'e taşınmaz.
 - **Öncelik sırası (yukarıdan aşağıya güçlüden zayıfa):**
   1. Bileşenin kendi input'u (`size="sm"`)
   2. En yakın `[arnConfig]` bölümü (`<div arnConfig size="sm" density="compact">`, hiyerarşik DI, iç içe olabilir)
   3. Global `provideArn()` (çalışma zamanında `ArnConfigService`)
   4. Kütüphane varsayılanı
+- **Bileşen varsayılanı** (`defaults.button.size` vb.) bu sıraya ayrı bir basamak ekler: girdi > bileşen varsayılanı > `size` > kütüphane. `defaults` bölümler arasında `deepMerge` ile birikir; kökteki bileşen varsayılanı içteki bölümün `size`'ını yener (özel genel'i yener, uzaklığa bakmaz).
 - Üç seviye de signal'dir ve çalışma zamanında değişebilir. `undefined` "bir alttakini kullan" demektir.
-- Bileşen ayarı YALNIZCA `injectArnConfig` ile okur (`injectArnConfig('size', this.size)`); servisi veya token'ı doğrudan inject etmez, önceliği kendi yazmaz. Bu yüzden devralınan input'un varsayılanı `undefined`'dır (`input<ArnSize>()`).
+- Bileşen ayarı YALNIZCA `injectArnConfig` ile okur (`injectArnConfig('size', this.size)`); `defaults`'ta anahtarı olan girdi iç export `ɵinjectArnDefault('button', 'size', this.size)` ile okunur (bileşen varsayılanı ve `size` tek `computed`'ta); servisi veya token'ı doğrudan inject etmez, önceliği kendi yazmaz. Bu yüzden devralınan input'un varsayılanı `undefined`'dır (`input<ArnSize>()`).
 - DOM'a yazma otomatik değildir: `<html>` yalnızca `applyToDocument()` veya `provideArn({ applyToDocument: true })` ile güncellenir. `[arnConfig]` yalnızca kendi elemanına ve yalnızca verilen `density` / `colorScheme` / açık `direction` (`dir`) için yazar. `<html lang>` hiç yazılmaz.
 - İki alanın varsayılanı ortamdan gelir: `locale` → Angular `LOCALE_ID`; `direction` → en yakın CDK `Directionality` (`auto` = verilmemiş). `direction` okunurken her zaman `ltr` / `rtl`'dir. `[arnConfig]` ve `provideArn` `Directionality`'yi sağlar; CDK tabanlı parçalar aynı yönü görür. Ayrıntı: [components/config-direction.md](../components/config-direction.md).
 - Bu sıra her bileşen dokümanında "Yapılandırma" bölümünde kısaca belirtilir. Ayrıntı: [components/config.md](../components/config.md).

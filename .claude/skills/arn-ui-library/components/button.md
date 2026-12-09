@@ -17,9 +17,9 @@
 - **Neden `@Component`:** stil (`styleUrl`, `ViewEncapsulation.None`) ve `<ng-content>` (rozet yuvası) directive'de olmaz. Seçici attribute: native eleman kalır, `type` / `form` / `href` / `aria-*` kendiliğinden çalışır (Material'ın attribute bileşen kalıbı). ESLint `component-selector` ui'de element (kebab) + attribute (camel) kabul eder.
 - Şablon `<ng-content /><ng-content select="[arnButtonBadge]" />`: sarmalayıcı eleman yok, rozet her zaman sonda.
 - **`hostDirectives`:** `ArnRippleDirective`, girdiler `arnRipple: ripple`, `arnRippleColor: rippleColor`, `arnRippleCentered: rippleCentered`. Host `position: relative` (ripple ister).
-- **Config:** `injectArnConfig('size', this.size)` → `data-size` (varsayılan `md`). Density yalnız CSS (`--arn-density`). `messages` alt başlığı yok (sabit metin yok).
+- **Config:** `ɵinjectArnDefault('button', 'size', this.size)` → `data-size`, `ɵinjectArnDefault('button', 'variant', this.variant)` → `data-variant`. Öncelik: girdi > `defaults.button.*` > global `size` > `md` / `'default'` ([config-defaults.md](config-defaults.md)). `variant` girdisi varsayılansız, verilmezse `variant()` `undefined` döner. `round` için config yok, `--arn-button-radius` token'ı. Density yalnız CSS (`--arn-density`). `messages` alt başlığı yok (sabit metin yok).
 - CDK parçası yok: native eleman klavyeyi, odağı ve rolü kendisi taşır.
-- **`ɵdevWarn`**, **`ɵdisabledLink`** (`@arn-ng/ui/core`'dan iç export'lar, [config.md](config.md) §7): adsız iconOnly uyarısı; devre dışı `<a>` davranışı (ArnBadge ile ortak).
+- **`ɵdevWarn`**, **`ɵdisabledLink`**, **`ɵinjectArnDefault`** (`@arn-ng/ui/core`'dan iç export'lar, [config.md](config.md) §7): adsız iconOnly uyarısı; devre dışı `<a>` davranışı (ArnBadge ile ortak); `size` / `variant` için bileşen varsayılanı ([config-defaults.md](config-defaults.md)).
 
 ## 3. Token'lar
 
@@ -83,6 +83,7 @@ Yok (form kontrolü değil). `type` / `form` / `name` / `value` native; varsayı
 - `button.spec.ts` (60): seçici, varyant, 1px kenarlık ve eşit yükseklik, beş boyut (px), density (compact, 24px tabanı, iç içe), config önceliği ve canlı değişim, token override (container, eleman, tek sınıf `:where`), host'ta token tanımı yok, iconOnly / round, ad uyarısı, disabled `<button>` (static, `fieldset`, gerçek basışta `:active` yok), disabled `<a>` (aria, tabindex döngüsü, `(click)` / ata / `RouterLink` durur), ripple alias'ları ve kısıt, rozet (LTR / RTL / boş), RTL, odak halkası (`userEvent.tab`), tap highlight, axe dört mod + disabled linkler iki temada, SSR.
 - `button.spec.ts` sonu (4, ayrı describe): gerçek `ArnBadge` köşede (yerleşim, `aria-hidden`, iki stil sırasında 0 gizli / dot görünür, ad sayılmaz).
 - `button.contrast.spec.ts` (41): 6 varyant × normal / hover / active × iki tema, `(hover: hover)`, halka ≥3:1. Hover ve active gerçek fare girdisiyle (`testing/pointer.ts`, CDP `Input.dispatchMouseEvent`).
+- `button.defaults.spec.ts` (13): `defaults.button` önceliği (kök, bölüm, iç içe, `setDefaults`), kontrol iddiaları, geçersiz değer → global size; `round` girdisi ile `--arn-button-radius: var(--arn-radius-full)` hesaplanan stil eşitliği (`iconOnly` ile de).
 - Boşluk: Firefox / WebKit (ROADMAP), gerçek dokunmatik cihaz.
 
 ## 9. Bağlantılar

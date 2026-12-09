@@ -15,7 +15,7 @@
 
 ## 2. Mimari ve CDK
 
-- `@Component`, şablon `<ng-content />`, `ViewEncapsulation.None`, OnPush. Tek girdi `size` (`injectArnConfig('size', this.size)` → `data-size`, varsayılan `md`). `role` / `aria-*` / klavye davranışı yok; grup sekme durağı değil.
+- `@Component`, şablon `<ng-content />`, `ViewEncapsulation.None`, OnPush. Tek girdi `size` (`ɵinjectArnDefault('input', 'size', this.size)` → `data-size`; girdi > `defaults.input.size` > global `size` > `md`; ayrı `defaults` anahtarı yok, [config-defaults.md](config-defaults.md)). İçteki input kendi config'inden okur: grup `size='sm'` iken `defaults.input.size: 'xl'` içteki input'u `xl` yapar. `role` / `aria-*` / klavye davranışı yok; grup sekme durağı değil.
 - **Taraf DOM sırasından:** input'tan önce = baş, sonra = son. Taraf girdisi yok.
 - **Görünüm grupta:** kenarlık, radius, zemin, hover, odak halkası, hata, readonly, disabled gruba taşınır; içteki input çıplak. Durumlar `:has(> .arn-input…)` ile input'tan okunur (doğrudan çocuk).
 - **TS import'u yok:** `@arn-ng/ui/input` ve `@arn-ng/ui/button` import edilmez; FESM yalnız `@angular/core` + `@arn-ng/ui/core` (`check:peers`).
@@ -88,6 +88,7 @@ Grup form kontrolü değil; içteki native input dört yolda çalışır (spec't
 ## 8. Testler
 
 - `input-group.spec.ts` (89): seçici, tek girdi; 5 boyut × 2 density px; config önceliği; DOM sırası LTR/RTL; çıplak input + iki stil sırası; input kutusu geometrisi (boyut × density × yön), köşeler, gizli kardeş, token'lar; uçtaki düğme (eşit boşluk, iki düğme, uçta olmayan, `display: none`); genişlik; odak (Tab, fare, dolgu/ikon/addon, interaktif hedefler, disabled, seçim, gerçek sürükleme (odak yokken Firefox'ta skip), odağı koruma (sentetik `mousedown` dahil)); imleç (addon, dolgu/boşluk LTR/RTL, `dir="ltr"` input, email); xs düğme clip (gerçek hover/press); görünüm ve durumlar; hata birleşimi; kodla reset (12); font; token'lar; spinner + reduced motion; forms smoke; axe dört mod; SSR.
+- `input-group.defaults.spec.ts` (6): grup ve içteki input `defaults.input.size`'ı okur; grup `size`'ı içteki input'a geçmez; bölüm, `setDefaults`, kontrol iddiaları.
 - `input-group.contrast.spec.ts` (32).
 - Sabotajla doğrulanan: `inline-size: 100%`, negatif margin'ler, imleç dalı, yön kaynağı.
 - Otomatik testte yok, elle bakıldı (Windows): Chrome autofill ve Firefox parola autofill'i (koyu, açık), Edge `::-ms-reveal` kuralı.

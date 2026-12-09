@@ -1,6 +1,6 @@
 # config (`provideArn`, `[arnConfig]`, `ArnConfigService`, `injectArnConfig`)
 
-<!-- En fazla 150 satır. Ayrı dosyalar: mesaj şeması ve Intl config-messages.md, yön/RTL config-direction.md, dil paketleri locales.md -->
+<!-- En fazla 150 satır. Ayrı dosyalar: mesaj şeması ve Intl config-messages.md, yön/RTL config-direction.md, dil paketleri locales.md, bileşen varsayılanları config-defaults.md -->
 
 ## 1. Özet
 
@@ -26,6 +26,7 @@ Dışa açılan tipler: `ArnConfig`, `ArnRootConfig`, `ArnResolvedConfig`, `ArnC
 | `locale` | `string` (BCP 47) | Angular `LOCALE_ID` (`en-US`) |
 | `messages` | `ArnDeepPartial<ArnMessages>` | İngilizce + Intl ([config-messages.md](config-messages.md)); diller [locales.md](locales.md) |
 | `forms` | `{ showErrorsOn?: 'touched' \| 'dirty' }` | `touched` |
+| `defaults` | `ArnComponentDefaults` (button size / variant, badge variant, input size) | yok; boyut global `size`'dan, variant `'default'` ([config-defaults.md](config-defaults.md)) |
 
 `ArnRootConfig` = `ArnConfig` + `applyToDocument?: boolean` (yalnızca `provideArn`). Görsel ayar (renk, font, kenarlık) buraya girmez, CSS token'ıdır.
 
@@ -58,9 +59,9 @@ Dışa açılan tipler: `ArnConfig`, `ArnRootConfig`, `ArnResolvedConfig`, `ArnC
 | Parça | Görev |
 |---|---|
 | `provideArn(config)` | `sanitizeConfig` → `ARN_ROOT_CONFIG`; kök `Directionality`'yi `ArnRootDirectionality` ile değiştirir; `applyToDocument: true` ise `provideEnvironmentInitializer` ile servis çağrısı |
-| `ArnConfigService` | Okunur signal'ler; `setSize`, `setDensity`, `setColorScheme`, `setDirection`, `setRipple`, `setLocale`, `setMessages`, `setForms`, `update`, `applyToDocument`. Hepsi `update` üzerinden geçer |
-| `ArnConfigDirective` | Input'lar: 8 alanın hepsi, `input<T \| undefined>()`. `ripple` özel transform'lu (`booleanAttribute(undefined)` `false` verirdi, miras bozulurdu) |
-| `injectArnConfig()` | `ArnConfigRef` döner; `injectArnConfig('size', this.size)` → `Signal<ArnSize>`. Anahtarlı biçim yalnızca skaler alanlar için |
+| `ArnConfigService` | Okunur signal'ler; `setSize`, `setDensity`, `setColorScheme`, `setDirection`, `setRipple`, `setLocale`, `setMessages`, `setForms`, `setDefaults`, `update`, `applyToDocument`. Hepsi `update` üzerinden geçer |
+| `ArnConfigDirective` | Input'lar: 9 alanın hepsi, `input<T \| undefined>()`. `ripple` özel transform'lu (`booleanAttribute(undefined)` `false` verirdi, miras bozulurdu) |
+| `injectArnConfig()` | `ArnConfigRef` döner; `injectArnConfig('size', this.size)` → `Signal<ArnSize>`. Anahtarlı biçim yalnızca skaler alanlar için. `defaults` okuyan bileşen girdisi iç `ɵinjectArnDefault` ile ([config-defaults.md](config-defaults.md)) |
 
 ### Bileşende kullanım
 
@@ -105,9 +106,9 @@ Yok. Yansıtılan `data-density` ve `.dark` / `.light`, `theme.css`'teki kuralla
 - **`effect()` yok:** kök değerler yalnızca servis metotlarıyla değiştiği için DOM yazımı `update` içinde senkron yapılır; zone ve change detection'a bağlı değildir. İlk gerekçe (Angular 19'da developer preview) artık geçerli değil (`effect` Angular 20'den beri `@publicApi`); örüntü tasarım gereği kalır ([../rules/angular.md](../rules/angular.md)).
 - **Bilinmeyen alan / geçersiz değer:** `sanitizeConfig` (`config.merge.ts`) `provideArn` ve `update` girişinde atar; atılan alan bir alt öncelikten çözülür. Atma her modda, `console.warn` yalnızca geliştirme modunda (`dev-mode.ts`, `ngDevMode`). Uyarı metinleri prod bundle'da kalır (küçük). `validators` tablosu `satisfies Record<keyof ArnConfig, …>`: arayüze alan eklenip tablo unutulursa derleme düşer. Direktif input'larını şablon derleyicisi denetler, orada çalışmaz.
 - **`ngDevMode`:** `dev-mode.ts` kendi modül içi `declare const ngDevMode: unknown`'unu taşır (Angular 19'un tipleri onu global bildirmiyordu). Angular 22'nin tipleri bildiriyor (`@angular/core/types/_event_dispatcher-chunk.d.ts`, `declare global`); yerel bildirimin kaldırılabilirliği denenmedi.
-- **İç export'lar (`ɵ`):** core, entry point'ler arası paylaşılan iki yardımcıyı `ɵ` önekiyle dışa açar; desteklenmez, belgelenmez, her sürümde değişebilir: `ɵdevWarn` (`dev-mode.ts`) ve `ɵdisabledLink` (`a11y/disabled-link.ts`: devre dışı `<a>`'nın capture fazında tıklama iptali ve `tabindex` sakla / geri yükle; `ArnButton` ve `ArnBadge` kullanır, spec `disabled-link.spec.ts`). Karar: [decisions/2026-11.md](../decisions/2026-11.md) "Devre dışı link yardımcısı". Liste `public-api.spec.ts`'te sabit; yeni `ɵ` export'u karar maddesi ister, üst sınır 4 (aşılırsa ayrı iç entry point; "Core `ɵ` export allowlist'i").
+- **İç export'lar (`ɵ`):** core, entry point'ler arası paylaşılan üç yardımcıyı `ɵ` önekiyle dışa açar; desteklenmez, belgelenmez, her sürümde değişebilir: `ɵdevWarn` (`dev-mode.ts`), `ɵdisabledLink` (`a11y/disabled-link.ts`: devre dışı `<a>`'nın capture fazında tıklama iptali ve `tabindex` sakla / geri yükle; `ArnButton` ve `ArnBadge` kullanır, spec `disabled-link.spec.ts`) ve `ɵinjectArnDefault` (`inject-arn-config.ts`, bileşen varsayılanı; [config-defaults.md](config-defaults.md), decisions 2026-12 "Bileşen varsayılanları"). Karar: [decisions/2026-11.md](../decisions/2026-11.md) "Devre dışı link yardımcısı". Liste `public-api.spec.ts`'te sabit; yeni `ɵ` export'u karar maddesi ister, üst sınır 4 (aşılırsa ayrı iç entry point; "Core `ɵ` export allowlist'i").
 - **`provideArn` yalnızca kök içindir.** Route sağlayıcılarında çağrılırsa okunmaz; bölüm ayarı için `[arnConfig]`.
-- **Geri alma yok:** servisle verilen bir alan "varsayılana dön" diye silinemez; açık değer verilir.
+- **Geri alma yok:** servisle verilen bir alan "varsayılana dön" diye silinemez; açık değer verilir. `setDefaults` da yalnız birleştirir.
 - **Reddedilenler:** direktifte tek obje input'u (`[arnConfig]="{…}"`; ayrı input'lar şablonda tip denetlenir ve tek tek değişir); token'ları dışa açmak; `ArnMessages` için module augmentation; servisin scope olması (iç üyeyi public yapardı).
 - **Test şablonu ayrı dosyada:** `component-max-inline-declarations` satır içi şablonu 3 satırla sınırlar → `config.directive.spec.host.html`.
 
@@ -122,7 +123,7 @@ Yok. Yansıtılan `data-density` ve `.dark` / `.light`, `theme.css`'teki kuralla
 | `config.directive.spec.ts` | Dört basamaklı öncelik, üç seviye iç içe bölüm, `undefined`'a dönüş, servis değişimini izleme, host yansıması, `theme.css` ile `--arn-density`, axe; `injectArnConfig` context dışı hata |
 | `config.direction.spec.ts` | Yön ve locale zinciri: [config-direction.md](config-direction.md) §8 |
 | `messages.spec.ts` | [config-messages.md](config-messages.md) §8 |
-| `config.types.spec.ts` | Derleme zamanı: 12 `@ts-expect-error` (kullanılmayan direktifte derlemenin düştüğü 2026-10'da Karma derlemesiyle doğrulandı; Vitest `test-build` derlemesiyle yeniden denenmedi) |
+| `config.types.spec.ts` | Derleme zamanı `@ts-expect-error` kilitleri; kullanılmayan direktif `ng test` derlemesini TS2578 ile düşürür (2026-12'de Vitest `test-build` ile ölçüldü, decisions "Bileşen varsayılanları" (10)) |
 
 `<html>` ortak durumdur: `applyToDocument` kullanan spec `afterEach`'te `resetDocument(document)` çağırır (`testing/document.ts`; `data-density` her çağrıda yazılır, yalnız `dir` silmek sızdırır). `<html>`'in temiz olduğunu sınayan spec ayrıca `beforeEach`'te sıfırlar.
 
@@ -133,5 +134,5 @@ Spec ve ESLint `projects/ui/tsconfig.json`'u kullanır: `@arn-ng/ui/*` kaynağa 
 ## 9. Bağlantılar
 
 - Kod: `projects/ui/core/src/config/`, `projects/ui/core/src/public-api.ts`
-- Devamı: [config-messages.md](config-messages.md), [config-direction.md](config-direction.md), [locales.md](locales.md)
+- Devamı: [config-defaults.md](config-defaults.md), [config-messages.md](config-messages.md), [config-direction.md](config-direction.md), [locales.md](locales.md)
 - Doküman sayfası: `/configuration` ([docs-site-pages-guides.md](../../arn-docs-site/components/docs-site-pages-guides.md))
