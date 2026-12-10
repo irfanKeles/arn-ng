@@ -1,10 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, viewChild } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   overlayBackdrops,
   overlayContainer,
   overlayPanes,
-  overlayProbes,
   OverlayTrigger,
   pressEscape,
   resetOverlayProbes,
@@ -15,11 +14,10 @@ import { ARN_REDUCED_MOTION } from './overlay.motion';
 
 @Component({
   imports: [OverlayTrigger],
-  template: '@if (shown()) {<arn-overlay-trigger />}',
+  template: '<arn-overlay-trigger />',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class Host {
-  readonly shown = signal(true);
   readonly trigger = viewChild.required(OverlayTrigger);
 }
 
@@ -91,39 +89,7 @@ describe('ArnOverlayService: closing', () => {
       expect(overlayContainer().childElementCount).toBe(0);
     });
 
-    it('closed resolves with the value given to close()', async () => {
-      const ref = trigger.open('popover');
-
-      ref.close('saved');
-
-      expect(await ref.closed).toBe('saved');
-    });
-
-    it('closed resolves with undefined when the overlay is dismissed', async () => {
-      const ref = trigger.open('popover');
-
-      pressEscape();
-
-      expect(await ref.closed).toBeUndefined();
-    });
-
-    it('later close() calls are ignored', async () => {
-      const ref = trigger.open('popover');
-
-      ref.close('first');
-      ref.close('second');
-
-      expect(await ref.closed).toBe('first');
-    });
-
-    it('the content can close itself through the injected ref', async () => {
-      const ref = trigger.open('popover');
-
-      await settle(fixture);
-      overlayProbes.contents.at(-1)?.ref.close('from content');
-
-      expect(await ref.closed).toBe('from content');
-    });
+    // What closed resolves with, path by path: overlay.reason.spec.ts
 
     it('updatePosition() after closing does nothing', () => {
       const ref = trigger.open('popover');
@@ -157,7 +123,7 @@ describe('ArnOverlayService: closing', () => {
       expect(ref.state()).toBe('closing');
       expect(pane()?.getAttribute('data-state')).toBe('closed');
       expect(overlayBackdrops()[0]?.getAttribute('data-state')).toBe('closed');
-      expect(await ref.closed).toBe('done');
+      expect(await ref.closed).toStrictEqual({ reason: 'close', result: 'done' });
       expect(performance.now() - started).toBeGreaterThanOrEqual(100);
       expect(ref.state()).toBe('closed');
       expect(overlayContainer().childElementCount).toBe(0);
@@ -216,42 +182,6 @@ describe('ArnOverlayService: closing', () => {
       ref.close();
 
       expect(ref.state()).toBe('closed');
-    });
-
-    it('destroying the opener while closing removes the overlay at once', async () => {
-      const ref = trigger.open('popover', { panelClass: 'arn-test-animated' });
-
-      ref.close('late');
-      fixture.componentInstance.shown.set(false);
-      fixture.detectChanges();
-
-      expect(ref.state()).toBe('closed');
-      expect(overlayContainer().childElementCount).toBe(0);
-      expect(await ref.closed).toBe('late');
-    });
-  });
-
-  describe('when the opener is destroyed', () => {
-    it('an open overlay is removed and closed resolves with undefined', async () => {
-      const ref = trigger.open('modal');
-
-      fixture.componentInstance.shown.set(false);
-      fixture.detectChanges();
-
-      expect(ref.state()).toBe('closed');
-      expect(overlayContainer().childElementCount).toBe(0);
-      expect(await ref.closed).toBeUndefined();
-    });
-
-    it('template content goes away with it too', async () => {
-      const ref = trigger.openTemplate('popover');
-
-      await settle(fixture);
-      fixture.componentInstance.shown.set(false);
-      await settle(fixture);
-
-      expect(ref.state()).toBe('closed');
-      expect(overlayContainer().childElementCount).toBe(0);
     });
   });
 });

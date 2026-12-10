@@ -1,7 +1,7 @@
 import type { OverlayRef } from '@angular/cdk/overlay';
 import { signal, type Signal } from '@angular/core';
 import { runExit } from './overlay.motion';
-import type { ArnOverlayState } from './overlay.types';
+import type { ArnOverlayClosed, ArnOverlayCloseReason, ArnOverlayState } from './overlay.types';
 
 /**
  * Handle of an open overlay. `ArnOverlayService.open()` returns it and the content can inject it
@@ -11,19 +11,26 @@ export abstract class ArnOverlayRef<R = unknown> {
   /** `open`, then `closing` while the exit animation runs, then `closed`. */
   abstract readonly state: Signal<ArnOverlayState>;
   /**
-   * Resolves once the overlay is removed from the DOM, with the value given to `close()`;
-   * `undefined` when it was dismissed (Escape, outside click, navigation, opener destroyed).
+   * Resolves once, when the overlay is removed from the DOM, with why it closed and, for
+   * `reason: 'close'`, the value given to `close()`. The first path that starts the closing
+   * decides the reason.
    */
-  abstract readonly closed: Promise<R | undefined>;
+  abstract readonly closed: Promise<ArnOverlayClosed<R>>;
   /**
-   * Starts closing: the panel gets `data-state="closed"` and is removed when the exit animation
-   * ends, or right away when there is none or the user prefers reduced motion. Later calls are
-   * ignored.
+   * Starts closing with `reason: 'close'`: the panel gets `data-state="closed"` and is removed
+   * when the exit animation ends, or right away when there is none or the user prefers reduced
+   * motion. Later calls are ignored.
    */
   abstract close(result?: R): void;
   /** Re-aligns the overlay with its origin, e.g. after its content changed size. */
   abstract updatePosition(): void;
 }
+
+/** Reasons that wait for the exit animation. */
+type AnimatedReason = Extract<ArnOverlayCloseReason, 'close' | 'escape' | 'outside'>;
+
+/** Reasons that remove the overlay at once. */
+type ImmediateReason = Exclude<ArnOverlayCloseReason, AnimatedReason>;
 
 /** Steps the service runs as the overlay goes away. */
 export interface OverlayRefHooks {
@@ -37,15 +44,16 @@ export interface OverlayRefHooks {
 
 export class OverlayRefImpl<R> extends ArnOverlayRef<R> {
   private readonly current = signal<ArnOverlayState>('open');
-  private resolveClosed: (result: R | undefined) => void = () => undefined;
+  private resolveClosed: (closed: ArnOverlayClosed<R>) => void = () => undefined;
   private cancelExit: (() => void) | undefined;
-  private result: R | undefined;
+  /** Set by closeWith(): the outcome of a closing that waits for the exit animation. */
+  private outcome: ArnOverlayClosed<R> | undefined;
 
   /** Set by the service once the overlay is wired up. */
   hooks: OverlayRefHooks | undefined;
 
   readonly state = this.current.asReadonly();
-  readonly closed = new Promise<R | undefined>((resolve) => {
+  readonly closed = new Promise<ArnOverlayClosed<R>>((resolve) => {
     this.resolveClosed = resolve;
   });
 
@@ -57,6 +65,14 @@ export class OverlayRefImpl<R> extends ArnOverlayRef<R> {
   }
 
   close(result?: R): void {
+    this.closeWith('close', result);
+  }
+
+  /**
+   * Starts closing with the exit animation. Internal: the service passes `escape` and `outside`;
+   * the public `close()` always passes `close`.
+   */
+  closeWith(reason: AnimatedReason, result?: R): void {
     if (this.current() !== 'open') {
       return;
     }
@@ -64,7 +80,9 @@ export class OverlayRefImpl<R> extends ArnOverlayRef<R> {
     const pane = this.overlayRef.overlayElement;
     const backdrop = this.overlayRef.backdropElement;
 
-    this.result = result;
+    const outcome = outcomeOf(reason, result);
+
+    this.outcome = outcome;
     this.current.set('closing');
     this.hooks?.closing();
     this.cancelExit = runExit(
@@ -77,7 +95,7 @@ export class OverlayRefImpl<R> extends ArnOverlayRef<R> {
       },
       this.reducedMotion(),
       () => {
-        this.destroy();
+        this.finish(outcome);
       },
     );
   }
@@ -88,8 +106,16 @@ export class OverlayRefImpl<R> extends ArnOverlayRef<R> {
     }
   }
 
-  /** Removes the overlay now, without waiting for an exit animation. */
-  destroy(): void {
+  /**
+   * Removes the overlay now, without waiting for an exit animation. While it is already closing,
+   * the reason that started the closing is kept.
+   */
+  destroy(reason: ImmediateReason): void {
+    // The first path wins: while closing, the outcome closeWith() stored is kept
+    this.finish(this.outcome ?? outcomeOf(reason));
+  }
+
+  private finish(outcome: ArnOverlayClosed<R>): void {
     const previous = this.current();
 
     if (previous === 'closed') {
@@ -106,6 +132,15 @@ export class OverlayRefImpl<R> extends ArnOverlayRef<R> {
     this.hooks?.disposing();
     this.overlayRef.dispose();
     this.hooks?.disposed();
-    this.resolveClosed(this.result);
+    this.resolveClosed(outcome);
   }
+}
+
+/** Only `close` carries a result, and only when one was given: no `result: undefined` key. */
+function outcomeOf<R>(reason: ArnOverlayCloseReason, result?: R): ArnOverlayClosed<R> {
+  if (reason === 'close') {
+    return result === undefined ? { reason } : { reason, result };
+  }
+
+  return { reason };
 }
