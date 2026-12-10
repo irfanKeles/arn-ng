@@ -1,0 +1,172 @@
+<h1>Field</h1>
+
+<p class="docs-lead">
+  <code>&lt;arn-field&gt;</code> puts a label, hints and errors around one control and links them:
+  the label's <code>for</code>, the control's <code>id</code>, <code>aria-describedby</code> and
+  <code>aria-invalid</code>. It shows and hides nothing; your template decides what is there.
+</p>
+
+<docs-section sectionId="import" heading="Import">
+  <docs-code-block [code]="importCode" language="typescript" label="Import" />
+
+  <p>
+    The control is an <a routerLink="/input">input</a> (<code>arnInput</code> on an
+    <code>&lt;input&gt;</code> or a <code>&lt;textarea&gt;</code>), also inside an
+    <a routerLink="/input-group">input group</a>. The field finds it through dependency injection,
+    not by searching the DOM, and holds one control. Outside a field the input works as before.
+  </p>
+</docs-section>
+
+<docs-section sectionId="basic" heading="Basic">
+  <p>
+    A label with <code>arnFieldLabel</code> and a hint with <code>arnFieldHint</code>. The field
+    gives the control an id when it has none, points the label at it and describes the control with
+    the hint. A <code>*</code> follows the label while the control has the
+    <code>required</code> attribute; it is decoration, hidden from assistive technology, and the
+    attribute itself tells that the field is required.
+  </p>
+
+  <docs-example [html]="basic.html" [ts]="basic.ts" [css]="basic.css">
+    <docs-field-basic-example />
+  </docs-example>
+</docs-section>
+
+<docs-section sectionId="errors" heading="Errors">
+  <p>
+    Bind <code>[invalid]</code> to your form's state, usually invalid and touched, and show the
+    error with <code>&#64;if</code>. While an <code>arnFieldError</code> element is there, the
+    control is described by the errors instead of the hints. <code>[invalid]</code> is written to
+    <code>aria-invalid</code>: <code>"true"</code> gives the error look, <code>"false"</code> the
+    normal one. With <code>[invalid]="true"</code> and no error element, the hints still describe
+    the control: say what is wrong in an error element.
+  </p>
+
+  <docs-example [html]="errors.html" [ts]="errors.ts" [css]="errors.css">
+    <docs-field-errors-example />
+  </docs-example>
+
+  <p>
+    <strong>A reset by code.</strong> Once the user has edited a required field, the browser keeps
+    its <code>:user-invalid</code> state when code empties it; only a native
+    <code>&lt;form&gt;</code> reset clears it. <code>reset()</code> makes the control untouched,
+    your expression turns false and the field writes <code>aria-invalid="false"</code>, which also
+    turns off the browser's error look. Without <code>[invalid]</code> the field writes no
+    <code>aria-invalid</code>, and the browser's <code>:user-invalid</code> alone shows the error,
+    as on a bare input.
+  </p>
+</docs-section>
+
+<docs-section sectionId="forms" heading="Forms">
+  <p>
+    The control is a native field, so the four form paths of <code>&#64;angular/forms</code> work on
+    it: signal forms (<code>[formField]</code>), <code>[formControl]</code>,
+    <code>formControlName</code> and <code>[(ngModel)]</code>. The field reads none of them: you
+    pass the state to <code>[invalid]</code>. With signal forms, <code>required()</code> in the
+    schema writes the native attribute, so the <code>*</code> shows.
+  </p>
+
+  <docs-code-block [code]="formsCode" language="html" label="The form paths" />
+
+  <docs-example [html]="forms.html" [ts]="forms.ts" [css]="forms.css">
+    <docs-field-forms-example />
+  </docs-example>
+
+  <p>
+    Read the control from the form, not through a template reference on the input:
+    <code>arnInput</code> is a component, so a reference on the element gives the component, not the
+    element. With <code>ngModel</code>, <code>#m="ngModel"</code> names the export: it gives the
+    <code>NgModel</code> directive, not the <code>ArnInput</code> component.
+  </p>
+</docs-section>
+
+<docs-section sectionId="disabled-and-read-only" heading="Disabled and read-only">
+  <p>
+    Both are native attributes of the control. A disabled control, also through a disabled
+    <code>&lt;fieldset&gt;</code>, dims the label and sets <code>data-disabled</code> on the field.
+    A read-only control keeps its label as it is.
+  </p>
+
+  <docs-example [html]="states.html" [ts]="states.ts" [css]="states.css">
+    <docs-field-states-example />
+  </docs-example>
+</docs-section>
+
+<docs-section sectionId="with-an-input-group" heading="With an input group">
+  <p>
+    The label points at the input inside the group; the group itself gets no role and no
+    <code>aria-*</code>. An icon is decoration (<code>aria-hidden="true"</code>). A button keeps its
+    own name and its own tab stop. A text addon such as <code>TRY</code> or <code>https://</code> is
+    not read with the field's name: put what it means in the label or in a hint, as the example
+    does.
+  </p>
+
+  <docs-example [html]="group.html" [ts]="group.ts" [css]="group.css">
+    <docs-field-group-example />
+  </docs-example>
+</docs-section>
+
+<docs-section sectionId="accessibility" heading="Accessibility">
+  <docs-table [view]="keys" />
+
+  <ul>
+    <li>
+      <strong>Name.</strong> The label names the control through <code>for</code>; a click on the
+      label, rich content included, focuses the control.
+    </li>
+    <li>
+      <strong>Description.</strong> The hints, or the errors while one is there, through
+      <code>aria-describedby</code>. An error is read when the control gets focus; it is not
+      announced as it appears (no <code>role="alert"</code>).
+    </li>
+    <li>
+      <strong>Errors.</strong> Not by color alone: the error text says what is wrong and
+      <code>aria-invalid</code> tells assistive technology. The label keeps its color.
+    </li>
+    <li>
+      <strong>One writer per attribute.</strong> The field owns <code>for</code>,
+      <code>aria-describedby</code> and <code>aria-invalid</code>, and the <code>id</code> when the
+      control has none. In development mode it warns in the console when the template writes one of
+      them, or changes a bound <code>id</code> after the field has read it.
+    </li>
+    <li>
+      <strong>Contrast.</strong> The label, the hint and the error text are 4.5:1 or more against
+      <code>--arn-background</code> and <code>--arn-card</code>, in light and dark.
+    </li>
+  </ul>
+
+  <p>
+    The rules every component must meet:
+    <a routerLink="/accessibility">Accessibility</a>.
+  </p>
+</docs-section>
+
+<docs-section sectionId="api" heading="API">
+  <docs-table [view]="parts" />
+  <docs-api-table [table]="inputs" />
+
+  <p>
+    <code>[invalid]</code> on <code>arn-field</code> is the only input; the parts have none. There
+    are no outputs and no public methods.
+  </p>
+
+  <docs-table [view]="writes" />
+</docs-section>
+
+<docs-section sectionId="styling" heading="Styling">
+  <p>
+    The field defines none of these tokens: it reads each with the library value as the fallback.
+    Set one on a container and every field inside follows.
+  </p>
+
+  <docs-token-table [rows]="tokens" caption="CSS tokens" />
+
+  <p>
+    The part classes and the state attributes are stable names to style against; the field's
+    behavior never depends on them. The rules are in the <code>arn.components</code> cascade layer,
+    so a single class of yours outside a layer wins over them.
+  </p>
+
+  <docs-table [view]="hooks" />
+
+  <docs-code-block [code]="overrideCode" language="css" label="Overriding the field" />
+</docs-section>

@@ -52,7 +52,7 @@ Verilir: `provideArn({ defaults })`, `ArnConfigService.setDefaults(defaults)`, `
 | `ArnInput` | `('input', 'size', this.inputSize)` | `data-size` |
 | `ArnInputGroup` | `('input', 'size', this.size)` | `data-size` |
 
-Public `injectArnConfig` değişmedi. `ɵ` iç export: tüketici anahtar ekleyemez, public API büyümez; allowlist `public-api.spec.ts` (3 / tavan 4).
+Public `injectArnConfig` değişmedi. `ɵ` iç export: tüketici anahtar ekleyemez, public API büyümez; allowlist `public-api.spec.ts` (4 / tavan 4: `ɵARN_FIELD` field PR'ında eklendi; sonraki ɵ ihtiyacı iç entry point kararı ister).
 
 ### Tipler neden core'da
 

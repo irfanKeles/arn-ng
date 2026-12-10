@@ -242,6 +242,24 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
             (m) => m.InputGroupPageComponent,
           ),
       },
+      {
+        slug: 'field',
+        title: 'Field',
+        description: 'A label, hints and errors linked to one control.',
+        sections: [
+          { id: 'import', heading: 'Import' },
+          { id: 'basic', heading: 'Basic' },
+          { id: 'errors', heading: 'Errors' },
+          { id: 'forms', heading: 'Forms' },
+          { id: 'disabled-and-read-only', heading: 'Disabled and read-only' },
+          { id: 'with-an-input-group', heading: 'With an input group' },
+          { id: 'accessibility', heading: 'Accessibility' },
+          { id: 'api', heading: 'API' },
+          { id: 'styling', heading: 'Styling' },
+        ],
+        loadComponent: () =>
+          import('../pages/field/field-page.component').then((m) => m.FieldPageComponent),
+      },
     ],
   },
   {

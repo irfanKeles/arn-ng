@@ -1,0 +1,16 @@
+<div class="field-stack">
+  <!-- [invalid] writes aria-invalid; the template decides when the error is there -->
+  <arn-field [invalid]="showError()">
+    <label arnFieldLabel>Email</label>
+    <input arnInput type="email" autocomplete="email" required [formControl]="email" />
+    @if (showError()) {
+      <p arnFieldError>Enter your email address.</p>
+    } @else {
+      <p arnFieldHint>Leave the field empty and move on to see the error.</p>
+    }
+  </arn-field>
+
+  <button arnButton class="reset" type="button" variant="outline" (click)="email.reset()">
+    Reset
+  </button>
+</div>

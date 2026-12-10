@@ -1,5 +1,13 @@
-import { ChangeDetectionStrategy, Component, input, ViewEncapsulation } from '@angular/core';
-import { type ArnSize, ɵinjectArnDefault } from '@arn-ng/ui/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  input,
+  ViewEncapsulation,
+} from '@angular/core';
+import { type ArnSize, ɵARN_FIELD, ɵinjectArnDefault } from '@arn-ng/ui/core';
 
 /**
  * Styles a native `<input>` (text, email, password, search) or `<textarea>`. The element stays the
@@ -7,8 +15,10 @@ import { type ArnSize, ɵinjectArnDefault } from '@arn-ng/ui/core';
  * form directives of `@angular/forms` work as they always do. The styles come with the component;
  * the tokens come from `@arn-ng/ui/theme.css`.
  *
- * It writes no `aria-invalid` and no `required`: the error look follows `aria-invalid="true"` (set
- * by the application) and the browser's `:user-invalid`.
+ * On its own it writes no `aria-invalid` and no `required`: the error look follows
+ * `aria-invalid="true"` (set by the application) and the browser's `:user-invalid`. Inside an
+ * `arn-field` it registers with the field, which then owns its `id` (when it has none),
+ * `aria-describedby` and `aria-invalid`.
  *
  * @example
  * <input arnInput type="email" id="email" autocomplete="email" required />
@@ -36,4 +46,18 @@ export class ArnInput {
   readonly inputSize = input<ArnSize>();
 
   protected readonly resolvedSize = ɵinjectArnDefault('input', 'size', this.inputSize);
+
+  constructor() {
+    // The nearest arn-field, through DI only (decisions 2026-12, "ArnField uygulaması")
+    const field = inject(ɵARN_FIELD, { optional: true });
+
+    if (field !== null) {
+      const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+      field.registerControl(element);
+      inject(DestroyRef).onDestroy(() => {
+        field.unregisterControl(element);
+      });
+    }
+  }
 }

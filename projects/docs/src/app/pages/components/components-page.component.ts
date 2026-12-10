@@ -6,6 +6,7 @@ import { DocsSectionComponent } from '../../toc/docs-section.component';
 import {
   BadgePreviewComponent,
   ButtonPreviewComponent,
+  FieldPreviewComponent,
   InputGroupPreviewComponent,
   InputPreviewComponent,
   RipplePreviewComponent,
@@ -35,6 +36,7 @@ function cards(categoryId: string): readonly ComponentCard[] {
     BadgePreviewComponent,
     ButtonPreviewComponent,
     DocsSectionComponent,
+    FieldPreviewComponent,
     InputGroupPreviewComponent,
     InputPreviewComponent,
     NgTemplateOutlet,

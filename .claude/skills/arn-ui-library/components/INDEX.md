@@ -17,6 +17,7 @@ Her bileşen, directive, servis veya ortak yapının "nasıl yapıldı ve neden"
 | badge (`arn-badge`, `a[arnBadge]`, `ArnBadge`, `--arn-badge-*`, sayaç, dot, loading) | element + directive | `@arn-ng/ui/badge` | [badge.md](badge.md) |
 | input (`input[arnInput]`, `textarea[arnInput]`, `inputSize`, `--arn-input-*`) | directive | `@arn-ng/ui/input` | [input.md](input.md) |
 | input-group (`arn-input-group`, `ArnInputGroup`, `--arn-input-group-*`, ikon / addon / düğme / spinner) | element | `@arn-ng/ui/input-group` | [input-group.md](input-group.md) |
+| field (`arn-field`, `ArnField`, `arnFieldLabel` / `arnFieldHint` / `arnFieldError`, `--arn-field-*`, tek sahip: id / for / describedby / aria-invalid, `ɵARN_FIELD`) | element + directive | `@arn-ng/ui/field` (token `@arn-ng/ui/core`) | [field.md](field.md) |
 
 Tür: `element`, `directive`, `element + directive`, `servis`, `ortak yapı`.
 

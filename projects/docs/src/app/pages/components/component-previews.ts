@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ArnBadge } from '@arn-ng/ui/badge';
 import { ArnButton } from '@arn-ng/ui/button';
+import { ArnField, ArnFieldHint, ArnFieldLabel } from '@arn-ng/ui/field';
 import { ArnInput } from '@arn-ng/ui/input';
 import { ArnInputGroup } from '@arn-ng/ui/input-group';
 import { ArnRippleDirective } from '@arn-ng/ui/ripple';
@@ -72,6 +73,21 @@ export class InputPreviewComponent {}
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InputGroupPreviewComponent {}
+
+@Component({
+  selector: 'docs-field-preview',
+  imports: [ArnField, ArnFieldHint, ArnFieldLabel, ArnInput],
+  template: `
+    <arn-field>
+      <label arnFieldLabel>Email</label>
+      <input arnInput placeholder="ada@example.com" required />
+      <p arnFieldHint>We never share it.</p>
+    </arn-field>
+  `,
+  styles: FIELD,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class FieldPreviewComponent {}
 
 @Component({
   selector: 'docs-ripple-preview',

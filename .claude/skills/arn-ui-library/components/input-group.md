@@ -61,7 +61,7 @@ Docs Styling iki tablo kümesini `componentTokenMismatches` ile ayrı doğrular 
 
 - **Odak halkası:** `:has(> .arn-input:focus-visible)` → kenarlık `--arn-ring` + 3px %50 hale + saydam outline (forced-colors). Düğmeye odak grubun halkasını açmaz; düğme kendi halkasını çizer (xs'te grubun dışına 3px taşar).
 - **Hata:** input.css ile aynı birleşim `[aria-invalid='true'], :user-invalid:not([aria-invalid='false'])`; hata + odak %30 destructive hale; hata hover'ı yener.
-- **Kodla reset:** kullanıcı düzenledikten sonra `FormControl.reset()`, signal form modeli `''`, `ngModel` `''` → `:user-invalid` açık kalır, grup kırmızı kalır (üç motor, grup ve yalın input); yalnız native `<form>.reset()` temizler. Docs: `[attr.aria-invalid]` her zaman `'true'` / `'false'` bağlanır; bedeli tarayıcının kendi hata görünümünden vazgeçmek. Sahibi `arn-field` kararında.
+- **Kodla reset:** kullanıcı düzenledikten sonra `FormControl.reset()`, signal form modeli `''`, `ngModel` `''` → `:user-invalid` açık kalır, grup kırmızı kalır (üç motor, grup ve yalın input); yalnız native `<form>.reset()` temizler. Docs: `[attr.aria-invalid]` her zaman `'true'` / `'false'` bağlanır; bedeli tarayıcının kendi hata görünümünden vazgeçmek. `arn-field` içinde çözüldü: `[invalid]` ile field `'false'` yazar ([field.md](field.md) §5).
 - **disabled:** grup `opacity: .5` + `not-allowed`; içteki input ve disabled düğme ikinci kez soluklaşmaz. Grup düğmeleri kapatmaz (tüketici). `fieldset[disabled]` izlenir.
 - **readonly:** zemin `--arn-muted`, addon `--arn-foreground`. Hover yok (disabled/readonly).
 - **Loading sözleşmesi:** girdi yok. Input `aria-busy="true"` (disabled değil), `<svg class="arn-input-group-spinner" aria-hidden="true">`, sonuç her zaman DOM'da duran `role="status"` ile.
@@ -72,6 +72,8 @@ Docs Styling iki tablo kümesini `componentTokenMismatches` ile ayrı doğrular 
 ## 6. Form uyumu
 
 Grup form kontrolü değil; içteki native input dört yolda çalışır (spec'te kısa smoke: değer gidiş-dönüş + disabled). Kodla reset sınırı §5.
+
+**`arn-field` içinde:** içteki input field'a DI ile kaydolur (grup kodu değişmedi); `label for` içteki input'u gösterir. Grup `role` / `aria-*` almaz; ikon `aria-hidden`, düğme kendi adıyla ayrı Tab durağı, açıklamaya girmez. Metin addon'u hiçbir şeye bağlanmaz: anlamı etikete ya da ipucuna yazılır ([field.md](field.md) §5).
 
 ## 7. Kısıtlar ve kararlar
 
@@ -98,4 +100,4 @@ Grup form kontrolü değil; içteki native input dört yolda çalışır (spec't
 
 - Kod: `projects/ui/input-group/src/`
 - Doküman sayfası: `/input-group` (`projects/docs/src/app/pages/input-group/`, 10 örnek)
-- İlgili: [input.md](input.md), [button.md](button.md), `arn-field` (ROADMAP Faz 4)
+- İlgili: [input.md](input.md), [button.md](button.md), [field.md](field.md)

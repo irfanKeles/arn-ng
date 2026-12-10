@@ -1,3 +1,4 @@
+import rootReadme from '../../../../../../README.md?source' with { loader: 'text' };
 import readme from '../../../../../ui/README.md?source' with { loader: 'text' };
 import { PLAIN_RECIPE } from './css-layers.data';
 import {
@@ -103,7 +104,7 @@ describe('projects/ui/README.md', () => {
       (match) => match[1],
     );
 
-    expect(imported.length).toBe(7);
+    expect(imported.length).toBe(8);
     expect(listed.sort()).toEqual([...imported, '@arn-ng/ui/theme.css'].sort());
   });
 
@@ -122,5 +123,21 @@ describe('projects/ui/README.md', () => {
 
     expect(license).toContain('`LICENSE`');
     expect(license).toContain('`THIRD_PARTY_NOTICES.md`');
+  });
+});
+
+/** The root README.md lists the folders of projects/ui: the same entry points, by folder name. */
+describe('README.md (repository root)', () => {
+  it('lists, as projects/ui folders, exactly the entry points the Installation page imports', () => {
+    const text = rootReadme.replace(/\s+/g, ' ');
+    const list = /one secondary entry point per folder \(([^)]*)\)/.exec(text)?.[1] ?? '';
+    const folders = Array.from(
+      list.matchAll(/`([^`]+)`/g),
+      (match) => `@arn-ng/ui/${match[1] ?? ''}`,
+    );
+    const imported = Array.from(IMPORT_CODE.matchAll(/from '([^']+)'/g), (match) => match[1]);
+
+    expect(folders.length).toBeGreaterThan(0);
+    expect(folders.sort()).toEqual(imported.sort());
   });
 });
