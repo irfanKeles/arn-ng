@@ -89,7 +89,7 @@ describe('OverviewPageComponent', () => {
     expect(section.textContent).not.toContain('Components come next');
   });
 
-  it('lists the input and the input group with their entry points', () => {
+  it('lists the input, the input group and the field with their entry points', () => {
     const section = query(create(), 'docs-section:has(#what-exists-today)');
     const titles = Array.from(section.querySelectorAll('li > strong')).map((title) =>
       title.textContent.trim(),
@@ -99,6 +99,8 @@ describe('OverviewPageComponent', () => {
     expect(titles).toContain('Input group.');
     expect(section.textContent).toContain('in @arn-ng/ui/input.');
     expect(section.textContent).toContain('in @arn-ng/ui/input-group.');
+    expect(titles).toContain('Field.');
+    expect(section.textContent).toContain('in @arn-ng/ui/field.');
   });
 
   it('says the configuration also sets per-component defaults', () => {

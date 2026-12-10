@@ -112,7 +112,9 @@
     <code>aria-invalid="true"</code>, or once the browser's <code>:user-invalid</code> matches;
     <code>aria-invalid="false"</code> keeps the normal look. Bind
     <code>[attr.aria-invalid]</code> to <code>'true'</code> or <code>'false'</code>, never leave it
-    out, as the example does.
+    out, as the example does. Inside a <a routerLink="/field">field</a>, bind
+    <code>[invalid]</code> on the field instead: it writes <code>aria-invalid</code> on the input
+    and links the label and the error.
   </p>
 
   <docs-example [html]="invalid.html" [ts]="invalid.ts" [css]="invalid.css">

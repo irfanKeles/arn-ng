@@ -91,12 +91,13 @@
 
 <docs-section sectionId="label-hint-and-error" heading="Label, hint and error">
   <p>
-    The library has no field wrapper yet; the markup below is all that is needed. Every field has a
-    <code>&lt;label for&gt;</code> (a placeholder is not a label). A hint is linked with
-    <code>aria-describedby</code>. An error takes the place of the hint, under the same
-    <code>aria-describedby</code>, with <code>aria-invalid="true"</code> on the field. The red
-    <code>*</code> is decoration, hidden with <code>aria-hidden="true"</code>: the
-    <code>required</code> attribute is what tells assistive technology.
+    <a routerLink="/field">Field</a> links a label, hints and errors to the input for you. Without
+    it, the markup below is all that is needed. Every field has a <code>&lt;label for&gt;</code> (a
+    placeholder is not a label). A hint is linked with <code>aria-describedby</code>. An error takes
+    the place of the hint, under the same <code>aria-describedby</code>, with
+    <code>aria-invalid="true"</code> on the field. The red <code>*</code> is decoration, hidden with
+    <code>aria-hidden="true"</code>: the <code>required</code> attribute is what tells assistive
+    technology.
   </p>
   <p>
     Every field needs a name. The simplest is a <code>&lt;label for&gt;</code> with a matching

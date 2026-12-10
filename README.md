@@ -9,7 +9,7 @@ Using the library: [`projects/ui/README.md`](projects/ui/README.md), the page np
 ## Repository
 
 - `projects/ui`: the library, one secondary entry point per folder (`core`, `button`, `badge`,
-  `input`, `input-group`, `ripple`, `locales/tr`) and `theme.css`
+  `input`, `input-group`, `field`, `ripple`, `locales/tr`) and `theme.css`
 - `projects/docs`: the documentation site, built against the library the way an application uses it
 - [`ROADMAP.md`](ROADMAP.md): phases, what is done and what comes next
 
