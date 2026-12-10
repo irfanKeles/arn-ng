@@ -15,6 +15,32 @@ export type ArnOverlayPreset = 'modal' | 'popover' | 'dropdown' | 'tooltip';
  */
 export type ArnOverlayState = 'open' | 'closing' | 'closed';
 
+/**
+ * Why an overlay closed. It comes from the path that started the closing; the first one wins.
+ *
+ * - `close`: `ArnOverlayRef.close()`, from the code or the content. Waits for the exit animation.
+ * - `escape`: Escape without a modifier key. Waits for the exit animation.
+ * - `outside`: a click outside the panel; for `modal`, a click on the backdrop. Waits for the
+ *   exit animation.
+ * - `navigation`: a browser history navigation (back / forward) or a fragment change
+ *   (`location.hash`), read through Angular's `Location`. Removed at once. A forward router navigation (`routerLink`,
+ *   `router.navigate()`) does not produce it: when the opener is in the route it goes away and the
+ *   reason is `opener-destroyed`; when it is in the shell the overlay stays open.
+ * - `opener-destroyed`: the component whose injector opened the overlay was destroyed, or the
+ *   content's view was destroyed from outside (a template opened with another component's
+ *   `ViewContainerRef`). Removed at once.
+ */
+export type ArnOverlayCloseReason =
+  'close' | 'escape' | 'outside' | 'navigation' | 'opener-destroyed';
+
+/**
+ * What `ArnOverlayRef.closed` resolves with. `result` is only there when the overlay was closed
+ * with `close(result)`; every other reason carries no result.
+ */
+export type ArnOverlayClosed<R> =
+  | { readonly reason: 'close'; readonly result?: R }
+  | { readonly reason: Exclude<ArnOverlayCloseReason, 'close'>; readonly result?: undefined };
+
 /** Side of the origin the overlay is placed on. `start` / `end` follow the text direction. */
 export type ArnOverlaySide = 'top' | 'bottom' | 'start' | 'end';
 

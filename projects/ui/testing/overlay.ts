@@ -145,6 +145,67 @@ export function at<T>(items: readonly T[], index: number): T {
   return item;
 }
 
+/** The test frame's window, read the way `pressEscape()` reads the document. */
+function view(): Window {
+  const frame = overlayContainer().ownerDocument.defaultView;
+
+  if (!frame) {
+    throw new Error('No window: the overlay history helpers need a browser.');
+  }
+
+  return frame;
+}
+
+/** The URL now, to give back to `restoreUrl()`. */
+export function currentUrl(): string {
+  return view().location.href;
+}
+
+/** Resolves on the next `type` event on the window, after Angular's own listeners have run. */
+function nextWindowEvent(type: 'popstate' | 'hashchange'): Promise<void> {
+  return new Promise((resolve) => {
+    view().addEventListener(
+      type,
+      () => {
+        resolve();
+      },
+      { once: true },
+    );
+  });
+}
+
+/**
+ * Real browser history: adds an entry for the same URL, then goes back to the previous one. The
+ * browser fires `popstate`, which Angular's `Location` reads.
+ */
+export async function goBack(): Promise<void> {
+  history.pushState(history.state, '', currentUrl());
+
+  const popped = nextWindowEvent('popstate');
+
+  history.back();
+  await popped;
+}
+
+let hashes = 0;
+
+/**
+ * Real browser history: moves to a new fragment of the page, as a link to `#…` would. Restore the
+ * URL afterwards with `restoreUrl()`.
+ */
+export async function changeHash(): Promise<void> {
+  const changed = nextWindowEvent('hashchange');
+
+  hashes += 1;
+  view().location.hash = `arn-test-${String(hashes)}`;
+  await changed;
+}
+
+/** Puts the URL back as it was, without a new history entry or a navigation event. */
+export function restoreUrl(href: string): void {
+  history.replaceState(history.state, '', href);
+}
+
 export function pressEscape(): void {
   overlayContainer().ownerDocument.body.dispatchEvent(
     new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),

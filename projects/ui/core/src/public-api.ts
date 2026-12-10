@@ -42,6 +42,8 @@ export { ArnOverlayRef } from './overlay/overlay-ref';
 export { ArnOverlayService } from './overlay/overlay.service';
 export type {
   ArnOverlayAlign,
+  ArnOverlayClosed,
+  ArnOverlayCloseReason,
   ArnOverlayConfig,
   ArnOverlayLayer,
   ArnOverlayPreset,

@@ -7,7 +7,7 @@ import {
   type PositionStrategy,
 } from '@angular/cdk/overlay';
 import { ComponentPortal, TemplatePortal } from '@angular/cdk/portal';
-import { isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser, Location } from '@angular/common';
 import {
   DestroyRef,
   ElementRef,
@@ -65,7 +65,7 @@ interface ConnectedPositioning {
  *   origin: this.trigger(),
  *   viewContainerRef: this.viewContainerRef,
  * });
- * const result = await ref.closed;
+ * const { reason, result } = await ref.closed;
  */
 @Injectable({ providedIn: 'root' })
 export class ArnOverlayService {
@@ -74,6 +74,7 @@ export class ArnOverlayService {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly focusTraps = inject(FocusTrapFactory);
   private readonly reducedMotion = inject(ARN_REDUCED_MOTION);
+  private readonly location = inject(Location);
 
   /**
    * Opens `content` in an overlay.
@@ -124,7 +125,8 @@ export class ArnOverlayService {
       ],
       panelClass: ['arn-overlay-pane', `arn-overlay-pane-${layer}`],
       direction: directionality,
-      disposeOnNavigation: true,
+      // Navigation is watched below through Location, so that it closes with its own reason
+      disposeOnNavigation: false,
       // CDK 21+ renders overlays in the browser top layer (popover="manual") by default, where
       // z-index has no effect. The --arn-z-* layer contract (theme.css) needs the overlay container.
       usePopover: false,
@@ -175,9 +177,13 @@ export class ArnOverlayService {
 
     const interactions = this.listenForDismissal(overlayRef, ref, config, preset, origin);
     const tracking: Unsubscribable[] = [
-      // CDK took the overlay away by itself (navigation, the template's view was destroyed)
+      // Back / forward and fragment changes, as CDK's disposeOnNavigation would
+      this.location.subscribe(() => {
+        ref.destroy('navigation');
+      }),
+      // CDK took the overlay away by itself: the content's view was destroyed from outside
       overlayRef.detachments().subscribe(() => {
-        ref.destroy();
+        ref.destroy('opener-destroyed');
       }),
       directionality.change.subscribe(() => {
         overlayRef.setDirection(directionality);
@@ -214,7 +220,7 @@ export class ArnOverlayService {
     }
 
     const stopWatchingOpener = config.injector.get(DestroyRef).onDestroy(() => {
-      ref.destroy();
+      ref.destroy('opener-destroyed');
     });
     let restoreFocus = false;
 
@@ -293,7 +299,7 @@ export class ArnOverlayService {
   /** Escape and outside click. Nothing is subscribed when both are off (tooltip). */
   private listenForDismissal(
     overlayRef: OverlayRef,
-    ref: { close(): void },
+    ref: Pick<OverlayRefImpl<unknown>, 'closeWith'>,
     config: ArnOverlayConfig,
     preset: OverlayPreset,
     origin: HTMLElement | undefined,
@@ -307,7 +313,7 @@ export class ArnOverlayService {
 
           if (event.key === 'Escape' && !modified) {
             event.preventDefault();
-            ref.close();
+            ref.closeWith('escape');
           }
         }),
       );
@@ -317,14 +323,14 @@ export class ArnOverlayService {
       subscriptions.push(
         preset.backdrop
           ? overlayRef.backdropClick().subscribe(() => {
-              ref.close();
+              ref.closeWith('outside');
             })
           : overlayRef.outsidePointerEvents().subscribe((event) => {
               const target = event.composedPath()[0] ?? event.target;
 
               // A click on the origin is left to the component (it toggles the overlay)
               if (!(origin && target instanceof Node && origin.contains(target))) {
-                ref.close();
+                ref.closeWith('outside');
               }
             }),
       );
