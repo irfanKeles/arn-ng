@@ -13,6 +13,9 @@ export { devWarn as ɵdevWarn } from './config/dev-mode';
 export { disabledLink as ɵdisabledLink } from './a11y/disabled-link';
 /** Internal, like ɵdevWarn: how ArnButton, ArnBadge, ArnInput and ArnInputGroup read their defaults. */
 export { injectArnDefault as ɵinjectArnDefault } from './config/inject-arn-config';
+/** Internal, like ɵdevWarn: how a form control (ArnInput) finds the arn-field around it. */
+export { ARN_FIELD as ɵARN_FIELD } from './forms/field-host';
+export type { FieldHost as ɵArnFieldHost } from './forms/field-host';
 export { ArnConfigService } from './config/config.service';
 export type {
   ArnBadgeVariant,

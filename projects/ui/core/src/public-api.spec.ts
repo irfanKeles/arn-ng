@@ -9,6 +9,6 @@ describe('@arn-ng/ui/core public API', () => {
       Object.keys(core)
         .filter((name) => name.startsWith('ɵ'))
         .sort(),
-    ).toEqual(['ɵdevWarn', 'ɵdisabledLink', 'ɵinjectArnDefault']);
+    ).toEqual(['ɵARN_FIELD', 'ɵdevWarn', 'ɵdisabledLink', 'ɵinjectArnDefault']);
   });
 });

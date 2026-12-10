@@ -1,0 +1,63 @@
+/*
+ * ArnField (arn-field) and its parts: .arn-field-label (label[arnFieldLabel]), .arn-field-required
+ * (the decorative * in the label), .arn-field-hint ([arnFieldHint]) and .arn-field-error
+ * ([arnFieldError]). Unencapsulated. The part classes and the data-invalid / data-disabled /
+ * data-required attributes of the host are the styling contract (parts contract v1, decisions
+ * 2026-12, "ArnField uygulaması"); behavior does not depend on them.
+ *
+ * In @layer arn.components (decisions 2026-12, "Cascade katmanları"); every selector in :where()
+ * (zero specificity). The field styles no element of another component: the control's error look
+ * comes from aria-invalid, which the field writes.
+ *
+ * Component tokens (--arn-field-*) are NOT defined here: each property reads its token with the
+ * library value as the fallback (the ArnButton model, decisions 2026-11).
+ *
+ * The label keeps its color on an error (a departure from shadcn/ui, whose label turns red): the
+ * control's border and the error text say it, and color alone carries no meaning.
+ */
+
+@layer arn.components {
+  /* One column that may shrink below its content (a long word wraps instead of widening it) */
+  :where(.arn-field) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--arn-field-gap, calc(var(--arn-spacing) * 2));
+    min-inline-size: 0;
+  }
+
+  :where(.arn-field-label, .arn-field-hint, .arn-field-error) {
+    overflow-wrap: anywhere;
+  }
+
+  :where(.arn-field-label) {
+    justify-self: start;
+    color: var(--arn-field-label-color, var(--arn-foreground));
+    font-size: var(--arn-field-label-font-size, var(--arn-text-sm));
+    font-weight: var(--arn-field-label-font-weight, var(--arn-font-weight-medium));
+    line-height: var(--arn-text-sm-line-height);
+  }
+
+  :where(.arn-field-required) {
+    margin-inline-start: calc(var(--arn-spacing) * 0.5);
+    color: var(--arn-field-required-color, var(--arn-destructive));
+  }
+
+  :where(.arn-field-hint, .arn-field-error) {
+    margin: 0;
+    font-size: var(--arn-field-hint-font-size, var(--arn-text-sm));
+    line-height: var(--arn-text-sm-line-height);
+  }
+
+  :where(.arn-field-hint) {
+    color: var(--arn-field-hint-color, var(--arn-muted-foreground));
+  }
+
+  :where(.arn-field-error) {
+    color: var(--arn-field-error-color, var(--arn-destructive));
+  }
+
+  :where(.arn-field[data-disabled] .arn-field-label) {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
