@@ -24,6 +24,7 @@ Esc/dışa tıklama ve kapanma zamanlaması bileşende YAZILMAZ. Animasyon yaln�
   :host-context([data-state='open']) / ([data-state='closed']), yön için [data-side] / [data-align];
   prefers-reduced-motion'da animasyonu kapat (servis o durumda beklemeden kaldırır).
 role ve aria-* bileşenin kendi elemanına yazılır (servis yazmaz). İçerik kendini inject(ArnOverlayRef).close(sonuç) ile kapatır.
+Kapanış ref.closed'tan { reason, result } olarak okunur (overlay-close.md); neden DOM'dan çıkarılmaz.
 -->
 
 ## 3. Token'lar

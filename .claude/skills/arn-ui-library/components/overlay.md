@@ -12,16 +12,16 @@
 | Sınıf adları | `ArnOverlayService`, `ArnOverlayRef` (abstract, DI token'ı); iç: `OverlayRefImpl` |
 | Dosya yolları | `projects/ui/core/src/overlay/`, `projects/ui/theme.css`, test yardımcıları `projects/ui/testing/overlay.ts` |
 
-Dışa açılanlar: `ArnOverlayService`, `ArnOverlayRef`, tipler `ArnOverlayConfig`, `ArnOverlayLayer`, `ArnOverlayPreset`, `ArnOverlayState`, `ArnOverlaySide`, `ArnOverlayAlign`. CDK tipleri ve iç token'lar (`ARN_REDUCED_MOTION`) dışa AÇILMAZ.
+Dışa açılanlar: `ArnOverlayService`, `ArnOverlayRef`, tipler `ArnOverlayConfig`, `ArnOverlayLayer`, `ArnOverlayPreset`, `ArnOverlayState`, `ArnOverlaySide`, `ArnOverlayAlign`, `ArnOverlayClosed`, `ArnOverlayCloseReason`. CDK tipleri ve iç token'lar (`ARN_REDUCED_MOTION`) dışa AÇILMAZ.
 
 ```ts
 const ref = this.overlay.open<string>(this.panel(), {
   preset: 'popover', injector: this.injector, origin: this.trigger(), viewContainerRef: this.vcr,
 });
-const result = await ref.closed;      // içerik: inject(ArnOverlayRef).close('x')
+const { reason, result } = await ref.closed; // içerik: inject(ArnOverlayRef).close('x')
 ```
 
-`ArnOverlayRef`: `state` (signal: `open` → `closing` → `closed`), `closed` (`Promise<R | undefined>`), `close(result?)`, `updatePosition()`.
+`ArnOverlayRef`: `state` (signal: `open` → `closing` → `closed`), `closed` (`Promise<ArnOverlayClosed<R>>`, nedenler [overlay-close.md](overlay-close.md)), `close(result?)`, `updatePosition()`.
 
 ### `ArnOverlayConfig`
 
@@ -53,8 +53,8 @@ const result = await ref.closed;      // içerik: inject(ArnOverlayRef).close('x
 
   Kaynak eleman: `origin`, yoksa açanın `ElementRef`'i. Eşleşen `<html>` ise YAZILMAZ (pane zaten miras alır, `applyToDocument` değişimini kendiliğinden izler). DOM'dan okunduğu için `[arnConfig]`, elle yazılmış `class="dark"` ve üst overlay'in pane'i aynı yoldan çalışır.
 - **İç içe z-index:** kaynak eleman başka bir `.arn-overlay-host` içindeyse ve üstün hesaplanmış z-index'i daha büyükse, host ve backdrop'a satır içi z-index olarak üstün değeri yazılır (dialog içindeki dropdown). Eşit değer + DOM sırası üstte tutar.
-- **Kapanma** (`overlay-ref.ts`, `overlay.motion.ts`): `close()` → `closing`; Esc/dışa tıklama abonelikleri bırakılır; pane ve backdrop `data-state="closed"`; `detachBackdrop()`; çıkış beklenir; sonra odak kararı, abonelikler, `dispose()`, odağı geri verme, `closed` çözülür. Çıkış: `data-state` değişiminden önce ve sonra `pane.getAnimations({ subtree: true })`; yalnız YENİ ve sonlu olanlar beklenir (`allSettled(finished)` + en uzun süre + 50 ms yedek zamanlayıcı). Liste boşsa, `prefers-reduced-motion` varsa ya da API yoksa (SSR) kaldırma SENKRONDUR.
-- **Dış kapanma:** CDK `detachments()` (navigasyon, şablon view'ı yok oldu) ve açanın `DestroyRef`'i → animasyonsuz `destroy()`.
+- **Kapanma** (`overlay-ref.ts`, `overlay.motion.ts`; yollar ve nedenler [overlay-close.md](overlay-close.md)): `close()` / Esc / dışa tıklama → `closeWith(neden)` → `closing`; Esc/dışa tıklama abonelikleri bırakılır; pane ve backdrop `data-state="closed"`; `detachBackdrop()`; çıkış beklenir; sonra odak kararı, abonelikler, `dispose()`, odağı geri verme, `closed` çözülür. Çıkış: `data-state` değişiminden önce ve sonra `pane.getAnimations({ subtree: true })`; yalnız YENİ ve sonlu olanlar beklenir (`allSettled(finished)` + en uzun süre + 50 ms yedek zamanlayıcı). Liste boşsa, `prefers-reduced-motion` varsa ya da API yoksa (SSR) kaldırma SENKRONDUR.
+- **Dış kapanma:** kendi `Location` aboneliğimiz (geri/ileri; CDK `disposeOnNavigation` kapalı), CDK `detachments()` (içerik view'ı dışarıdan yok oldu) ve açanın `DestroyRef`'i → animasyonsuz `destroy(neden)`.
 
 ## 3. Token'lar
 
@@ -122,14 +122,15 @@ Yok.
 | `overlay.layers.spec.ts` | Hiçbir host `popover` özniteliği taşımaz (top layer yok); katman başına host + backdrop z-index = token; token değişimini izleme; backdrop/panel ve aynı katman sırası; dialog içi dropdown ve modal yükseltme; yüksek katman dokunulmaz |
 | `overlay.inherit.spec.ts` | Bölüm içi/dışı; `theme.css` etkisi; component ve template içerikte `injectArnConfig` + `Directionality`; origin'siz modal; `<html>` yazılmaz; elle `.dark` / `.light`; iç içe; canlı yön ve `size`; anlık görüntü sınırı |
 | `overlay.presets.spec.ts` | Modal: ortalama, odak, tuzak, geri verme, kaydırma kilidi, Esc, backdrop, axe. Popover/dropdown: konum, RTL `start` / `end`, çevirme + `data-side`, dışa tıklama, Esc sırası. Tooltip: odak ve abonelik yok. Hatalı kullanım |
-| `overlay.close.spec.ts` | Animasyonsuz senkron; animasyon, transition ve alt eleman animasyonu beklenir; reduced-motion; sonsuz animasyon; çift `close`; sonuç; açan yok olunca |
+| `overlay.close.spec.ts` | Animasyonsuz senkron; animasyon, transition ve alt eleman animasyonu beklenir; reduced-motion; sonsuz animasyon |
+| `overlay.reason.spec.ts`, `overlay.types.spec.ts` | Her neden, ilk gelen kazanır, `Location` aboneliğinin bırakılması, tip kilidi ([overlay-close.md](overlay-close.md) §Testler) |
 | `testing/theme.spec.ts` | Token değerleri; tek sınıf etkisiz |
 
-Boşluklar: SSR'da çalıştırma yok; `disposeOnNavigation` yolu sınanmadı; gerçek bileşenle sınama Faz 4.
+Boşluklar: SSR'da çalıştırma yok; gerçek bileşenle sınama Faz 4.
 
 ## 9. Bağlantılar
 
 - Kod: `projects/ui/core/src/overlay/` (`usePopover: false`: `overlay.service.ts`, spec: `overlay.layers.spec.ts`), `projects/ui/theme.css`
-- İlgili: [tokens.md](tokens.md), [config.md](config.md), [config-direction.md](config-direction.md)
+- İlgili: [overlay-close.md](overlay-close.md) (kapanış nedeni), [tokens.md](tokens.md), [config.md](config.md), [config-direction.md](config-direction.md)
 - CDK kaynağı: `src/cdk/overlay/overlay.ts`, `overlay-ref.ts`, `position/flexible-connected-position-strategy.ts`, `src/cdk/a11y/focus-trap/` (yazılırken 19.2.x okundu); kurulu 22.2.7 paketinde `fesm2022/_overlay-module-chunk.mjs`
 - Doküman sayfası: yok (overlay kullanan ilk bileşenle, Faz 4)
