@@ -18,7 +18,8 @@
 - **Neden `@Component`:** stil `styleUrl` + `ViewEncapsulation.None` ile taşınır (ArnButton deseni). `@Directive` `styleUrl` almaz (`TS2353`, ölçüldü). Native eleman kalır: `type`, `name`, `autocomplete`, `required`, `aria-*` ve form direktifleri kendiliğinden çalışır.
 - **Şablon `<ng-content />`:** boş şablonlu `@Component` `<textarea>` statik içeriğini siler (ölçüldü, üç motor). `<ng-content />` korur; üç motorda ölçüldü ve kilitli: statik içerik, çok satırlı içerik, `[value]` bağlaması, açılış etiketinden hemen sonraki satır sonu (yalın `<textarea>` gibi atılır), `{{ }}` interpolasyonu (yalın `<textarea>` gibi görünür ve sinyali izler; `value` ve `defaultValue` ikisinde aynı). `<input>` çocuk düğüm almaz.
 - **Config:** `ɵinjectArnDefault('input', 'size', this.inputSize)` → `data-size`; girdi > `defaults.input.size` > global `size` > `md` ([config-defaults.md](config-defaults.md)). Girdi adı `inputSize`: `size` yerel özniteliği gölgeler (`size="20"` `TS2322`, `size="xs"` DOM'da geçersiz öznitelik bırakır). `inputSize` yerel `size`'ı bozmaz (spec: `input.size === 20`).
-- **Yok:** `required` input'u (bağlamayı yutar, native öznitelik düşmez); `NgControl` enjeksiyonu; `aria-invalid` yazımı; CDK parçası; `hostDirectives`. Girdi listesi yalnız `inputSize` (spec `reflectComponentType`).
+- **Field kaydı:** constructor'da `inject(ɵARN_FIELD, { optional: true })`; field varsa elemanını kaydeder (`DestroyRef`'te çıkar). id, `aria-describedby` ve `aria-invalid`'i field yazar ([field.md](field.md)); field yoksa hiçbir şey yazılmaz.
+- **Yok:** `required` input'u (bağlamayı yutar, native öznitelik düşmez); `NgControl` enjeksiyonu; kendi `aria-invalid` yazımı; CDK parçası; `hostDirectives`. Girdi listesi yalnız `inputSize` (spec `reflectComponentType`).
 - **FESM:** `@angular/core` ve `@arn-ng/ui/core` import eder; `@angular/forms` import'u YOK. Peer `@angular/forms ^22.2.5` yine de bildirilir (form direktifleriyle kullanım için tasarlandı; karar).
 
 ## 3. Token'lar
@@ -56,8 +57,8 @@ Token'sız sabitler: `box-sizing: border-box`, `inline-size: 100%`, `min-inline-
 | Tab / Shift+Tab | Odak (native); disabled atlanır |
 
 - **Odak:** `:focus-visible` kenarlık `--arn-ring` + 3px %50 hale + saydam outline. Metin input'unda `:focus-visible` fareyle ve `focus()` ile de eşleşir (üç motorda ölçüldü).
-- **Hata görünümü:** `[aria-invalid=true], :user-invalid:not([aria-invalid=false])`. Birleşim üç motorda ölçüldü (spec): `aria-invalid="true"` → kırmızı; `required` + yaz+sil+blur → kırmızı; aynısı `aria-invalid="false"` ile → normal; yalnız focus+blur → `:user-invalid` yok, normal; hata + odak → kırmızı kenarlık + %30 kırmızı hale; hata + hover → kırmızı kalır. `ng-*` sınıflarına dayanmaz. `aria-invalid`'i arnInput yazmaz; tüketicinin statik ve bağlı değeri korunur (spec). Sahibi `arn-field` planında.
-- **Kodla reset sonrası `:user-invalid`** (input-group PR'ında üç motorda ölçüldü, `input-group.spec.ts`, yalın input dahil): kullanıcı düzenledikten sonra `FormControl.reset()`, signal form modeli `''` ya da `ngModel` `''` → `:user-invalid` açık kalır, alan kırmızı kalır (`reset()` pristine/untouched yapsa da); yalnız native `<form>.reset()` temizler. Docs `[attr.aria-invalid]`'i `'true'` / `'false'` bağlar (`null` değil, forms örneği); bedeli tarayıcının kendi hata görünümünden vazgeçmek. Kodla reset sonrası `:user-invalid`; `aria-invalid` sahibi karara bağlanırken çöz (ROADMAP `arn-field`).
+- **Hata görünümü:** `[aria-invalid=true], :user-invalid:not([aria-invalid=false])`. Birleşim üç motorda ölçüldü (spec): `aria-invalid="true"` → kırmızı; `required` + yaz+sil+blur → kırmızı; aynısı `aria-invalid="false"` ile → normal; yalnız focus+blur → `:user-invalid` yok, normal; hata + odak → kırmızı kenarlık + %30 kırmızı hale; hata + hover → kırmızı kalır. `ng-*` sınıflarına dayanmaz. `aria-invalid`'i arnInput yazmaz; tüketicinin statik ve bağlı değeri korunur (spec). Field içinde sahibi field (`[invalid]`, [field.md](field.md)).
+- **Kodla reset sonrası `:user-invalid`** (input-group PR'ında üç motorda ölçüldü, `input-group.spec.ts`, yalın input dahil): kullanıcı düzenledikten sonra `FormControl.reset()`, signal form modeli `''` ya da `ngModel` `''` → `:user-invalid` açık kalır, alan kırmızı kalır (`reset()` pristine/untouched yapsa da); yalnız native `<form>.reset()` temizler. Docs `[attr.aria-invalid]`'i `'true'` / `'false'` bağlar (`null` değil, forms örneği); bedeli tarayıcının kendi hata görünümünden vazgeçmek. Field içinde çözüldü: `[invalid]` verilince reset sonrası `'false'` yazılır ([field.md](field.md) §5); yalın input'ta sınır sürer.
 - **disabled / readonly:** native öznitelikler; `fieldset[disabled]` içinde de disabled stili; formdan gelen disabled native `disabled` yazar (dört yolda, spec).
 - **Placeholder ve yüzen etiket:** "boş mu" yalnız CSS ile (`:placeholder-shown`, `placeholder=" "`); `input` olayı programatik yazımı kaçırır (ölçüldü).
 - **Autofill:** `:autofill` / `:-webkit-autofill` kuralı bu PR'da YOK (`arn-field` yüzen etiketiyle gelir). Gerçek autofill davranışı ÖLÇÜLMEDİ.
@@ -74,7 +75,7 @@ Yerel eleman: CVA / FVC uygulanmaz, Angular'ın `DefaultValueAccessor`'ı kullan
 
 - `aria-invalid` host bağlaması reddedildi: tüketicinin statik değerini ve bağlamasını ilk render'da ezer, `null` statik özniteliği siler (ölçüldü).
 - `required` input'u reddedildi: `[required]` bağlaması native özniteliğe ulaşmaz (ölçüldü).
-- `NgControl` enjekte edilmez: FESM'e `@angular/forms` import'u koyar (ölçüldü). Dört yolda okunabildiği ölçüldü; `arn-field` için karar orada.
+- `NgControl` enjekte edilmez: FESM'e `@angular/forms` import'u koyar (ölçüldü). Dört yolda okunabildiği ölçüldü; `arn-field` şimdilik okumaz (`[invalid]`, decisions 2026-12 "ArnField uygulaması"), NgControl + `showErrorsOn` ayrı karar (ROADMAP).
 - Tam genişlik (`inline-size: 100%`) karar; daraltmak tüketicinin sınıfı.
 - Docs aramasında `#ref` bileşen örneğine çözülür: `viewChild(..., { read: ElementRef })` gerekir (bulundu).
 - Reddedilen: `<arn-input>` elemanı (ArnButton ile aynı gerekçe).
@@ -92,4 +93,4 @@ Yerel eleman: CVA / FVC uygulanmaz, Angular'ın `DefaultValueAccessor`'ı kullan
 
 - Kod: `projects/ui/input/src/`, `projects/ui/theme.css`, `scripts/check-dist-peers.mjs`
 - Doküman sayfası: `/input` (`projects/docs/src/app/pages/input/`); docs araması `shell/sidebar/`
-- İlgili: [input-group.md](input-group.md) (`/input-group`), `arn-field` (ROADMAP Faz 4)
+- İlgili: [input-group.md](input-group.md) (`/input-group`), [field.md](field.md) (`/field`)
