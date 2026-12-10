@@ -1,0 +1,21 @@
+<div class="field-stack">
+  <!-- The label points at the input inside the group; the addon is not read with it, so the
+       hint says what it means -->
+  <arn-field>
+    <label arnFieldLabel>Price</label>
+    <arn-input-group>
+      <input arnInput inputmode="decimal" autocomplete="off" required />
+      <span>TRY</span>
+    </arn-input-group>
+    <p arnFieldHint>In Turkish lira (TRY), without a thousands separator.</p>
+  </arn-field>
+
+  <arn-field>
+    <label arnFieldLabel>Website</label>
+    <arn-input-group>
+      <span>https://</span>
+      <input arnInput autocomplete="url" value="example.com" />
+    </arn-input-group>
+    <p arnFieldHint>The address without https://, which is added for you.</p>
+  </arn-field>
+</div>

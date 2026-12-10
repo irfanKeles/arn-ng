@@ -1,0 +1,7 @@
+/* Layout of the preview only; the field and its parts need no CSS of their own */
+.field-stack {
+  display: grid;
+  gap: calc(var(--arn-spacing) * 6);
+  inline-size: 20rem;
+  max-inline-size: 100%;
+}

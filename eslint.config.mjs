@@ -162,6 +162,13 @@ export default tseslint.config(
     extends: [...angular.configs.templateRecommended, ...angular.configs.templateAccessibility],
     rules: {
       '@angular-eslint/template/prefer-control-flow': 'error',
+      // label[arnFieldLabel] is linked by arn-field (it writes the label's for), not by a for in the
+      // template: the attribute counts as the link. The rule stays on (decisions 2026-12,
+      // "ArnField uygulaması").
+      '@angular-eslint/template/label-has-associated-control': [
+        'error',
+        { labelComponents: [{ selector: 'label', inputs: ['for', 'htmlFor', 'arnFieldLabel'] }] },
+      ],
     },
   },
 );

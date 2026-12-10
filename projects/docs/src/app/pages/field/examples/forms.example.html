@@ -1,0 +1,12 @@
+<div class="field-stack">
+  <arn-field [invalid]="showError()">
+    <label arnFieldLabel>Full name</label>
+    <!-- required() in the schema writes the native required: the * shows -->
+    <input arnInput autocomplete="name" [formField]="profile.name" />
+    @if (showError()) {
+      <p arnFieldError>Enter your full name.</p>
+    } @else {
+      <p arnFieldHint>As it appears on your invoices.</p>
+    }
+  </arn-field>
+</div>
