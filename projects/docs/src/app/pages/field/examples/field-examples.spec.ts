@@ -94,7 +94,9 @@ describe('Field examples', () => {
   });
 
   describe('errors: a change by code, with no template event', () => {
-    // OnPush: the view refreshes because the form directive's status classes read the control's
+    // OnPush, two mechanisms. aria-invalid: the field follows the control's public events itself
+    // (projects/ui/field/src/field.form-state.spec.ts). The error element (@if in the example's
+    // template): the view refreshes because the form directive's status classes read the control's
     // touched and status signals (AbstractControlStatus, @angular/forms 22.2.6). Internal; this
     // test locks it, so a change in Angular shows here first.
     function later(change: () => void): Promise<void> {
