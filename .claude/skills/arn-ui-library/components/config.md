@@ -99,7 +99,7 @@ Yok. Yansıtılan `data-density` ve `.dark` / `.light`, `theme.css`'teki kuralla
 
 ## 6. Form uyumu
 
-`forms.showErrorsOn` yalnızca değeri taşır. Form elemanları Faz 4'te `injectArnConfig().forms` ile okur ([../rules/forms-a11y.md](../rules/forms-a11y.md)).
+`forms.showErrorsOn`'u form elemanları `injectArnConfig().forms` ile okur ([../rules/forms-a11y.md](../rules/forms-a11y.md)). Bugün okuyan: `arn-field` (`[invalid]` verilmezse `aria-invalid`'i türetirken; [field.md](field.md) §6).
 
 ## 7. Kısıtlar ve kararlar
 

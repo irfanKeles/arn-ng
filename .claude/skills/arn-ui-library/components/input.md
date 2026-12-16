@@ -20,7 +20,7 @@
 - **Config:** `ɵinjectArnDefault('input', 'size', this.inputSize)` → `data-size`; girdi > `defaults.input.size` > global `size` > `md` ([config-defaults.md](config-defaults.md)). Girdi adı `inputSize`: `size` yerel özniteliği gölgeler (`size="20"` `TS2322`, `size="xs"` DOM'da geçersiz öznitelik bırakır). `inputSize` yerel `size`'ı bozmaz (spec: `input.size === 20`).
 - **Field kaydı:** constructor'da `inject(ɵARN_FIELD, { optional: true })`; field varsa elemanını kaydeder (`DestroyRef`'te çıkar). id, `aria-describedby` ve `aria-invalid`'i field yazar ([field.md](field.md)); field yoksa hiçbir şey yazılmaz.
 - **Yok:** `required` input'u (bağlamayı yutar, native öznitelik düşmez); `NgControl` enjeksiyonu; kendi `aria-invalid` yazımı; CDK parçası; `hostDirectives`. Girdi listesi yalnız `inputSize` (spec `reflectComponentType`).
-- **FESM:** `@angular/core` ve `@arn-ng/ui/core` import eder; `@angular/forms` import'u YOK. Peer `@angular/forms ^22.2.5` yine de bildirilir (form direktifleriyle kullanım için tasarlandı; karar).
+- **FESM:** `@angular/core` ve `@arn-ng/ui/core` import eder; `@angular/forms` import'u YOK. Peer `@angular/forms ^22.2.5` zorunlu (form direktifleriyle kullanım için tasarlandı; karar). Paketin forms'u import eden entry point'i field.
 
 ## 3. Token'lar
 
@@ -75,7 +75,7 @@ Yerel eleman: CVA / FVC uygulanmaz, Angular'ın `DefaultValueAccessor`'ı kullan
 
 - `aria-invalid` host bağlaması reddedildi: tüketicinin statik değerini ve bağlamasını ilk render'da ezer, `null` statik özniteliği siler (ölçüldü).
 - `required` input'u reddedildi: `[required]` bağlaması native özniteliğe ulaşmaz (ölçüldü).
-- `NgControl` enjekte edilmez: FESM'e `@angular/forms` import'u koyar (ölçüldü). Dört yolda okunabildiği ölçüldü; `arn-field` şimdilik okumaz (`[invalid]`, decisions 2026-12 "ArnField uygulaması"), NgControl + `showErrorsOn` ayrı karar (ROADMAP).
+- `NgControl` enjekte edilmez: FESM'e `@angular/forms` import'u koyar (ölçüldü). Dört yolda okunabildiği ölçüldü. Form durumunu `arn-field` okur (`contentChild(NgControl)`; decisions 2026-12 "ArnField form durumu"); input değişmedi.
 - Tam genişlik (`inline-size: 100%`) karar; daraltmak tüketicinin sınıfı.
 - Docs aramasında `#ref` bileşen örneğine çözülür: `viewChild(..., { read: ElementRef })` gerekir (bulundu).
 - Reddedilen: `<arn-input>` elemanı (ArnButton ile aynı gerekçe).

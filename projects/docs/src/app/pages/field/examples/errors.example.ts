@@ -23,8 +23,9 @@ export class FieldErrorsExampleComponent {
   // The required attribute in the template gives the validation and the native required state
   protected readonly email = new FormControl('', { nonNullable: true });
 
-  // Invalid and touched: reset() makes the control untouched, so the error goes and the field
-  // writes aria-invalid="false", which also turns off the browser's :user-invalid look
+  // Invalid and touched, the field's own timing for aria-invalid: reset() makes the control
+  // untouched, so the error goes and the field writes aria-invalid="false", which also turns off
+  // the browser's :user-invalid look
   protected showError(): boolean {
     return this.email.invalid && this.email.touched;
   }

@@ -67,7 +67,7 @@ export class FieldRegistry implements ɵArnFieldHost {
   readonly required = this.isRequired.asReadonly();
   /** The control is disabled (its own attribute, or a disabled fieldset in the browser). */
   readonly disabled = this.isDisabled.asReadonly();
-  /** `[invalid]` of the field; `undefined` when not given. */
+  /** `[invalid]` of the field, else from its form directive; `undefined` when neither. */
   readonly invalid = computed(() => this.invalidSource()?.());
 
   /** The registered errors when there is one, else the hints; `null` when there is neither. */

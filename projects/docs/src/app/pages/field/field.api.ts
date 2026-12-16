@@ -10,7 +10,7 @@ export const FIELD_INPUTS: readonly DocsApiInput[] = [
     type: 'boolean | undefined',
     default: 'undefined',
     description:
-      "Whether the value is invalid now. true or false is written to aria-invalid on the control, which also sets the error look; false keeps it off after a reset by code. Not given: no aria-invalid is written and the browser's :user-invalid alone shows the error.",
+      "Whether the value is invalid now. true or false is written to aria-invalid on the control, which also sets the error look; false keeps it off after a reset by code. Not given: taken from the control's form directive (invalid and touched, or dirty with forms.showErrorsOn); with no form directive no aria-invalid is written and the browser's :user-invalid alone shows the error.",
   },
 ];
 
@@ -98,7 +98,10 @@ export const FIELD_WRITES: DocsTableView = {
       name: 'aria-invalid',
       cells: [
         { text: 'the control', code: false },
-        { text: 'The field, from [invalid]. Do not write it.', code: false },
+        {
+          text: "The field, from [invalid], else from the control's form directive. Do not write it.",
+          code: false,
+        },
       ],
     },
     {
@@ -155,7 +158,7 @@ export const FIELD_HOOKS: DocsTableView = {
       name: '[data-invalid]',
       cells: [
         { text: 'arn-field', code: true },
-        { text: '[invalid] is true.', code: false },
+        { text: 'The field writes aria-invalid="true" on the control.', code: false },
       ],
     },
     {

@@ -33,12 +33,18 @@
 
 <docs-section sectionId="errors" heading="Errors">
   <p>
-    Bind <code>[invalid]</code> to your form's state, usually invalid and touched, and show the
-    error with <code>&#64;if</code>. While an <code>arnFieldError</code> element is there, the
-    control is described by the errors instead of the hints. <code>[invalid]</code> is written to
-    <code>aria-invalid</code>: <code>"true"</code> gives the error look, <code>"false"</code> the
-    normal one. With <code>[invalid]="true"</code> and no error element, the hints still describe
-    the control: say what is wrong in an error element.
+    With a form directive on the control, the field writes <code>aria-invalid</code> from the
+    control's state: <code>"true"</code> while it is invalid and touched (or dirty, with
+    <code>forms.showErrorsOn</code> in the <a routerLink="/configuration">configuration</a>). A
+    disabled control is never invalid. An error already known shows while another async check is
+    still running (signal forms); with no known error yet, it stays off. <code>"true"</code> gives
+    the error look, <code>"false"</code> the normal one. Bind <code>[invalid]</code> to decide it
+    yourself: a given <code>true</code> or <code>false</code> wins. Show the error with
+    <code>&#64;if</code>; the field shows and hides nothing. While an
+    <code>arnFieldError</code> element is there, the control is described by the errors instead of
+    the hints. With <code>aria-invalid="true"</code>
+    and no error element, the hints still describe the control: say what is wrong in an error
+    element.
   </p>
 
   <docs-example [html]="errors.html" [ts]="errors.ts" [css]="errors.css">
@@ -48,9 +54,9 @@
   <p>
     <strong>A reset by code.</strong> Once the user has edited a required field, the browser keeps
     its <code>:user-invalid</code> state when code empties it; only a native
-    <code>&lt;form&gt;</code> reset clears it. <code>reset()</code> makes the control untouched,
-    your expression turns false and the field writes <code>aria-invalid="false"</code>, which also
-    turns off the browser's error look. Without <code>[invalid]</code> the field writes no
+    <code>&lt;form&gt;</code> reset clears it. <code>reset()</code> makes the control untouched, so
+    the field writes <code>aria-invalid="false"</code>, which also turns off the browser's error
+    look. With no form directive and no <code>[invalid]</code> the field writes no
     <code>aria-invalid</code>, and the browser's <code>:user-invalid</code> alone shows the error,
     as on a bare input.
   </p>
@@ -60,9 +66,10 @@
   <p>
     The control is a native field, so the four form paths of <code>&#64;angular/forms</code> work on
     it: signal forms (<code>[formField]</code>), <code>[formControl]</code>,
-    <code>formControlName</code> and <code>[(ngModel)]</code>. The field reads none of them: you
-    pass the state to <code>[invalid]</code>. With signal forms, <code>required()</code> in the
-    schema writes the native attribute, so the <code>*</code> shows.
+    <code>formControlName</code> and <code>[(ngModel)]</code>. The field reads the state of each, so
+    <code>[invalid]</code> is optional; the examples below give it to show where your own timing
+    goes. With signal forms, <code>required()</code> in the schema writes the native attribute, so
+    the <code>*</code> shows.
   </p>
 
   <docs-code-block [code]="formsCode" language="html" label="The form paths" />

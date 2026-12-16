@@ -11,17 +11,17 @@
 | Tür | element + directive (`ArnField` ve `ArnFieldLabel` `@Component`, hint ve error `@Directive`) |
 | Sınıf adları | CSS `.arn-field`, `.arn-field-label`, `.arn-field-required`, `.arn-field-hint`, `.arn-field-error`; durum `data-invalid`, `data-disabled`, `data-required` (field host'unda) |
 | Kapsam | Tek kontrol (`input[arnInput]`, `textarea[arnInput]`, `arn-input-group` içindeki input) + etiket + ipucu + hata. Etiket modu yalnız A (üstte sabit); B / C / D ve autofill ROADMAP'te |
-| Dosya yolları | `projects/ui/field/src/field.ts`, `field-registry.ts`, `field.css`, `field.spec.ts`, `field.forms.spec.ts`, `field.contrast.spec.ts`, `public-api.spec.ts`; token `projects/ui/core/src/forms/field-host.ts`; kayıt `projects/ui/input/src/input.ts` |
+| Dosya yolları | `projects/ui/field/src/field.ts`, `field-registry.ts`, `field.css`, `field.spec.ts`, `field.forms.spec.ts`, `field.form-state.spec.ts`, `field.contrast.spec.ts`, `public-api.spec.ts`; token `projects/ui/core/src/forms/field-host.ts`; kayıt `projects/ui/input/src/input.ts` |
 
 ## 2. Mimari
 
-- **Kayıt DI ile:** core'da `ɵARN_FIELD` (`InjectionToken<ɵArnFieldHost>`, ɵ allowlist 4 / tavan 4). `ArnInput` constructor'da `inject(ɵARN_FIELD, { optional: true })` alır, `registerControl(element)` çağırır, `DestroyRef`'te `unregisterControl`. Field DOM'da kontrol aramaz (`querySelector`, content query yok). Parçalar da DI ile kaydolur (`addPart` / `removePart`). input-group'un içindeki input aynı yoldan kaydolur (projeksiyonda element injector zinciri; ölçüldü). Field ve input birbirini import etmez.
+- **Kayıt DI ile:** core'da `ɵARN_FIELD` (`InjectionToken<ɵArnFieldHost>`, ɵ allowlist 4 / tavan 4). `ArnInput` constructor'da `inject(ɵARN_FIELD, { optional: true })` alır, `registerControl(element)` çağırır, `DestroyRef`'te `unregisterControl`. Field DOM'da kontrol aramaz (`querySelector` yok; tek content query form durumu için, §6). Parçalar da DI ile kaydolur (`addPart` / `removePart`). input-group'un içindeki input aynı yoldan kaydolur (projeksiyonda element injector zinciri; ölçüldü). Field ve input birbirini import etmez.
 - **`FieldRegistry`:** `ArnField`'ın `providers`'ında, token'a `useExisting`. Signal'ler: kontrol, hint ve error listeleri (belge sırası), `required`, `disabled`, `id`, `invalid`.
 - **Yazım Renderer + `effect` ile:** host binding değil; `[attr.x]` `null` verince tüketicinin statik özniteliğini siler (input.md §7). `write()` yalnız kendi yazdığını kaldırır; `null` iken hiç yazmadığı özniteliğe dokunmaz.
 - **Durum okuma:** `required` (`hasAttribute`) ve `disabled` (`:disabled`, fieldset dahil) kayıtta, `afterNextRender`'da (projeksiyondaki kontrol kayıtta belgeye bağlı değil) ve MutationObserver ile (`required`, `disabled`, `id`, sahip olunan iki öznitelik). Observer production'da da çalışır (durum için); uyarılar yalnız dev modda. Sunucuda observer yok.
 - **id:** kontrolün statik id'si varsa o; yoksa kayıtta bir kez `arn-field-control-<n>` üretilir ve yazılır. Hint / error: kendi statik id'si (`HostAttributeToken('id')`) ya da `arn-field-hint-<n>` / `arn-field-error-<n>`. Sayaç modül düzeyinde (§7).
 - **`ArnFieldLabel`:** şablon `<ng-content />` + `required` iken `<span class="arn-field-required" aria-hidden="true">*</span>`; host `[attr.for]` = kontrol id'si.
-- **FESM:** `@angular/core` + `@arn-ng/ui/core`; `@angular/forms` import'u YOK (`check:peers`).
+- **FESM:** `@angular/core`, `@arn-ng/ui/core` ve `@angular/forms` (yalnız `NgControl`, değer import'u: `contentChild` predicate'i; kütüphanede forms'u import eden tek entry point). Peer `@angular/forms ^22.2.5` zorunlu kalır (`check:peers`). `.d.ts`'te forms yok; `rxjs` yalnız type-only.
 
 ## 3. Token'lar
 
@@ -59,12 +59,12 @@ Token'sız: `display: grid`, `grid-template-columns: minmax(0, 1fr)`, `min-inlin
 | Kontrol `id` | Tüketici verdiyse tüketici, yoksa field | Kayıtta bir kez okunur; sonradan değişirse dev uyarısı, label eski id'de kalır |
 | Label `for` | Field | Statik `for` dev uyarısı |
 | `aria-describedby` | Field | Kayıtlı error varsa error id'leri, yoksa hint id'leri; ikisi de yoksa yazılmaz. `[invalid]=true` + error yok → hint'ler |
-| `aria-invalid` | Field, `[invalid]`'den | `undefined` → yazmaz (native `:user-invalid` çalışır); `true` / `false` → `'true'` / `'false'` |
+| `aria-invalid` | Field: `[invalid]`, yoksa form direktifi (§6) | `[invalid]` boolean → `'true'` / `'false'` (kazanır); `undefined` + form direktifi → türetilen; `undefined` + direktif yok → yazmaz (native `:user-invalid` çalışır) |
 | `required`, `disabled`, `readonly` | Tüketici / form direktifi | Field yalnız okur (`*`, `data-required`, `data-disabled`) |
 
 - **Dev uyarıları** (`ɵdevWarn`, öznitelik başına bir kez): statik ya da bağlı `aria-describedby` / `aria-invalid`, statik `for`, sonradan değişen id, ikinci kontrol (ilk kayıt kalır), field dışında kullanılan parça. Production'da son yazan kazanır.
-- **Field hiçbir şeyi gizlemez:** hatanın ne zaman orada olduğuna şablon karar verir (`@if`). `data-invalid` ve `aria-invalid` yalnız `[invalid]`'den gelir.
-- **Kodla reset çözüldü:** `[invalid]` verildiği sürece reset sonrası `'false'` yazılır; birleşim kuralı `:user-invalid:not([aria-invalid=false])` tarayıcının kalıcı `:user-invalid`'ini nötrler (dört yol, `field.forms.spec.ts`). `[invalid]`'siz field ve field'sız input'ta sorun sürer (kontrol grubu).
+- **Field hiçbir şeyi gizlemez:** hatanın ne zaman orada olduğuna şablon karar verir (`@if`). `data-invalid` ve `aria-invalid` aynı değerden gelir (`[invalid]` ya da form direktifi).
+- **Kodla reset çözüldü:** `[invalid]` verildiğinde ya da form direktifi olduğunda reset sonrası `'false'` yazılır; birleşim kuralı `:user-invalid:not([aria-invalid=false])` tarayıcının kalıcı `:user-invalid`'ini nötrler (dört yol, `field.forms.spec.ts`). Form direktifsiz ve `[invalid]`'siz field ile field'sız input'ta sorun sürer (kontrol grubu).
 - **Duyuru:** error'a `role="alert"` verilmez (her tuşta gürültü); hata describedby ile odakta okunur.
 - **`*`:** dekoratif, `aria-hidden`; zorunluluğu native `required` bildirir (ARIA snapshot `textbox "Email"`).
 - **input-group addon'u** (Karar 5-A): otomatik bağ yok; anlamı etikete ya da ipucuna yazılır. Grup `role` / `aria-*` almaz.
@@ -72,10 +72,14 @@ Token'sız: `display: grid`, `grid-template-columns: minmax(0, 1fr)`, `min-inlin
 
 ## 6. Form uyumu
 
-- Field formu okumaz: durum `[invalid]` ile verilir (Karar 4-C; NgControl + `showErrorsOn` sonraki karar, ROADMAP). Dört yol × input/textarea `field.forms.spec.ts`'te.
+- **Form durumundan `invalid`** (decisions 2026-12 "ArnField form durumu"): `[invalid]` `undefined` iken `contentChild(NgControl, {descendants: true})` okunur; türetilen = `control.invalid &&` tetikleyici (`injectArnConfig().forms().showErrorsOn`: `touched` → `control.touched`, `dirty` → `control.dirty`). NgControl yoksa `undefined`. Pending / disabled kontrolü yok: klasikte `invalid` tek status enum'ından gelir (PENDING ve DISABLED'da `false`); Signal Forms'ta disabled'da `invalid()` `false`, ama başka bir validator beklerken bilinen hata varsa `invalid()` `true` kalır (`FieldState.invalid` dokümanı) ve field `'true'` yazar (iki-async ölçümü, testte). Değer `registry.connectInvalid`'e verilen kaynaktan geçer (`aria-invalid`, `data-invalid` aynı yol).
+- **Reaktiflik:** klasik getter'lar `untracked`; `control.events` aboneliği bir `tick` signal'ini artırır, `computed` onu ve getter'ları okur. `NgControlStatus` getter'ları ve `_touched` gibi iç alanlar kullanılmaz. `[formField]`'da `InteropNgControl` kendi kontrolüdür, `events`'i yok (tipte var, runtime'da `undefined`: `?.` koruması); getter'ları signal okur.
+- **Takip `ngAfterContentChecked`'te:** sorgu yenilendikten sonra, field'ın host binding'lerinden önce çalışır. Direktif ya da `.control` kimliği değişince (`@if`, `[formControl]` başka kontrole, başka `[formGroup]`) eski abonelikten çıkılır, yenisine abone olunur, tick artar; `DestroyRef`'te çıkılır. `ngDoCheck` sorgudan önce çalıştığı için ilk render'da abone olamıyordu (mutasyonla ölçüldü). **Sınır:** bu boşluk davranış testlerinde görünmez; klasik yolda `NgControlStatus` host binding'i `_touched` / `_status` signal'leriyle aynı görünümü yeniler ve geç aboneliği maskeler. Mekanizma abone sayısıyla kilitli (ilk render'dan hemen sonra `activeSubscribers === 1`).
+- **`updateOn: 'blur'`** (ölçüldü, üç motor): yazarken touched / dirty değişmez; blur'da ikisi birlikte `true` olur, iki tetikleyici de blur'da açılır. Testte satır satır kilitli; `'submit'` ölçülmedi (ROADMAP).
+- Dört yol × input/textarea `field.forms.spec.ts`'te; form durumu `field.form-state.spec.ts`'te.
 - `[formField]`: şemadaki `required()` native `required`'ı yazar, `*` görünür (`afterNextRender` okuması).
 - `ngModel`: `#m="ngModel"` (exportAs) NgModel'i verir, `ArnInput`'u değil; `[invalid]="!!m.invalid && !!m.touched"`. Değer kodla boşaltılırsa (reset yok) touched kalır, field "invalid" der (doğru davranış, spec'te).
-- **OnPush ve kodla değişiklik:** docs Errors örneği (`showError()` metodu, OnPush) `setTimeout` içinden `markAsTouched()` / `reset()` sonrası yenileniyor. Neden: `NgControlStatus` host binding'leri `AbstractControlStatus` (`forms.mjs:2367`) üzerinden kontrolün `_touched()`, `_pristine()`, `_status()` signal'lerini ve form direktifinin `_submitted()` signal'ini okur (`@angular/forms` 22.2.6, dahili). `field-examples.spec.ts`'te kilitli.
+- **OnPush ve kodla değişiklik:** docs Errors örneği (OnPush, `[invalid]` yok) `setTimeout` içinden `markAsTouched()` / `reset()` sonrası yenileniyor. `aria-invalid`'i field'ın `events` aboneliği yeniler. Hata öğesinin `@if (showError())`'ı ise şu yolla yenilenir: `NgControlStatus` host binding'leri `AbstractControlStatus` (`forms.mjs:2367`) üzerinden kontrolün `_touched()`, `_pristine()`, `_status()` signal'lerini ve form direktifinin `_submitted()` signal'ini okur (`@angular/forms` 22.2.6, dahili). `field-examples.spec.ts`'te kilitli.
 
 ## 7. Kısıtlar ve kararlar
 
@@ -91,6 +95,7 @@ Token'sız: `display: grid`, `grid-template-columns: minmax(0, 1fr)`, `min-inlin
 
 - `field.spec.ts` (48): API; id / for (statik id, textarea, iki field, grup DI, çıplak input, `@if` kontrolü, ikinci kontrol); describedby (sıra, geçiş, error önce, `invalid=true` + yalnız hint, gizleme yok, parça yok); aria-invalid (undefined + `:user-invalid`, true / false / undefined, grup); `*` + ARIA snapshot; disabled + fieldset; dev uyarıları; Bitti (a) ve (c); görünüm (gap, label, renk, RTL, 320px); token'lar; axe dört mod; SSR.
 - `field.forms.spec.ts` (24): dört yol × iki eleman; formdan disabled; `[formField]` zamanlaması; kodla reset (üç yol × grup / yalın × field / field yok) + FormControl tam döngü + ngModel kodla boşaltma.
+- `field.form-state.spec.ts` (26): dört yol + iki grup içi yol (kullanıcı); timer'da kodla değişiklik (başka CD yok); ngModel gecikmeli `[required]`; render öncesi touched+invalid (tek `detectChanges`); klasik PENDING (kontrollü Promise, `invalid` `false`); Signal Forms iki async (biri hatayla çözüldü, öbürü bekliyor → `'true'`); disabled; `[invalid]` override; direktif yok; `touched` / `dirty` (çalışırken değişen); swap / form grubu / `@if` / destroy + abonelik sayacı (public `events` sarılır) + NG0100 yok (`provideCheckNoChangesConfig({exhaustive: true})`, test-only, `@developerPreview`; NG0100 loglanmaz, fırlatılır ve `whenStable`'ı reddeder: kontrol testi bilerek NG0100 üreten bileşenle `render`'ın reddedildiğini gösterir); `[formField]` `events` yok; `updateOn: 'blur'`.
 - `field.contrast.spec.ts` (4), `public-api.spec.ts` (1). Core `public-api.spec.ts` ɵ listesi.
 - Kırmızı-önce: 16 mekanizma (kayıt, id, for, describedby dalları, `'false'`, observer, `required` gözlemi, grup DI, …), her biri sha256 ile geri yüklendi.
 - Docs: sayfa spec'i, örnek spec'leri (OnPush kodla değişiklik dahil), `forms-code.spec.ts` (Forms kod bloğunun üç snippet'i aynen render edilir).

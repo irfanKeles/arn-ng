@@ -1,6 +1,9 @@
 import {
+  type AfterContentChecked,
   ChangeDetectionStrategy,
   Component,
+  computed,
+  contentChild,
   DestroyRef,
   Directive,
   effect,
@@ -8,21 +11,28 @@ import {
   HostAttributeToken,
   inject,
   input,
+  signal,
   ViewEncapsulation,
 } from '@angular/core';
-import { ɵARN_FIELD, ɵdevWarn } from '@arn-ng/ui/core';
+import { type AbstractControl, NgControl } from '@angular/forms';
+import { injectArnConfig, ɵARN_FIELD, ɵdevWarn } from '@arn-ng/ui/core';
+import type { Subscription } from 'rxjs';
 import { fieldId, type FieldPart, FieldRegistry } from './field-registry';
 
 /**
  * A label, hints and errors around one form control (`input[arnInput]` or `textarea[arnInput]`,
  * also inside an `arn-input-group`). The control finds the field through DI; the field gives it an
  * id when it has none, points the label's `for` at it, and owns its `aria-describedby` (the errors
- * when there is one, else the hints) and its `aria-invalid` (from `[invalid]`).
+ * when there is one, else the hints) and its `aria-invalid`.
+ *
+ * `aria-invalid` comes from `[invalid]` when it is given; otherwise from the form directive on the
+ * control (`ngModel`, `formControl`, `formControlName`, `[formField]`): invalid, and touched or
+ * dirty as `forms.showErrorsOn` says.
  *
  * The field shows and hides nothing: the template decides when an error is there (`@if`).
  *
  * @example
- * <arn-field [invalid]="showError()">
+ * <arn-field>
  *   <label arnFieldLabel>Email</label>
  *   <input arnInput type="email" required [formControl]="email" />
  *   @if (showError()) {
@@ -46,21 +56,86 @@ import { fieldId, type FieldPart, FieldRegistry } from './field-registry';
     '[attr.data-required]': "registry.required() ? '' : null",
   },
 })
-export class ArnField {
+export class ArnField implements AfterContentChecked {
   /**
    * Whether the control's value is invalid now. `true` or `false`: written to the control's
    * `aria-invalid`, which also sets the error look (`false` keeps it off after a reset by code).
-   * Not given: the field writes no `aria-invalid` and the browser's `:user-invalid` alone shows it.
+   * Not given: taken from the control's form directive (invalid, and touched or dirty as
+   * `forms.showErrorsOn` says); with no form directive the field writes no `aria-invalid` and the
+   * browser's `:user-invalid` alone shows it.
    */
   readonly invalid = input<boolean | undefined>();
 
   protected readonly registry = inject(FieldRegistry);
 
+  private readonly ngControl = contentChild(NgControl, { descendants: true });
+  private readonly forms = injectArnConfig().forms;
+  /**
+   * Moves on every event of the followed control: the getters of a classic `AbstractControl` read
+   * its state untracked, so a computed of them alone stays stale.
+   */
+  private readonly tick = signal(0);
+  private followed: { directive: NgControl | undefined; control: AbstractControl | null } = {
+    directive: undefined,
+    control: null,
+  };
+  private subscription: Subscription | undefined;
+
+  /** From the form directive; `undefined` when the field holds none. */
+  private readonly fromForm = computed<boolean | undefined>(() => {
+    this.tick();
+
+    const control = this.ngControl()?.control;
+
+    if (!control) {
+      return undefined;
+    }
+
+    // No pending or disabled check. Classic: invalid comes from one status enum, so PENDING means
+    // no known error. Signal Forms: invalid() stays true while another validator is pending
+    // (FieldState.invalid docs, _structure-chunk.d.ts:1319-1329). A known error shows.
+    if (!control.invalid) {
+      return false;
+    }
+
+    return this.forms().showErrorsOn === 'dirty' ? control.dirty : control.touched;
+  });
+
   constructor() {
-    this.registry.connectInvalid(this.invalid);
+    this.registry.connectInvalid(computed(() => this.invalid() ?? this.fromForm()));
+    inject(DestroyRef).onDestroy(() => {
+      this.subscription?.unsubscribe();
+    });
     effect(() => {
       this.registry.sync();
     });
+  }
+
+  /**
+   * After the content query is refreshed and before the host bindings: a new directive (an @if)
+   * or a new control on the same directive (`[formControl]` bound to another one, another
+   * `[formGroup]`) is followed from this check on.
+   */
+  ngAfterContentChecked(): void {
+    const directive = this.ngControl();
+    const control = directive?.control ?? null;
+
+    if (directive !== this.followed.directive || control !== this.followed.control) {
+      this.follow(directive, control);
+    }
+  }
+
+  private follow(directive: NgControl | undefined, control: AbstractControl | null): void {
+    this.subscription?.unsubscribe();
+    this.followed = { directive, control };
+    // `[formField]` gives an InteropNgControl: it is its own control, with no `events` at runtime
+    // (the type says otherwise); its getters read signals, so the computed follows it without one
+    const events: AbstractControl['events'] | undefined = control?.events;
+
+    this.subscription = events?.subscribe(() => {
+      this.tick.update((n) => n + 1);
+    });
+    this.tick.update((n) => n + 1);
   }
 }
 

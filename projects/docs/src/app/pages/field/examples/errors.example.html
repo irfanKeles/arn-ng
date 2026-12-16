@@ -1,6 +1,6 @@
 <div class="field-stack">
-  <!-- [invalid] writes aria-invalid; the template decides when the error is there -->
-  <arn-field [invalid]="showError()">
+  <!-- The field writes aria-invalid from the control; the template decides when the error is there -->
+  <arn-field>
     <label arnFieldLabel>Email</label>
     <input arnInput type="email" autocomplete="email" required [formControl]="email" />
     @if (showError()) {
