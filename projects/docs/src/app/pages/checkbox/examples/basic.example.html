@@ -1,0 +1,7 @@
+<!-- A native <label> around the box names it; a click on the text toggles it -->
+<label class="option">
+  <arn-checkbox [(checked)]="terms" />
+  Accept the terms and conditions
+</label>
+
+<p class="state">{{ terms() ? 'Accepted' : 'Not accepted yet' }}</p>

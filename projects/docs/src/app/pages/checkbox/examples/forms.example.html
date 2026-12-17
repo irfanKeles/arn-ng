@@ -1,0 +1,12 @@
+<div class="options">
+  <!-- Signal forms -->
+  <label class="option"><arn-checkbox [formField]="settings.newsletter" /> Newsletter</label>
+  <!-- Reactive forms (formControlName works the same) -->
+  <label class="option"><arn-checkbox [formControl]="updates" /> Product updates</label>
+  <!-- ngModel -->
+  <label class="option"><arn-checkbox [(ngModel)]="tips" /> Tips</label>
+</div>
+
+<p class="state">
+  newsletter: {{ model().newsletter }}, updates: {{ updates.value }}, tips: {{ tips() }}
+</p>

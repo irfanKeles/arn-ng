@@ -1,0 +1,5 @@
+/* The layout comes from arn-field; this only keeps the example narrow */
+.checkbox-field {
+  inline-size: 20rem;
+  max-inline-size: 100%;
+}

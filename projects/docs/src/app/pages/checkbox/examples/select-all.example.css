@@ -1,0 +1,15 @@
+/* Layout of the preview only */
+.option {
+  display: inline-flex;
+  gap: calc(var(--arn-spacing) * 2);
+  align-items: center;
+  font-size: var(--arn-text-sm);
+}
+
+.channels {
+  display: grid;
+  gap: calc(var(--arn-spacing) * 2);
+  margin: calc(var(--arn-spacing) * 2) 0 0;
+  padding-inline-start: calc(var(--arn-spacing) * 6);
+  list-style: none;
+}

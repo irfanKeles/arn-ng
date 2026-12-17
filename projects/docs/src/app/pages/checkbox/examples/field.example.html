@@ -1,0 +1,10 @@
+<!-- The field links the label and the hint, and writes aria-invalid from the form -->
+<arn-field class="checkbox-field">
+  <label arnFieldLabel>I accept the terms</label>
+  <arn-checkbox required [formControl]="terms" />
+  @if (terms.invalid && terms.touched) {
+    <p arnFieldError>Accept the terms to continue.</p>
+  } @else {
+    <p arnFieldHint>You can read them on the Terms page.</p>
+  }
+</arn-field>

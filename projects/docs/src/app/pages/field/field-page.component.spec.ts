@@ -116,6 +116,11 @@ describe('FieldPageComponent', () => {
         ],
         ['accessibility', 'it is not announced as it appears (no role="alert")'],
         ['accessibility', 'In development mode it warns in the console'],
+        [
+          'styling',
+          'it writes grid-column, and nothing else, on its direct children other than the box',
+        ],
+        ['styling', 'The box must be a direct child of the field'],
       ];
 
       for (const [id, fact] of facts) {
@@ -211,7 +216,10 @@ describe('FieldPageComponent', () => {
 
     it('lists every part class and state attribute the stylesheet uses', () => {
       const used = new Set(
-        Array.from(fieldCss.matchAll(/\.arn-field[a-z-]*|\[data-[a-z]+\]/g), (match) => match[0]),
+        Array.from(
+          fieldCss.matchAll(/\.arn-field[a-z-]*|\[data-[a-z-]+(?:='[a-z]+')?\]/g),
+          (match) => match[0],
+        ),
       );
 
       expect([...used].sort()).toEqual(

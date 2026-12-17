@@ -1,0 +1,16 @@
+<!-- The "all" box shows the list: none, some (mixed) or all; a click selects or clears all -->
+<label class="option">
+  <arn-checkbox [checked]="all()" [indeterminate]="some()" (checkedChange)="setAll($event)" />
+  All channels
+</label>
+
+<ul class="channels">
+  @for (channel of channels(); track channel.name) {
+    <li>
+      <label class="option">
+        <arn-checkbox [checked]="channel.on" (checkedChange)="set($index, $event)" />
+        {{ channel.name }}
+      </label>
+    </li>
+  }
+</ul>

@@ -260,6 +260,24 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
         loadComponent: () =>
           import('../pages/field/field-page.component').then((m) => m.FieldPageComponent),
       },
+      {
+        slug: 'checkbox',
+        title: 'Checkbox',
+        description: 'A native checkbox with a mixed state, with or without a form.',
+        sections: [
+          { id: 'import', heading: 'Import' },
+          { id: 'basic', heading: 'Basic' },
+          { id: 'states', heading: 'Checked, mixed, disabled and read-only' },
+          { id: 'select-all', heading: 'Select all' },
+          { id: 'in-a-field', heading: 'In a field' },
+          { id: 'forms', heading: 'Forms' },
+          { id: 'accessibility', heading: 'Accessibility' },
+          { id: 'api', heading: 'API' },
+          { id: 'styling', heading: 'Styling' },
+        ],
+        loadComponent: () =>
+          import('../pages/checkbox/checkbox-page.component').then((m) => m.CheckboxPageComponent),
+      },
     ],
   },
   {
