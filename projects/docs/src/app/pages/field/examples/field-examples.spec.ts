@@ -97,7 +97,7 @@ describe('Field examples', () => {
     // OnPush, two mechanisms. aria-invalid: the field follows the control's public events itself
     // (projects/ui/field/src/field.form-state.spec.ts). The error element (@if in the example's
     // template): the view refreshes because the form directive's status classes read the control's
-    // touched and status signals (AbstractControlStatus, @angular/forms 22.2.6). Internal; this
+    // touched and status signals (AbstractControlStatus, @angular/forms 22.2.6, 22.3.3). Internal; this
     // test locks it, so a change in Angular shows here first.
     function later(change: () => void): Promise<void> {
       return new Promise((resolve) => {

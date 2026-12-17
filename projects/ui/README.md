@@ -11,9 +11,9 @@ Its visual language follows shadcn/ui.
 Peer dependencies:
 
 - `@angular/cdk` `^22.0.0`
-- `@angular/common` `^22.2.5`
-- `@angular/core` `^22.2.5`
-- `@angular/forms` `^22.2.5`
+- `@angular/common` `^22.3.0`
+- `@angular/core` `^22.3.0`
+- `@angular/forms` `^22.3.0`
 
 Browsers, from these versions on: Chrome 123, Edge 123, Firefox 121, Safari (macOS and iOS) 17.5.
 Older browsers get no fallback.

@@ -8,7 +8,7 @@
 - Hata, kontrol `invalid` iken `forms.showErrorsOn`'un (`ArnConfig`'ten) seçtiği durum gerçekleşince görünür; `invalid` input'u elle (formsuz) verilerek de tetiklenebilir. `arn-field` `[invalid]` verilmezse kontrolün form direktifinden türetir ve `showErrorsOn`'u okur (`touched` / `dirty`; pending / disabled kontrolü yok: `control.invalid` doğrudan, Signal Forms'ta başka validator beklerken bilinen hata görünür); verilen `[invalid]` kazanır (decisions 2026-12 "ArnField form durumu", `components/field.md` §6).
 - `disabled` doğru uygulanır: FVC'de `setDisabledState` yok, formdan gelen disabled `disabled` input'una bağlanır; formdan ve input'tan gelen iki yol da test edilir.
 - `forms.showErrorsOn` değerleri: `touched` (varsayılan) ve `dirty`. `submitted` kaldırıldı (Signal Forms'ta karşılıksız, `FieldState`'te `submitted` yok): tipte derleme hatası, runtime'da `sanitizeConfig` `forms`'u atar ve dev modda uyarır.
-- Ölçülmüş köprü davranışı (forms spike, Angular 22.2.6; karar: [decisions/2026-11.md](../decisions/2026-11.md) "Forms spike sonuçları"). Aşağıdakiler input'ta testle kilitlenir; Angular davranışı değişince test kırılır.
+- Ölçülmüş köprü davranışı (forms spike, Angular 22.2.6; karar: [decisions/2026-11.md](../decisions/2026-11.md) "Forms spike sonuçları"). Doğrulama tablosu Angular 22.3.3'te yeniden ölçüldü (Angular PR #70723: `setupCustomControl` şablon validator direktiflerini bağlar; [decisions/2026-12.md](../decisions/2026-12.md) "Angular 22.3 ve peer ^22.3.0"). Aşağıdakiler input'ta testle kilitlenir; Angular davranışı değişince test kırılır.
 
 | Klasik yol (`ngModel`, `formControl`, `formControlName`) | Alanlar |
 |---|---|
@@ -16,35 +16,39 @@
 | Ulaşmaz | `readonly`, `hidden`, `name`, `min`, `max`, `minLength`, `maxLength`, `pattern`, `disabledReasons` |
 | Statik öznitelik / binding olarak verilirse | Bileşene doğrudan gelir; input'lar `booleanAttribute`, `numberAttribute`, string → `RegExp[]` transform'larıyla tanımlanır |
 
+Satırlar Angular 22.3.3'te (peer alt sınırı) `ngModel`, `[formControl]` ve `formControlName`'de üç motorda ölçüldü: FVC (`value`) ve FCC (`checked`) probe'u, `arn-field` içinde (geçici spec, decisions 2026-12 "Angular 22.3 ve peer ^22.3.0"). 22.2.6'daki değerler o maddede.
+
 | # | Doğrulama kaynağı | Doğrulama | Bileşenin `required` input'u |
 |---|---|---|---|
-| 1 | Reaktif + TS'te `Validators.required` | Çalışır | Köprüyle `true` (ölçüldü) |
-| 2 | Reaktif + `Validators.required` + elemanda `required` | Büyük olasılıkla (1) ile aynı; ÖLÇÜLMEDİ | Köprü `required`'ı form gerçeğine eşitler |
-| 3 | Reaktif + yalnız elemanda statik `required` | YOK | Önce `""`, sonra `false`'a ezilir (ölçüldü) |
-| 4 | Reaktif + `[required]="kosul"` binding, validator yok | YOK (çıkarım, ölçülmedi) | (3) ile aynı (çıkarım) |
-| 5 | `ngModel` + `required` | YOK (`setupCustomControl` validator eklemez; pratik yol yok) | Statik değer gelir, doğrulama üretmez |
+| 1 | Reaktif + TS'te `Validators.required` | Çalışır | Köprüyle `true` |
+| 2 | Reaktif + `Validators.required` + elemanda `required` | Çalışır | `true` |
+| 3 | Reaktif + yalnız elemanda statik `required` | Çalışır (`RequiredValidator` direktifi, `Validators.required`) | `true` |
+| 4 | `[required]="kosul"` binding, validator yok | Koşul `true` iken çalışır; `false` iken yok | Koşulun değeri |
+| 4b | `[required]="false"` + TS'te `Validators.required` | Çalışır (TS validator'ı kalır) | `true` (form gerçeği) |
+| 5 | `ngModel` + `required` / `[required]="true"` | Çalışır | `true` |
 | 6 | `[formField]` + şemada `required(s)` | Çalışır | Şemadan |
 
-- Kullanıcı şaşkınlığı riski (3), (4) ve (5)'te: native input'ta çalışan öznitelik burada sessizce işlemez. Belgeyle ve kilit testiyle sabitlenir.
-- Bileşenin `required` input'u form doğrulaması üretmez. Formsuz bileşen-içi doğrulama modu input planında karara bağlanır.
-- Formsuz kullanım: `[(value)]` model bağlama yeterlidir, forms gerekmez. Form kullanımında reaktif form ya da signal forms önerilir; `ngModel` desteklenir ama doğrulama yoktur.
+- Özel kontrolde şablon `required`'ı artık native input'taki gibi çalışır; `*` (field, DOM'daki `required`'dan) ve `aria-invalid` (field, form durumundan) bütün satırlarda doğrulamayla tutarlı. İstisna checkbox (aşağıda).
+- `minlength` / `maxlength` / `pattern` gibi diğer şablon validator direktiflerinin özel kontroldeki doğrulaması #70723 ile gelir; ÖLÇÜLMEDİ (değerleri kontrolün input'larına "Ulaşmaz" satırı ayrıdır).
+- Bileşenin `required` input'u kendi başına doğrulama üretmez: doğrulamayı aynı özniteliğe bağlanan form direktifi üretir. Formsuz bileşen-içi doğrulama modu ayrı karar (ROADMAP).
+- Formsuz kullanım: `[(value)]` model bağlama yeterlidir, forms gerekmez. Form kullanımında reaktif form ya da signal forms önerilir; `ngModel` şablon validator'larıyla doğrulanır.
 - `[formField]` + statik öznitelik (`required`, `name`, `min`, `readonly`) derlenmez (`NG8022`); değer yalnız şemadan gelir.
 - Klasik reset: bileşenin `reset()`'i çağrılmaz; `value` `null` gelir (nonNullable `FormControl` hariç, o başlangıç değerine döner; `ngModel`'de seçenek yok). Bileşen `value() ?? ''` ile normalize eder. `[formField]`'da `reset()` değeri değiştirmez, `reset({...})` değiştirir.
 - `min` / `max` yalnız number / date kontrolünde (`FormValueControl<number>`); metin kontrolünde tanımlanmaz (`TS2416`, tipi `TValue`'ya bağlı). `valid` input'u tanımlanmaz (köprü yoksa sessizce atlar).
 - Statik öznitelik adları büyük/küçük harfe duyarlıdır: `minLength` / `maxLength` yazılır; küçük harfli `maxlength` bileşene ulaşmaz.
 - Focus: yalnız `[formField]` `focusBoundControl()` bileşenin `focus()`'unu çağırır; klasik yolda API yok.
-- Checkbox'ta `required` + `false`: klasik yolda geçerli, signal forms'ta geçersiz; testle sabitlenir.
+- Checkbox'ta (FCC) şablon `required`'ı `Validators.required` getirir, `requiredTrue` değil (`CheckboxRequiredValidator` seçicisi yalnız `input[type=checkbox]`): `false` geçerli, yalnız `null` geçersiz, ama `*` görünür (22.3.3, üç yol, ölçüldü). `Validators.required` tek başına aynı. `Validators.requiredTrue` tek başına: `false` geçersiz, `*` yok. Zorunlu kutu için `[Validators.required, Validators.requiredTrue]` ya da `Validators.requiredTrue` + şablon `required` (ikisi de `*` + `false` geçersiz, ölçüldü). `ngModel`'de `requiredTrue`'nun şablon yolu yok. Signal forms'ta `required` + `false` geçersiz (2026-11 spike'ı; bu ölçümde yok).
 - `hidden(...)` true olan alan DOM'da kalırsa signal forms `NG01916` uyarısı verir; bileşen sayfası alanın `@if` ile kaldırılmasını belgeler.
 - `NG_VALUE_ACCESSOR` sağlanmaz (koruma testi; sağlanırsa klasik yollar yalnız CVA'yı kullanır, `[formField]` karma çalışır). `NgControl` enjekte edilmez.
-- Peer: `@angular/forms` `^22.2.5` zorunlu. `implements FormValueControl` `.d.ts`'te `@angular/forms` referansı bırakır; FESM'de import yok.
+- Peer: `@angular/forms` `^22.3.0` zorunlu. `implements FormValueControl` `.d.ts`'te `@angular/forms` referansı bırakır; FESM'de import yok.
 - Sözleşme (boşluk değil): kontrol blur'da `touch` output'unu emit eder; form kontrolü `touched` durumunu buradan alır. `touched` 22.0'dan beri `touched` input + `touch` output çiftidir.
-- Minimum `@angular/forms` / `@angular/core`: `^22.2.5` (öncesinde `FormValueControl` + reactive `updateOn: 'blur'` / `'submit'` bozuk).
+- Minimum `@angular/forms` / `@angular/core` / `@angular/common`: `^22.3.0`. 22.2.5 öncesinde `FormValueControl` + reactive `updateOn: 'blur'` / `'submit'` bozuk; 22.3'ten önce şablon validator'ları özel kontrole bağlanmıyordu (#70723), doğrulama tablosu 22.3'e göre. `@angular/cdk` `^22.0.0` (forms nedeni CDK'ya uymaz).
 
 ## Yerel input/textarea direktifi (`arnInput`)
 
 Ölçüm: arnInput spike'ı (dal `docs/input-spike`, geçici probe, Angular 22.2.x; Chromium, Firefox, WebKit (Playwright)); tablo input PR'ında (dal `feat/input`) gerçek `ArnInput` ile `input.forms.spec.ts`'te kilitlendi. Karar: [decisions/2026-11.md](../decisions/2026-11.md) "arnInput ölçüm spike'ı". Aşağıdaki her hücre üç motorda ve `<input>` / `<textarea>`'da aynı.
 
-- Yukarıdaki doğrulama tablosunun satır 3 ve 5'i FVC (özel kontrol) içindir; arnInput için geçerli değil. Yerel elemanda klasik yollar `DefaultValueAccessor` üzerinden çalışır, statik doğrulayıcı öznitelikleri devreye girer.
+- Yukarıdaki doğrulama tablosu FVC (özel kontrol) içindir; arnInput onu kullanmaz. Yerel elemanda klasik yollar `DefaultValueAccessor` üzerinden çalışır, statik doğrulayıcı öznitelikleri devreye girer.
 
 | Hücre | `[formField]` | `[formControl]` | `formControlName` | `[(ngModel)]` |
 |---|---|---|---|---|
