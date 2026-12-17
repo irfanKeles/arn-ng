@@ -1,0 +1,121 @@
+/*
+ * ArnCheckbox (arn-checkbox). Unencapsulated.
+ *
+ * In @layer arn.components (decisions 2026-12, "Cascade katmanları"); every selector is wrapped in
+ * :where() (zero specificity), so a consumer's single class wins.
+ *
+ * The native input is the box itself (appearance: none); the indicator (check or minus) is an SVG
+ * drawn over it that takes no pointer events. One size: 1rem (no size variant; decisions 2026-12,
+ * "ArnCheckbox uygulaması"). Component tokens (--arn-checkbox-*) are NOT defined here: each
+ * property reads its token with the library value as the fallback (the ArnButton model).
+ *
+ * Rule order matters (same zero specificity): checked, then focus, then the error look.
+ */
+
+@layer arn.components {
+  :where(.arn-checkbox) {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    vertical-align: middle;
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+
+  :where(.arn-checkbox-input) {
+    grid-area: 1 / 1;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    border: var(--arn-border-width) solid var(--arn-checkbox-border-color, var(--arn-input));
+    border-radius: var(--arn-checkbox-radius, calc(var(--arn-radius) * 0.4));
+    padding: 0;
+    background-color: transparent;
+    cursor: pointer;
+    appearance: none;
+  }
+
+  :where(.arn-checkbox-indicator) {
+    grid-area: 1 / 1;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    fill: none;
+    stroke: var(--arn-checkbox-checked-fg, var(--arn-primary-foreground));
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+    pointer-events: none;
+  }
+
+  /* Checked or mixed: the primary fill under the indicator */
+  :where(.arn-checkbox[data-checked], .arn-checkbox[data-indeterminate])
+    > :where(.arn-checkbox-input) {
+    border-color: var(--arn-checkbox-checked-bg, var(--arn-primary));
+    background-color: var(--arn-checkbox-checked-bg, var(--arn-primary));
+  }
+
+  /* Read-only: focusable and not dimmed; the cursor says it does not change */
+  :where(.arn-checkbox[data-readonly]) > :where(.arn-checkbox-input) {
+    cursor: default;
+  }
+
+  /*
+   * Focus: the border takes the ring color and a 3px half-strength halo is drawn outside it. The
+   * transparent outline shows in forced-colors mode, where box-shadow is not painted.
+   */
+  :where(.arn-checkbox-input:focus-visible) {
+    outline: var(--arn-ring-width) solid transparent;
+    border-color: var(--arn-checkbox-ring-color, var(--arn-ring));
+    box-shadow: 0 0 0 var(--arn-ring-width)
+      color-mix(in oklab, var(--arn-checkbox-ring-color, var(--arn-ring)) 50%, transparent);
+  }
+
+  /*
+   * Error: aria-invalid="true" (arn-field or the application) or the browser's :user-invalid
+   * (a native required box the user left unchecked), unless aria-invalid="false" (input.css).
+   */
+  :where(
+    .arn-checkbox-input[aria-invalid='true'],
+    .arn-checkbox-input:user-invalid:not([aria-invalid='false'])
+  ) {
+    border-color: var(--arn-checkbox-border-color-invalid, var(--arn-destructive));
+  }
+
+  :where(
+    .arn-checkbox-input[aria-invalid='true']:focus-visible,
+    .arn-checkbox-input:user-invalid:not([aria-invalid='false']):focus-visible
+  ) {
+    border-color: var(--arn-checkbox-border-color-invalid, var(--arn-destructive));
+    box-shadow: 0 0 0 var(--arn-ring-width)
+      color-mix(
+        in oklab,
+        var(--arn-checkbox-border-color-invalid, var(--arn-destructive)) 30%,
+        transparent
+      );
+  }
+
+  /* Disabled: the native attribute (also inside a disabled fieldset); the indicator dims too */
+  :where(.arn-checkbox:has(> .arn-checkbox-input:disabled)) {
+    opacity: 0.5;
+  }
+
+  :where(.arn-checkbox-input:disabled) {
+    cursor: not-allowed;
+  }
+
+  /*
+   * Forced colors: the fill is replaced by the system canvas, so the indicator takes the text color
+   * and a checked box a highlighted border.
+   */
+  @media (forced-colors: active) {
+    :where(.arn-checkbox-indicator) {
+      stroke: CanvasText;
+    }
+
+    :where(.arn-checkbox[data-checked], .arn-checkbox[data-indeterminate])
+      > :where(.arn-checkbox-input) {
+      border-color: Highlight;
+    }
+  }
+}

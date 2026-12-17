@@ -1,0 +1,189 @@
+<h1>Checkbox</h1>
+
+<p class="docs-lead">
+  <code>&lt;arn-checkbox&gt;</code> is a native <code>&lt;input type="checkbox"&gt;</code> with the
+  library's look and a mixed state. It works on its own with <code>[(checked)]</code> and with every
+  form API of <code>&#64;angular/forms</code>.
+</p>
+
+<docs-section sectionId="import" heading="Import">
+  <docs-code-block [code]="importCode" language="typescript" label="Import" />
+
+  <p>
+    The element renders a native checkbox inside it; the box you see is that input. It takes no
+    content: name it with a native <code>&lt;label&gt;</code> around it, an
+    <a routerLink="/field">arn-field</a> label, or <code>aria-label</code> /
+    <code>aria-labelledby</code>, which go to the native input. A
+    <code>&lt;label for&gt;</code> pointing at an id on <code>&lt;arn-checkbox&gt;</code> does not
+    work: the element is not a labelable element.
+  </p>
+</docs-section>
+
+<docs-section sectionId="basic" heading="Basic">
+  <p>
+    <code>[(checked)]</code> binds the state both ways; <code>[checked]</code> alone sets it from
+    the parent while a click still changes the box. No form is needed.
+  </p>
+
+  <docs-example [html]="basic.html" [ts]="basic.ts" [css]="basic.css">
+    <docs-checkbox-basic-example />
+  </docs-example>
+</docs-section>
+
+<docs-section sectionId="states" heading="Checked, mixed, disabled and read-only">
+  <p>
+    <code>indeterminate</code> shows a minus instead of the check; it is not part of the form value
+    and the user's next change clears it. A read-only box keeps its tab stop and its full color, but
+    the mouse, Space and its label do not change it. A disabled box is dimmed and skipped by Tab.
+  </p>
+
+  <docs-example [html]="states.html" [ts]="states.ts" [css]="states.css">
+    <docs-checkbox-states-example />
+  </docs-example>
+</docs-section>
+
+<docs-section sectionId="select-all" heading="Select all">
+  <p>
+    A box over a list: checked when all items are, mixed when some are. Its
+    <code>checkedChange</code> selects or clears every item.
+  </p>
+
+  <docs-example [html]="selectAll.html" [ts]="selectAll.ts" [css]="selectAll.css">
+    <docs-checkbox-select-all-example />
+  </docs-example>
+</docs-section>
+
+<docs-section sectionId="in-a-field" heading="In a field">
+  <p>
+    Inside an <a routerLink="/field">arn-field</a> the label names the box, the hint or the error
+    describes it, and the field writes <code>aria-invalid</code> from the form: invalid and touched.
+    The <code>*</code> follows the native <code>required</code>.
+  </p>
+
+  <p>
+    The field lays itself out for a checkbox: the box before the label, the hint or the error under
+    the label, with no CSS of yours. Anything else you put in the field (a paragraph, a badge) goes
+    in the text column too. The box must be a direct child of
+    <code>&lt;arn-field&gt;</code>: wrapped in another element, it falls under the label. One class
+    stacks the parts again, in template order: <code>grid-template-columns: minmax(0, 1fr)</code>.
+  </p>
+
+  <docs-example [html]="field.html" [ts]="field.ts" [css]="field.css">
+    <docs-checkbox-field-example />
+  </docs-example>
+
+  <p>
+    <strong>The error look without a field.</strong> The box turns red on
+    <code>aria-invalid="true"</code> or on the browser's <code>:user-invalid</code>, which only
+    knows the native <code>required</code> (the box must be checked). So with
+    <code>Validators.requiredTrue</code> and no <code>required</code> in the template, an unchecked
+    box is invalid but not red outside a field; with a template <code>required</code> alone, an
+    unchecked box is valid in the form but red outside a field. In a field with a form directive the
+    field's <code>aria-invalid</code> decides.
+  </p>
+</docs-section>
+
+<docs-section sectionId="forms" heading="Forms">
+  <p>
+    The box is a <code>FormCheckboxControl</code>: signal forms (<code>[formField]</code>),
+    <code>[formControl]</code>, <code>formControlName</code> and <code>[(ngModel)]</code> work on
+    it, and a form directive sets <code>disabled</code> and <code>required</code>. A classic reset
+    gives <code>null</code>, which shows an empty box.
+  </p>
+
+  <docs-example [html]="forms.html" [ts]="forms.ts" [css]="forms.css">
+    <docs-checkbox-forms-example />
+  </docs-example>
+
+  <p>
+    <strong>Touched.</strong> The box emits <code>touch</code> on blur, and on a change while it is
+    not focused: Safari gives a checkbox no focus on a click, so no blur follows. A form updated on
+    blur (<code>updateOn: 'blur'</code>, <code>debounce('blur')</code>) gets the value then.
+  </p>
+
+  <p>
+    <strong>A box that must be checked.</strong> A template <code>required</code> on
+    <code>&lt;arn-checkbox&gt;</code> validates as <code>Validators.required</code>: only
+    <code>null</code> is invalid, an unchecked box (<code>false</code>) is valid, and the
+    <code>*</code> shows. <code>Validators.requiredTrue</code> alone rejects <code>false</code> but
+    shows no <code>*</code>. Use one of these recipes; with <code>ngModel</code> there is no
+    template <code>requiredTrue</code>. Pass <code>Validators.required</code> itself, not a function
+    that calls it: Angular finds it by reference to set <code>required</code> and the
+    <code>*</code>. Signal forms' <code>required()</code> already rejects <code>false</code>.
+  </p>
+
+  <docs-code-block [code]="requiredCode" language="typescript" label="Required, checked" />
+
+  <p>
+    A template <code>required</code> also leaves a <code>required</code> attribute on the
+    <code>&lt;arn-checkbox&gt;</code> element itself (Angular's validator writes it); it means
+    nothing there, the native input carries the real one.
+  </p>
+</docs-section>
+
+<docs-section sectionId="accessibility" heading="Accessibility">
+  <docs-table [view]="keys" />
+
+  <ul>
+    <li>
+      <strong>Role and state.</strong> The native input is the checkbox: checked, mixed, disabled
+      and required are its own states. A read-only box has <code>aria-readonly="true"</code>.
+    </li>
+    <li>
+      <strong>Name.</strong> A wrapping <code>&lt;label&gt;</code>, an
+      <a routerLink="/field">arn-field</a> label, <code>aria-label</code> or
+      <code>aria-labelledby</code>; the last two are moved from the element to the native input.
+    </li>
+    <li>
+      <strong>Indicator.</strong> The check and the minus are drawn over the box, hidden from
+      assistive technology. In forced-colors mode they take the system text color.
+    </li>
+    <li>
+      <strong>Contrast.</strong> The border, the checked fill, the indicator on the fill, the focus
+      border and the error border are 3:1 or more against <code>--arn-background</code> and
+      <code>--arn-card</code>, in light and dark.
+    </li>
+  </ul>
+
+  <p>
+    If you lint templates with angular-eslint's <code>label-has-associated-control</code>, the rule
+    does not know that <code>&lt;arn-checkbox&gt;</code> renders a native checkbox: with its default
+    options it reports a <code>&lt;label&gt;</code> that wraps one. Add the element to the rule's
+    <code>controlComponents</code>; the native input, select and textarea stay on the list, and a
+    label with no control is still reported.
+  </p>
+
+  <docs-code-block [code]="lintCode" language="typescript" label="angular-eslint" />
+
+  <p>
+    The rules every component must meet:
+    <a routerLink="/accessibility">Accessibility</a>.
+  </p>
+</docs-section>
+
+<docs-section sectionId="api" heading="API">
+  <docs-api-table [table]="inputs" />
+  <docs-api-table [table]="outputs" />
+  <docs-api-table [table]="methods" />
+
+  <p>There is one size (1rem); the box has no size input.</p>
+</docs-section>
+
+<docs-section sectionId="styling" heading="Styling">
+  <p>
+    The checkbox defines none of these tokens: it reads each with the library value as the fallback.
+    Set one on a container and every checkbox inside follows.
+  </p>
+
+  <docs-token-table [rows]="tokens" caption="CSS tokens" />
+
+  <p>
+    The part classes and the state attributes are stable names to style against. The rules are in
+    the <code>arn.components</code> cascade layer, so a single class of yours outside a layer wins
+    over them.
+  </p>
+
+  <docs-table [view]="hooks" />
+
+  <docs-code-block [code]="overrideCode" language="css" label="Overriding the checkbox" />
+</docs-section>

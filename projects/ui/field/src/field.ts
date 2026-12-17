@@ -54,6 +54,7 @@ import { fieldId, type FieldPart, FieldRegistry } from './field-registry';
     '[attr.data-invalid]': "registry.invalid() === true ? '' : null",
     '[attr.data-disabled]': "registry.disabled() ? '' : null",
     '[attr.data-required]': "registry.required() ? '' : null",
+    '[attr.data-orientation]': 'registry.orientation()',
   },
 })
 export class ArnField implements AfterContentChecked {

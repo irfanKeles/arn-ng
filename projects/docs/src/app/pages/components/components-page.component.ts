@@ -6,6 +6,7 @@ import { DocsSectionComponent } from '../../toc/docs-section.component';
 import {
   BadgePreviewComponent,
   ButtonPreviewComponent,
+  CheckboxPreviewComponent,
   FieldPreviewComponent,
   InputGroupPreviewComponent,
   InputPreviewComponent,
@@ -35,6 +36,7 @@ function cards(categoryId: string): readonly ComponentCard[] {
   imports: [
     BadgePreviewComponent,
     ButtonPreviewComponent,
+    CheckboxPreviewComponent,
     DocsSectionComponent,
     FieldPreviewComponent,
     InputGroupPreviewComponent,

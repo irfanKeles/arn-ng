@@ -1,0 +1,12 @@
+/* Layout of the preview only */
+.options {
+  display: grid;
+  gap: calc(var(--arn-spacing) * 3);
+}
+
+.option {
+  display: inline-flex;
+  gap: calc(var(--arn-spacing) * 2);
+  align-items: center;
+  font-size: var(--arn-text-sm);
+}

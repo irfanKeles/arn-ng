@@ -175,5 +175,14 @@
 
   <docs-table [view]="hooks" />
 
+  <p>
+    With a checkbox the field lays itself out in two columns: the box, then the text (the label, the
+    hint, the error and anything else you put in the field). For that layout it writes
+    <code>grid-column</code>, and nothing else, on its direct children other than the box. The box
+    must be a direct child of the field; one class with
+    <code>grid-template-columns: minmax(0, 1fr)</code> stacks everything again.
+    <a routerLink="/checkbox">Checkbox</a> shows it.
+  </p>
+
   <docs-code-block [code]="overrideCode" language="css" label="Overriding the field" />
 </docs-section>

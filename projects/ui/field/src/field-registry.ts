@@ -12,6 +12,9 @@ import {
 } from '@angular/core';
 import { ɵdevWarn, type ɵArnFieldHost } from '@arn-ng/ui/core';
 
+/** What a control tells the field when it registers (`FieldHost.registerControl`). */
+type Registration = Parameters<ɵArnFieldHost['registerControl']>[1];
+
 /** A hint or an error of the field: its element and the id the control is described by. */
 export interface FieldPart {
   readonly id: string;
@@ -54,6 +57,7 @@ export class FieldRegistry implements ɵArnFieldHost {
   private readonly isRequired = signal(false);
   private readonly isDisabled = signal(false);
   private readonly id = signal<string | null>(null);
+  private readonly layout = signal<'horizontal' | null>(null);
   private readonly invalidSource = signal<Signal<boolean | undefined> | null>(null);
   private observer: MutationObserver | null = null;
   /** What the field last wrote, per owned attribute (absent: it has never written it). */
@@ -67,6 +71,8 @@ export class FieldRegistry implements ɵArnFieldHost {
   readonly required = this.isRequired.asReadonly();
   /** The control is disabled (its own attribute, or a disabled fieldset in the browser). */
   readonly disabled = this.isDisabled.asReadonly();
+  /** `'horizontal'` while a control that sits before its label (a checkbox) is registered. */
+  readonly orientation = this.layout.asReadonly();
   /** `[invalid]` of the field, else from its form directive; `undefined` when neither. */
   readonly invalid = computed(() => this.invalidSource()?.());
 
@@ -93,7 +99,7 @@ export class FieldRegistry implements ɵArnFieldHost {
     this.invalidSource.set(source);
   }
 
-  registerControl(element: HTMLElement): void {
+  registerControl(element: HTMLElement, registration?: Registration): void {
     if (this.control() !== null) {
       ɵdevWarn(
         'arn-field holds one control; a second one inside the same field is ignored. Give each control its own arn-field.',
@@ -118,6 +124,7 @@ export class FieldRegistry implements ɵArnFieldHost {
     }
 
     this.control.set(element);
+    this.layout.set(registration?.orientation ?? null);
     this.isRequired.set(element.hasAttribute('required'));
     this.isDisabled.set(element.hasAttribute('disabled'));
     this.observe(element);
@@ -133,6 +140,7 @@ export class FieldRegistry implements ɵArnFieldHost {
     this.written.clear();
     this.control.set(null);
     this.id.set(null);
+    this.layout.set(null);
     this.isRequired.set(false);
     this.isDisabled.set(false);
   }
