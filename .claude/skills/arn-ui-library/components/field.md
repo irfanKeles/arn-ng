@@ -21,7 +21,7 @@
 - **Durum okuma:** `required` (`hasAttribute`) ve `disabled` (`:disabled`, fieldset dahil) kayıtta, `afterNextRender`'da (projeksiyondaki kontrol kayıtta belgeye bağlı değil) ve MutationObserver ile (`required`, `disabled`, `id`, sahip olunan iki öznitelik). Observer production'da da çalışır (durum için); uyarılar yalnız dev modda. Sunucuda observer yok.
 - **id:** kontrolün statik id'si varsa o; yoksa kayıtta bir kez `arn-field-control-<n>` üretilir ve yazılır. Hint / error: kendi statik id'si (`HostAttributeToken('id')`) ya da `arn-field-hint-<n>` / `arn-field-error-<n>`. Sayaç modül düzeyinde (§7).
 - **`ArnFieldLabel`:** şablon `<ng-content />` + `required` iken `<span class="arn-field-required" aria-hidden="true">*</span>`; host `[attr.for]` = kontrol id'si.
-- **FESM:** `@angular/core`, `@arn-ng/ui/core` ve `@angular/forms` (yalnız `NgControl`, değer import'u: `contentChild` predicate'i; kütüphanede forms'u import eden tek entry point). Peer `@angular/forms ^22.2.5` zorunlu kalır (`check:peers`). `.d.ts`'te forms yok; `rxjs` yalnız type-only.
+- **FESM:** `@angular/core`, `@arn-ng/ui/core` ve `@angular/forms` (yalnız `NgControl`, değer import'u: `contentChild` predicate'i; kütüphanede forms'u import eden tek entry point). Peer `@angular/forms ^22.3.0` zorunlu kalır (`check:peers`). `.d.ts`'te forms yok; `rxjs` yalnız type-only.
 
 ## 3. Token'lar
 
@@ -79,7 +79,7 @@ Token'sız: `display: grid`, `grid-template-columns: minmax(0, 1fr)`, `min-inlin
 - Dört yol × input/textarea `field.forms.spec.ts`'te; form durumu `field.form-state.spec.ts`'te.
 - `[formField]`: şemadaki `required()` native `required`'ı yazar, `*` görünür (`afterNextRender` okuması).
 - `ngModel`: `#m="ngModel"` (exportAs) NgModel'i verir, `ArnInput`'u değil; `[invalid]="!!m.invalid && !!m.touched"`. Değer kodla boşaltılırsa (reset yok) touched kalır, field "invalid" der (doğru davranış, spec'te).
-- **OnPush ve kodla değişiklik:** docs Errors örneği (OnPush, `[invalid]` yok) `setTimeout` içinden `markAsTouched()` / `reset()` sonrası yenileniyor. `aria-invalid`'i field'ın `events` aboneliği yeniler. Hata öğesinin `@if (showError())`'ı ise şu yolla yenilenir: `NgControlStatus` host binding'leri `AbstractControlStatus` (`forms.mjs:2367`) üzerinden kontrolün `_touched()`, `_pristine()`, `_status()` signal'lerini ve form direktifinin `_submitted()` signal'ini okur (`@angular/forms` 22.2.6, dahili). `field-examples.spec.ts`'te kilitli.
+- **OnPush ve kodla değişiklik:** docs Errors örneği (OnPush, `[invalid]` yok) `setTimeout` içinden `markAsTouched()` / `reset()` sonrası yenileniyor. `aria-invalid`'i field'ın `events` aboneliği yeniler. Hata öğesinin `@if (showError())`'ı ise şu yolla yenilenir: `NgControlStatus` host binding'leri `AbstractControlStatus` üzerinden kontrolün `_touched()`, `_pristine()`, `_status()` signal'lerini ve form direktifinin `_submitted()` signal'ini okur (dahili; `@angular/forms` 22.2.6 `forms.mjs:2367`, 22.3.3 `forms.mjs:2401`, okundu). `field-examples.spec.ts`'te kilitli.
 
 ## 7. Kısıtlar ve kararlar
 
