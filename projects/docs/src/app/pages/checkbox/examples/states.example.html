@@ -1,0 +1,10 @@
+<div class="options">
+  <label class="option"><arn-checkbox /> Unchecked</label>
+  <label class="option"><arn-checkbox [checked]="true" /> Checked</label>
+  <!-- Shown instead of the check; a click clears it -->
+  <label class="option"><arn-checkbox [indeterminate]="true" /> Mixed</label>
+  <label class="option"><arn-checkbox disabled /> Disabled</label>
+  <label class="option"><arn-checkbox disabled [checked]="true" /> Disabled, checked</label>
+  <!-- Focusable and not dimmed; mouse, Space and the label do not change it -->
+  <label class="option"><arn-checkbox readonly [checked]="true" /> Read-only</label>
+</div>

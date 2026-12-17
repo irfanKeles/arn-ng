@@ -6,8 +6,10 @@
  * 2026-12, "ArnField uygulaması"); behavior does not depend on them.
  *
  * In @layer arn.components (decisions 2026-12, "Cascade katmanları"); every selector in :where()
- * (zero specificity). The field styles no element of another component: the control's error look
- * comes from aria-invalid, which the field writes.
+ * (zero specificity). The field styles no element of another component (the control's error look
+ * comes from aria-invalid, which the field writes), with one narrow exception: in the horizontal
+ * layout it writes grid-column, and nothing else, on its unmarked direct children (decisions
+ * 2026-12, "Field'da satır içi kontrol").
  *
  * Component tokens (--arn-field-*) are NOT defined here: each property reads its token with the
  * library value as the fallback (the ArnButton model, decisions 2026-11).
@@ -54,6 +56,33 @@
 
   :where(.arn-field-error) {
     color: var(--arn-field-error-color, var(--arn-destructive));
+  }
+
+  /*
+   * A control that sits before its label (ArnCheckbox registers with orientation 'horizontal'; the
+   * field writes data-orientation): two columns, the control's and the text's. The control marks
+   * its own host data-field-control="inline"; every other direct child (the parts, and anything
+   * the application puts in the field) goes in the last column, and grid-column is the only
+   * property written on it. The dense flow puts the control in the first free cell (row 1,
+   * column 1), whatever its place in the template. One class with grid-template-columns:
+   * minmax(0, 1fr) stacks everything again in template order (-2 is then column 1).
+   */
+  :where(.arn-field[data-orientation='horizontal']) {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-auto-flow: dense;
+    align-items: start;
+  }
+
+  :where(.arn-field[data-orientation='horizontal']) > :where(:not([data-field-control='inline'])) {
+    grid-column: -2;
+  }
+
+  /*
+   * The label's first line centered on the 1rem box. 1lh is the label's own line height, a length
+   * (--arn-text-sm-line-height is a ratio: in this calc it would drop the declaration).
+   */
+  :where(.arn-field[data-orientation='horizontal']) > :where(.arn-field-label) {
+    margin-block-start: calc((1rem - 1lh) / 2);
   }
 
   :where(.arn-field[data-disabled] .arn-field-label) {

@@ -9,8 +9,8 @@
 | Selector | `arn-field` (element), parçalar `label[arnFieldLabel]`, `[arnFieldHint]`, `[arnFieldError]` |
 | Entry point | `@arn-ng/ui/field` (`ArnField`, `ArnFieldLabel`, `ArnFieldHint`, `ArnFieldError`; export listesi `public-api.spec.ts`'te kilitli) |
 | Tür | element + directive (`ArnField` ve `ArnFieldLabel` `@Component`, hint ve error `@Directive`) |
-| Sınıf adları | CSS `.arn-field`, `.arn-field-label`, `.arn-field-required`, `.arn-field-hint`, `.arn-field-error`; durum `data-invalid`, `data-disabled`, `data-required` (field host'unda) |
-| Kapsam | Tek kontrol (`input[arnInput]`, `textarea[arnInput]`, `arn-input-group` içindeki input) + etiket + ipucu + hata. Etiket modu yalnız A (üstte sabit); B / C / D ve autofill ROADMAP'te |
+| Sınıf adları | CSS `.arn-field`, `.arn-field-label`, `.arn-field-required`, `.arn-field-hint`, `.arn-field-error`; durum `data-invalid`, `data-disabled`, `data-required`, `data-orientation="horizontal"` (field host'unda); satır içi kontrol işareti `data-field-control="inline"` (kontrolün host'unda, kontrol yazar) |
+| Kapsam | Tek kontrol (`input[arnInput]`, `textarea[arnInput]`, `arn-input-group` içindeki input, `arn-checkbox`'ın native input'u, [checkbox.md](checkbox.md)) + etiket + ipucu + hata. Etiket modu yalnız A (üstte sabit); B / C / D ve autofill ROADMAP'te |
 | Dosya yolları | `projects/ui/field/src/field.ts`, `field-registry.ts`, `field.css`, `field.spec.ts`, `field.forms.spec.ts`, `field.form-state.spec.ts`, `field.contrast.spec.ts`, `public-api.spec.ts`; token `projects/ui/core/src/forms/field-host.ts`; kayıt `projects/ui/input/src/input.ts` |
 
 ## 2. Mimari
@@ -21,7 +21,7 @@
 - **Durum okuma:** `required` (`hasAttribute`) ve `disabled` (`:disabled`, fieldset dahil) kayıtta, `afterNextRender`'da (projeksiyondaki kontrol kayıtta belgeye bağlı değil) ve MutationObserver ile (`required`, `disabled`, `id`, sahip olunan iki öznitelik). Observer production'da da çalışır (durum için); uyarılar yalnız dev modda. Sunucuda observer yok.
 - **id:** kontrolün statik id'si varsa o; yoksa kayıtta bir kez `arn-field-control-<n>` üretilir ve yazılır. Hint / error: kendi statik id'si (`HostAttributeToken('id')`) ya da `arn-field-hint-<n>` / `arn-field-error-<n>`. Sayaç modül düzeyinde (§7).
 - **`ArnFieldLabel`:** şablon `<ng-content />` + `required` iken `<span class="arn-field-required" aria-hidden="true">*</span>`; host `[attr.for]` = kontrol id'si.
-- **FESM:** `@angular/core`, `@arn-ng/ui/core` ve `@angular/forms` (yalnız `NgControl`, değer import'u: `contentChild` predicate'i; kütüphanede forms'u import eden tek entry point). Peer `@angular/forms ^22.3.0` zorunlu kalır (`check:peers`). `.d.ts`'te forms yok; `rxjs` yalnız type-only.
+- **FESM:** `@angular/core`, `@arn-ng/ui/core` ve `@angular/forms` (yalnız `NgControl`, değer import'u: `contentChild` predicate'i; kütüphanede forms'tan değer import'u yalnız field'da, checkbox'ınki type-only). Peer `@angular/forms ^22.3.0` zorunlu kalır (`check:peers`). `.d.ts`'te forms yok; `rxjs` yalnız type-only.
 
 ## 3. Token'lar
 
@@ -44,7 +44,8 @@ Token'sız: `display: grid`, `grid-template-columns: minmax(0, 1fr)`, `min-inlin
 
 - **Global / container:** `.form-dense { --arn-field-gap: var(--arn-spacing); }`.
 - **Parça sınıfları** (parça sözleşmesi v1, [rules/styling.md](../rules/styling.md)): `.checkout .arn-field-error { … }`; katmansız tek sınıf kazanır.
-- Field başka bileşenin elemanını biçimlemez; (0,1,0) istisnası yok.
+- Field başka bileşenin elemanını biçimlemez; (0,1,0) istisnası yok. **Tek dar istisna** (decisions 2026-12 "Field'da satır içi kontrol"): `data-orientation="horizontal"` iken işaretsiz doğrudan çocuklara YALNIZ `grid-column: -2`, seçici tamamı `:where()` (0,0,0); başka özellik yazılmaz (spec kuralın bildirimlerini `grid-column-start` / `-end` olarak kilitler). Tüketicinin tek sınıfı (katmansız) kazanır.
+- Alt alta geri dönmek: `.stacked { grid-template-columns: minmax(0, 1fr); }` (tek sütunda `-2` = 1. sütun, şablon sırası).
 
 ## 5. Davranış ve a11y
 
@@ -90,6 +91,8 @@ Token'sız: `display: grid`, `grid-template-columns: minmax(0, 1fr)`, `min-inlin
 - Sonradan disabled yapılan `fieldset` izlenmez (observer yalnız kontrolün öznitelikleri); kayıt ve ilk render'da okunur.
 - Reddedilen: girdi tabanlı API (`label="…"`; içerik override'ı yok), tüketici `aria-describedby`'sini listeye eklemek, grup addon'larını taramak (DOM araması), hata durumunda etiketi boyamak.
 - `effect` gerekçesi: Renderer yazımı DOM'a yan etki; host binding kullanılamaz (yukarı).
+- **Satır içi kontrol yerleşimi** (checkbox; ileride radio / switch): kontrol `registerControl(element, { orientation: 'horizontal' })` ile kaydolur (tip `FieldHost` içinde satır içi, yeni ɵ export yok); registry `orientation` signal'i → host `data-orientation="horizontal"` (kayıt kalkınca `null`). Kontrol kendi host'una `data-field-control="inline"` yazar (yalnız field içinde). `field.css`: `grid-template-columns: auto minmax(0, 1fr)`, `grid-auto-flow: dense` (kontrol şablonda nerede olursa 1. satır 1. sütun), `align-items: start`; işaretsiz doğrudan çocuklar `grid-column: -2` (etiket, hint, error, yabancı `<p>` / `<div>` / `arn-badge`); etiket `margin-block-start: calc((1rem - 1lh) / 2)` (ilk satır kutuya ortalı; `--arn-text-sm-line-height` oran olduğu için `calc`'ta bildirimi düşürür, ölçüldü: margin 0). Davranış işarete bağlı değil (yön DI'dan).
+- **Sınırlar:** kontrol field'ın doğrudan çocuğu olmalı; `<div>` ile sarılırsa sarıcı işaretsiz çocuktur, metin sütununa, etiketin altına düşer ve 1. sütun boş kalır, metin `column-gap` kadar içeri kayar (ölçüldü, docs'ta). Tüketicinin yabancı öğesindeki bölünmez tek kelime tüketicinindir (field ona `overflow-wrap` yazmaz).
 
 ## 8. Testler
 
@@ -97,6 +100,7 @@ Token'sız: `display: grid`, `grid-template-columns: minmax(0, 1fr)`, `min-inlin
 - `field.forms.spec.ts` (24): dört yol × iki eleman; formdan disabled; `[formField]` zamanlaması; kodla reset (üç yol × grup / yalın × field / field yok) + FormControl tam döngü + ngModel kodla boşaltma.
 - `field.form-state.spec.ts` (26): dört yol + iki grup içi yol (kullanıcı); timer'da kodla değişiklik (başka CD yok); ngModel gecikmeli `[required]`; render öncesi touched+invalid (tek `detectChanges`); klasik PENDING (kontrollü Promise, `invalid` `false`); Signal Forms iki async (biri hatayla çözüldü, öbürü bekliyor → `'true'`); disabled; `[invalid]` override; direktif yok; `touched` / `dirty` (çalışırken değişen); swap / form grubu / `@if` / destroy + abonelik sayacı (public `events` sarılır) + NG0100 yok (`provideCheckNoChangesConfig({exhaustive: true})`, test-only, `@developerPreview`; NG0100 loglanmaz, fırlatılır ve `whenStable`'ı reddeder: kontrol testi bilerek NG0100 üreten bileşenle `render`'ın reddedildiğini gösterir); `[formField]` `events` yok; `updateOn: 'blur'`.
 - `field.contrast.spec.ts` (4), `public-api.spec.ts` (1). Core `public-api.spec.ts` ɵ listesi.
+- Satır içi yerleşim `checkbox.field-layout.spec.ts`'te (15, üç motor; [checkbox.md](checkbox.md) §8): sıra iki yön, RTL, yabancı öğe, ilk satır hizası (tek / çok satır), tek sınıf override, tüketici `grid-column`, kural yalnız `grid-column`, etiketsiz, sarılmış kontrol, yalnız field'da işaret, input'ta öznitelik yok, NG0100 + kaldırma, 320px, SSR. Mutasyonlar 7 / 7 kırmızı.
 - Kırmızı-önce: 16 mekanizma (kayıt, id, for, describedby dalları, `'false'`, observer, `required` gözlemi, grup DI, …), her biri sha256 ile geri yüklendi.
 - Docs: sayfa spec'i, örnek spec'leri (OnPush kodla değişiklik dahil), `forms-code.spec.ts` (Forms kod bloğunun üç snippet'i aynen render edilir).
 - Bitti (b) uygulanmaz: açılma / kapanma yolu ve olayı yok.

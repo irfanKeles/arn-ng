@@ -186,6 +186,7 @@ describe('AppComponent', () => {
         'Input',
         'Input group',
         'Field',
+        'Checkbox',
         'Ripple',
       ]);
     });
@@ -1297,7 +1298,7 @@ describe('AppComponent', () => {
       );
 
       // The Components heading is a link too
-      expect(targets.length).toBe(18);
+      expect(targets.length).toBe(19);
 
       for (const target of Array.from(targets)) {
         expect(target.getBoundingClientRect().height).toBeGreaterThanOrEqual(minimum);

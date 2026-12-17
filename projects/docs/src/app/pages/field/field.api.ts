@@ -175,6 +175,26 @@ export const FIELD_HOOKS: DocsTableView = {
         { text: 'The control has the required attribute.', code: false },
       ],
     },
+    {
+      name: "[data-orientation='horizontal']",
+      cells: [
+        { text: 'arn-field', code: true },
+        {
+          text: 'A control that sits before its label (arn-checkbox) is in the field: two columns, the control and the text.',
+          code: false,
+        },
+      ],
+    },
+    {
+      name: "[data-field-control='inline']",
+      cells: [
+        { text: 'the control element (arn-checkbox)', code: false },
+        {
+          text: 'Written by the control in a field. Every other direct child of a horizontal field gets grid-column (and nothing else) for the text column.',
+          code: false,
+        },
+      ],
+    },
   ],
 };
 

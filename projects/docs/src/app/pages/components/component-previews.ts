@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ArnBadge } from '@arn-ng/ui/badge';
 import { ArnButton } from '@arn-ng/ui/button';
+import { ArnCheckbox } from '@arn-ng/ui/checkbox';
 import { ArnField, ArnFieldHint, ArnFieldLabel } from '@arn-ng/ui/field';
 import { ArnInput } from '@arn-ng/ui/input';
 import { ArnInputGroup } from '@arn-ng/ui/input-group';
@@ -88,6 +89,28 @@ export class InputGroupPreviewComponent {}
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FieldPreviewComponent {}
+
+@Component({
+  selector: 'docs-checkbox-preview',
+  imports: [ArnCheckbox],
+  template: `
+    <label class="option"><arn-checkbox [checked]="true" /> Email</label>
+    <label class="option"><arn-checkbox /> SMS</label>
+    <label class="option"><arn-checkbox [indeterminate]="true" /> All</label>
+  `,
+  styles: `
+    ${ROW}
+
+    .option {
+      display: inline-flex;
+      gap: calc(var(--arn-spacing) * 2);
+      align-items: center;
+      font-size: var(--arn-text-sm);
+    }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class CheckboxPreviewComponent {}
 
 @Component({
   selector: 'docs-ripple-preview',

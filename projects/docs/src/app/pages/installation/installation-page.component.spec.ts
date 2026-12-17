@@ -7,6 +7,7 @@ import { ArnConfigService, provideArn } from '@arn-ng/ui/core';
 import { ArnInput } from '@arn-ng/ui/input';
 import { ArnInputGroup } from '@arn-ng/ui/input-group';
 import { ArnField, ArnFieldError, ArnFieldHint, ArnFieldLabel } from '@arn-ng/ui/field';
+import { ArnCheckbox } from '@arn-ng/ui/checkbox';
 import { ARN_MESSAGES_TR } from '@arn-ng/ui/locales/tr';
 import { ArnRippleDirective } from '@arn-ng/ui/ripple';
 import { expectNoA11yViolations } from '../../../../../ui/testing/a11y';
@@ -229,6 +230,7 @@ describe('InstallationPageComponent', () => {
       expect(ArnInput).toBeDefined();
       expect(ArnInputGroup).toBeDefined();
       expect([ArnField, ArnFieldLabel, ArnFieldHint, ArnFieldError].every(Boolean)).toBe(true);
+      expect(ArnCheckbox).toBeTruthy();
       expect(ARN_MESSAGES_TR.common?.cancel).toBe('Vazgeç');
     });
   });
