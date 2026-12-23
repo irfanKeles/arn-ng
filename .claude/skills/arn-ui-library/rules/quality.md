@@ -16,6 +16,7 @@ Builder, motor, CI işi, fare ve setup ayrıntısı: [testing-infra.md](testing-
 - Lint ile zorlanamayan, incelemede elle bakılan kurallar: `subscribe` temizliği, `innerHTML`, entry point'ler arası döngüsel bağımlılık, sabit renk/px.
 - Komutlar: `npm test` (ui, izleme modu), `npm run test:docs`, `npm run test:ci` (tüm projeler, coverage), `npm run test:firefox`, `npm run test:webkit` (yalnız ui). Kurulum bir kez: `npx playwright install chromium firefox webkit`.
 - Bir motorda ölçülemeyen test sessizce düşürülmez; `skip(koşul, 'neden')` kullanılır, adı raporda kalır.
+- Bir motorda çalıştığı ölçülmüş davranış, o koşuda ölçülemedi diye skip edilemez; test düşer. Motorun bir özelliği destekleyip desteklemediğine bakan çalışma zamanı skip'i serbesttir.
 - Belgede ve kodda "Safari" değil "WebKit (Playwright)" yazılır.
 - Paylaşılan test sayfasında CDP ile pointer veya touch emülasyonu yapan test yazılmaz. Gerçek fare yardımcıları (`testing/pointer.ts`) serbesttir.
 - Orta tık testi `testing/pointer.ts` `middleClickLink` ile yazılır.
