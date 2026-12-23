@@ -22,7 +22,10 @@
     <code>undefined</code> on any level means "not given": the next level decides. Two defaults come
     from the environment: <code>locale</code> from Angular's <code>LOCALE_ID</code>, and
     <code>direction</code> from the nearest direction in effect. Colors, fonts and borders are not
-    settings; they are CSS tokens (<a routerLink="/theming">Theming</a>).
+    settings; they are CSS tokens (<a routerLink="/theming">Theming</a>), written in CSS or in
+    TypeScript with <code>provideArnTheme()</code> (<a routerLink="/theming" fragment="preset"
+      >TypeScript preset</a
+    >).
   </p>
 
   <p>
@@ -51,6 +54,15 @@
     see. <code>size</code> needs nothing: a component applies it to itself. The library never writes
     <code>&lt;html lang&gt;</code>; the language of the content is the application's to set.
   </p>
+
+  <p class="docs-config-theme">
+    <code>provideArn()</code> decides how the components behave; <code>provideArnTheme()</code> from
+    <code>&#64;arn-ng/ui/theme</code> decides how they look. The two sit side by side in
+    <code>app.config.ts</code>; the preset itself is described in
+    <a routerLink="/theming" fragment="preset">Theming</a>.
+  </p>
+
+  <docs-code-block [code]="themeCode" language="typescript" label="app.config.ts" />
 </docs-section>
 
 <docs-section sectionId="sections" heading="A part of the page: arnConfig">
@@ -127,6 +139,14 @@
   </p>
 
   <docs-code-block [code]="pillRootCode" language="css" label="Round buttons everywhere" />
+
+  <p>The same in a TypeScript preset:</p>
+
+  <docs-code-block
+    [code]="pillPresetCode"
+    language="typescript"
+    label="Round buttons everywhere, as a preset"
+  />
 
   <p>For a part of the page, set the token on a container:</p>
 
