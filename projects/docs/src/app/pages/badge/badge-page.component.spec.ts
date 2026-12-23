@@ -19,11 +19,54 @@ import {
   BADGE_MOTION_TOKENS,
   BADGE_SIZE_TOKENS,
   BADGE_SLOTS,
+  BADGE_VARIANT_TOKENS,
 } from './badge.api';
 import { BadgePageComponent } from './badge-page.component';
 import { exampleOptions } from '../../testing/example-card';
 
-const ALL_TOKENS = [...BADGE_SIZE_TOKENS, ...BADGE_COLOR_TOKENS, ...BADGE_MOTION_TOKENS];
+const VARIANT_ROWS = BADGE_VARIANT_TOKENS.flatMap((table) => table.rows);
+/** Every Styling row, in the order of the page: Size, Color, one table per variant, Motion. */
+const ALL_TOKENS = [
+  ...BADGE_SIZE_TOKENS,
+  ...BADGE_COLOR_TOKENS,
+  ...VARIANT_ROWS,
+  ...BADGE_MOTION_TOKENS,
+];
+const VARIANTS = ['default', 'secondary', 'destructive', 'outline'];
+
+/** The two colors of `light-dark(a, b)`; any other value is the same in both color schemes. */
+function schemeColors(value: string): readonly [light: string, dark: string] {
+  if (!value.startsWith('light-dark(')) {
+    return [value, value];
+  }
+
+  const inner = value.slice('light-dark('.length, -1);
+  let depth = 0;
+
+  for (let index = 0; index < inner.length; index++) {
+    const char = inner[index];
+
+    depth += char === '(' ? 1 : char === ')' ? -1 : 0;
+
+    if (char === ',' && depth === 0) {
+      return [inner.slice(0, index).trim(), inner.slice(index + 1).trim()];
+    }
+  }
+
+  return [value, value];
+}
+
+/**
+ * A documented default with `<bg>` written out as the stylesheet does: the fill in effect, in the
+ * first <bg> with the light library value and in the second with the dark one (the destructive
+ * fill is written once per color scheme).
+ */
+function withFill(value: string, fill: (bg: string) => string, bg: string): string {
+  const [light, dark] = schemeColors(bg);
+  let seen = 0;
+
+  return value.replaceAll('<bg>', () => fill(seen++ === 0 ? light : dark));
+}
 
 describe('BadgePageComponent', () => {
   interface Page {
@@ -192,11 +235,61 @@ describe('BadgePageComponent', () => {
     });
 
     it('gives each token, as its default, a fallback the stylesheet really writes', () => {
+      const plain = ALL_TOKENS.filter((row) => !row.default.includes('<'));
+
       expect(
-        ALL_TOKENS.filter((row) => !cssFallbacks(badgeCss, row.name).includes(row.default)).map(
-          (row) =>
-            `${row.name}: ${row.default} is not in [${cssFallbacks(badgeCss, row.name).join(' | ')}]`,
+        plain
+          .filter((row) => !cssFallbacks(badgeCss, row.name).includes(row.default))
+          .map(
+            (row) =>
+              `${row.name}: ${row.default} is not in [${cssFallbacks(badgeCss, row.name).join(' | ')}]`,
+          ),
+      ).toEqual([]);
+    });
+
+    it('has one table of four tokens per variant, in the order of the variant input', () => {
+      expect(BADGE_VARIANT_TOKENS.map((table) => table.variant)).toEqual(VARIANTS);
+      expect(BADGE_VARIANT_TOKENS.map((table) => table.rows.map((row) => row.name))).toEqual(
+        VARIANTS.map((variant) =>
+          ['bg', 'fg', 'border-color', 'bg-hover'].map(
+            (property) => `--arn-badge-${variant}-${property}`,
+          ),
         ),
+      );
+    });
+
+    it('a general color token falls back to the token of every variant (<variant>)', () => {
+      expect(
+        BADGE_COLOR_TOKENS.filter((row) => row.default.includes('<variant>')).flatMap((row) => {
+          const written = cssFallbacks(badgeCss, row.name);
+
+          return VARIANTS.map((variant) =>
+            row.default.replace('<variant>', variant).replace(', …)', ','),
+          )
+            .filter((prefix) => !written.some((value) => value.startsWith(prefix)))
+            .map((prefix) => `${row.name}: no fallback starts with ${prefix}`);
+        }),
+      ).toEqual([]);
+    });
+
+    it('a derived link hover is written with <bg>, the fill in effect', () => {
+      expect(
+        BADGE_VARIANT_TOKENS.flatMap(({ variant, rows }) => {
+          const bg = rows.find((row) => row.name.endsWith(`-${variant}-bg`))?.default ?? '';
+          const fill = (value: string): string =>
+            `var(--arn-badge-bg, var(--arn-badge-${variant}-bg, ${value}))`;
+
+          return rows
+            .filter((row) => row.default.includes('<bg>'))
+            .flatMap((row) => {
+              const written = cssFallbacks(badgeCss, row.name);
+              const value = withFill(row.default, fill, bg);
+
+              return written.includes(value)
+                ? []
+                : [`${row.name}: ${value} is not in [${written.join(' | ')}]`];
+            });
+        }),
       ).toEqual([]);
     });
 
@@ -227,7 +320,7 @@ describe('BadgePageComponent', () => {
       expect(section).toContain('no outputs and no public methods');
     });
 
-    it('renders Keyboard, Inputs, Templates, Size, Color and Motion tables', async () => {
+    it('renders Keyboard, Inputs, Templates, Size, Color, one table per variant and Motion', async () => {
       const element = await create();
       const captions = Array.from(element.querySelectorAll('caption')).map((caption) =>
         text(caption),
@@ -235,7 +328,15 @@ describe('BadgePageComponent', () => {
       const names = (root: HTMLElement): string[] =>
         Array.from(root.querySelectorAll('tbody th')).map((cell) => text(cell));
 
-      expect(captions).toEqual(['Keyboard', 'Inputs', 'Templates', 'Size', 'Color', 'Motion']);
+      expect(captions).toEqual([
+        'Keyboard',
+        'Inputs',
+        'Templates',
+        'Size',
+        'Color',
+        ...VARIANTS.map((variant) => `${variant} variant`),
+        'Motion',
+      ]);
       expect(names(query(element, 'docs-section:has(#api)'))).toEqual([
         ...BADGE_INPUTS.map((row) => row.name),
         ...BADGE_SLOTS.map((row) => row.name),

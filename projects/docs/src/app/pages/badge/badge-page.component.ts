@@ -17,6 +17,7 @@ import {
   BADGE_KEYS,
   BADGE_MOTION_TOKENS,
   BADGE_SIZE_TOKENS,
+  BADGE_VARIANT_TOKENS,
   BADGE_SLOTS,
 } from './badge.api';
 import { BadgeCountExampleComponent } from './examples/count.example';
@@ -66,7 +67,13 @@ const OVERRIDE_CODE = `/* Every badge in a table */
   --arn-badge-font-size: 0.6875rem;
 }
 
-/* One badge: a single class wins over the library rules */
+/* Only the secondary variant, in the whole app */
+:root {
+  --arn-badge-secondary-bg: light-dark(oklch(93% 0.04 255deg), oklch(32% 0.07 255deg));
+  --arn-badge-secondary-fg: light-dark(oklch(40% 0.14 255deg), oklch(93% 0.03 255deg));
+}
+
+/* One badge: a single class wins over the library rules; a link's hover follows the fill */
 .beta-badge {
   --arn-badge-bg: oklch(55% 0.2 260deg);
   --arn-badge-fg: oklch(98% 0 0deg);
@@ -118,5 +125,6 @@ export class BadgePageComponent {
   protected readonly keys = BADGE_KEYS;
   protected readonly sizeTokens = BADGE_SIZE_TOKENS;
   protected readonly colorTokens = BADGE_COLOR_TOKENS;
+  protected readonly variantTokens = BADGE_VARIANT_TOKENS;
   protected readonly motionTokens = BADGE_MOTION_TOKENS;
 }

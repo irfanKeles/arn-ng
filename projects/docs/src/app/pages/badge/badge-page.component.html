@@ -183,8 +183,23 @@
     changes.
   </p>
 
+  <p>
+    A color is read from the general token (the Color table), else from the token of the badge's
+    variant (one table per variant; <code>&lt;variant&gt;</code> is its name), else the library
+    value: <code>--arn-badge-secondary-bg</code> changes only the secondary badges. In
+    <code>default</code>, <code>secondary</code> and <code>destructive</code> the hover of a link
+    without a token of its own derives from <code>&lt;bg&gt;</code>, the fill in effect:
+    <code>--arn-badge-bg</code>, else the variant's <code>bg</code> token, else its library value in
+    the current color scheme. <code>outline</code> keeps its hover fill: when you change its fill,
+    give <code>bg-hover</code> too. A dot of the secondary or outline variant reads only the general
+    tokens, so it keeps its 3:1 contrast.
+  </p>
+
   <docs-token-table [rows]="sizeTokens" caption="Size" />
   <docs-token-table [rows]="colorTokens" caption="Color" />
+  @for (table of variantTokens; track table.variant) {
+    <docs-token-table [rows]="table.rows" [caption]="table.variant + ' variant'" />
+  }
   <docs-token-table [rows]="motionTokens" caption="Motion" />
 
   <p>

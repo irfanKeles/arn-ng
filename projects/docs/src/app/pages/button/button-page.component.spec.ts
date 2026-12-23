@@ -20,9 +20,18 @@ import {
   BUTTON_KEYS,
   BUTTON_SIZE_TOKENS,
   BUTTON_SLOTS,
+  BUTTON_VARIANT_TOKENS,
 } from './button.api';
 import { ButtonPageComponent } from './button-page.component';
 import { exampleOptions } from '../../testing/example-card';
+
+/** Every Styling row, in the order of the page: Size, Color, then one table per variant. */
+const ALL_TOKENS = [
+  ...BUTTON_SIZE_TOKENS,
+  ...BUTTON_COLOR_TOKENS,
+  ...BUTTON_VARIANT_TOKENS.flatMap((table) => table.rows),
+];
+const VARIANTS = ['default', 'secondary', 'destructive', 'outline', 'ghost', 'link'];
 
 /** The ripple inputs the button opens through its host directive, under the button's names. */
 const RIPPLE_ALIASES = ['ripple', 'rippleColor', 'rippleCentered'];
@@ -42,6 +51,40 @@ const RIPPLE_ALIASES = ['ripple', 'rippleColor', 'rippleCentered'];
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class RippleAliasesProbe {}
+
+/** The two colors of `light-dark(a, b)`; any other value is the same in both color schemes. */
+function schemeColors(value: string): readonly [light: string, dark: string] {
+  if (!value.startsWith('light-dark(')) {
+    return [value, value];
+  }
+
+  const inner = value.slice('light-dark('.length, -1);
+  let depth = 0;
+
+  for (let index = 0; index < inner.length; index++) {
+    const char = inner[index];
+
+    depth += char === '(' ? 1 : char === ')' ? -1 : 0;
+
+    if (char === ',' && depth === 0) {
+      return [inner.slice(0, index).trim(), inner.slice(index + 1).trim()];
+    }
+  }
+
+  return [value, value];
+}
+
+/**
+ * A documented default with `<bg>` written out as the stylesheet does: the fill in effect, in the
+ * first <bg> with the light library value and in the second with the dark one (the destructive
+ * fill is written once per color scheme).
+ */
+function withFill(value: string, fill: (bg: string) => string, bg: string): string {
+  const [light, dark] = schemeColors(bg);
+  let seen = 0;
+
+  return value.replaceAll('<bg>', () => fill(seen++ === 0 ? light : dark));
+}
 
 describe('ButtonPageComponent', () => {
   interface Page {
@@ -95,6 +138,7 @@ describe('ButtonPageComponent', () => {
         'as-a-link',
         'badge',
         'ripple',
+        'custom-colors',
         'accessibility',
         'api',
         'styling',
@@ -126,7 +170,7 @@ describe('ButtonPageComponent', () => {
   });
 
   describe('examples', () => {
-    it('shows eight examples, each with HTML, TS and CSS options', async () => {
+    it('shows nine examples, each with HTML, TS and CSS options', async () => {
       const { element, fixture } = await render();
       const examples = Array.from(element.querySelectorAll('docs-example'));
 
@@ -141,6 +185,7 @@ describe('ButtonPageComponent', () => {
         'DOCS-BUTTON-LINK-EXAMPLE',
         'DOCS-BUTTON-BADGE-EXAMPLE',
         'DOCS-BUTTON-RIPPLE-EXAMPLE',
+        'DOCS-BUTTON-CUSTOM-COLORS-EXAMPLE',
       ]);
 
       for (const example of examples) {
@@ -215,17 +260,26 @@ describe('ButtonPageComponent', () => {
       sheet.replaceSync(buttonCss);
 
       expect(
-        componentTokenMismatches([...BUTTON_SIZE_TOKENS, ...BUTTON_COLOR_TOKENS], sheet, (name) =>
-          name.startsWith('--arn-button-'),
-        ),
+        componentTokenMismatches(ALL_TOKENS, sheet, (name) => name.startsWith('--arn-button-')),
       ).toEqual([]);
+    });
+
+    it('has one table of five tokens per variant, in the order of the variant input', () => {
+      expect(BUTTON_VARIANT_TOKENS.map((table) => table.variant)).toEqual(VARIANTS);
+      expect(BUTTON_VARIANT_TOKENS.map((table) => table.rows.map((row) => row.name))).toEqual(
+        VARIANTS.map((variant) =>
+          ['bg', 'fg', 'border-color', 'bg-hover', 'bg-active'].map(
+            (property) => `--arn-button-${variant}-${property}`,
+          ),
+        ),
+      );
     });
 
     it('gives each token, as its default, a fallback the stylesheet really writes (every size for <size>)', () => {
       const SIZES = ['xs', 'sm', 'md', 'lg', 'xl'];
 
       expect(
-        [...BUTTON_SIZE_TOKENS, ...BUTTON_COLOR_TOKENS].flatMap((row) => {
+        BUTTON_SIZE_TOKENS.flatMap((row) => {
           const written = cssFallbacks(buttonCss, row.name);
           const expected = row.default.includes('<size>')
             ? SIZES.map((size) => row.default.replaceAll('<size>', size))
@@ -234,6 +288,45 @@ describe('ButtonPageComponent', () => {
           return expected
             .filter((value) => !written.includes(value))
             .map((value) => `${row.name}: ${value} is not in [${written.join(' | ')}]`);
+        }),
+      ).toEqual([]);
+    });
+
+    it('a general color token falls back to the token of every variant (<variant>)', () => {
+      expect(
+        BUTTON_COLOR_TOKENS.flatMap((row) => {
+          const written = cssFallbacks(buttonCss, row.name);
+
+          if (!row.default.includes('<variant>')) {
+            return written.includes(row.default)
+              ? []
+              : [`${row.name}: ${row.default} is not in [${written.join(' | ')}]`];
+          }
+
+          return VARIANTS.map((variant) =>
+            row.default.replace('<variant>', variant).replace(', …)', ','),
+          )
+            .filter((prefix) => !written.some((value) => value.startsWith(prefix)))
+            .map((prefix) => `${row.name}: no fallback starts with ${prefix}`);
+        }),
+      ).toEqual([]);
+    });
+
+    it('a variant token falls back to the library value; <bg> is the fill in effect', () => {
+      expect(
+        BUTTON_VARIANT_TOKENS.flatMap(({ variant, rows }) => {
+          const bg = rows.find((row) => row.name.endsWith(`-${variant}-bg`))?.default ?? '';
+          const fill = (value: string): string =>
+            `var(--arn-button-bg, var(--arn-button-${variant}-bg, ${value}))`;
+
+          return rows.flatMap((row) => {
+            const written = cssFallbacks(buttonCss, row.name);
+            const value = withFill(row.default, fill, bg);
+
+            return written.includes(value)
+              ? []
+              : [`${row.name}: ${value} is not in [${written.join(' | ')}]`];
+          });
         }),
       ).toEqual([]);
     });
@@ -254,15 +347,19 @@ describe('ButtonPageComponent', () => {
       const names = (root: HTMLElement): string[] =>
         Array.from(root.querySelectorAll('tbody th')).map((cell) => text(cell));
 
-      expect(captions).toEqual(['Keyboard', 'Inputs', 'Templates', 'Size', 'Color']);
+      expect(captions).toEqual([
+        'Keyboard',
+        'Inputs',
+        'Templates',
+        'Size',
+        'Color',
+        ...VARIANTS.map((variant) => `${variant} variant`),
+      ]);
       expect(names(api)).toEqual([
         ...BUTTON_INPUTS.map((row) => row.name),
         ...BUTTON_SLOTS.map((row) => row.name),
       ]);
-      expect(names(styling)).toEqual([
-        ...BUTTON_SIZE_TOKENS.map((row) => row.name),
-        ...BUTTON_COLOR_TOKENS.map((row) => row.name),
-      ]);
+      expect(names(styling)).toEqual(ALL_TOKENS.map((row) => row.name));
     });
   });
 
