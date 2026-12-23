@@ -1,0 +1,20 @@
+<div class="preset">
+  <button
+    arnButton
+    type="button"
+    variant="outline"
+    [attr.aria-pressed]="applied()"
+    (click)="toggle()"
+  >
+    Apply the preset to this page
+  </button>
+
+  <div class="preview">
+    <button arnButton type="button">Primary</button>
+    <arn-badge>Accent</arn-badge>
+  </div>
+
+  <p class="readout">
+    <code>--arn-z-overlay</code>: <output>{{ overlayZ() }}</output>
+  </p>
+</div>

@@ -62,6 +62,7 @@ describe('ThemingPageComponent', () => {
         'sizes',
         'density',
         'overriding',
+        'preset',
         'layers',
         'hooks',
       ]);
@@ -84,18 +85,27 @@ describe('ThemingPageComponent', () => {
       ).not.toBeNull();
     });
 
-    it('shows the four examples in their sections', async () => {
+    it('shows the five examples in their sections', async () => {
       const { element } = await render();
       const host = (id: string): string | undefined =>
         query(element, `docs-section:has(#${id})`).querySelector('docs-example > :first-child > *')
           ?.tagName;
 
-      expect(['dark-mode', 'sizes', 'density', 'overriding'].map(host)).toEqual([
+      expect(['dark-mode', 'sizes', 'density', 'overriding', 'preset'].map(host)).toEqual([
         'DOCS-THEMING-DARK-MODE-EXAMPLE',
         'DOCS-THEMING-SIZES-EXAMPLE',
         'DOCS-THEMING-DENSITY-EXAMPLE',
         'DOCS-THEMING-OVERRIDE-EXAMPLE',
+        'DOCS-THEMING-PRESET-EXAMPLE',
       ]);
+    });
+
+    it('the preset section names its layer, its entry point and links to the CSP note', async () => {
+      const section = query((await render()).element, 'docs-section:has(#preset)');
+
+      expect(text(section)).toContain('in the arn.preset cascade layer');
+      expect(text(section)).toContain('@arn-ng/ui/theme');
+      expect(section.querySelector('a[href="/installation#configuration"]')).not.toBeNull();
     });
 
     it('warns that derived tokens do not follow a base changed in a part of the page', async () => {
@@ -117,7 +127,10 @@ describe('ThemingPageComponent', () => {
     it('names the layers, what stays outside them and why', async () => {
       const section = text(query((await render()).element, 'docs-section:has(#layers)'));
 
-      expect(section).toContain('arn.theme for the tokens and arn.components');
+      expect(section).toContain(
+        'arn.theme for the tokens, arn.preset for a TypeScript preset and arn.components',
+      );
+      expect(section).toContain('a .cdk-overlay-container rule of yours wins over it');
       expect(section).toContain('There is no option to turn the layers off');
       expect(section).toContain('.dark and .light');
       expect(section).toContain('[data-density]');

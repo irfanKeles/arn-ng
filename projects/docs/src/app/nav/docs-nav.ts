@@ -117,6 +117,7 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
           { id: 'sizes', heading: 'Sizes' },
           { id: 'density', heading: 'Density' },
           { id: 'overriding', heading: 'Overriding tokens' },
+          { id: 'preset', heading: 'TypeScript preset' },
           { id: 'layers', heading: 'Cascade layers' },
           { id: 'hooks', heading: 'Styling hooks' },
         ],

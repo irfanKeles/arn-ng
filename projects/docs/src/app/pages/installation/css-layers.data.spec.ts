@@ -35,7 +35,7 @@ describe('CSS layer recipes', () => {
   });
 
   it("names arn, the root of the theme's own layers", () => {
-    expect(layerOrder(THEME_CSS)).toEqual(['arn.theme', 'arn.components']);
+    expect(layerOrder(THEME_CSS)).toEqual(['arn.theme', 'arn.preset', 'arn.components']);
   });
 
   for (const recipe of CSS_RECIPES) {

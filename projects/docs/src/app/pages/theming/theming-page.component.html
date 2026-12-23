@@ -143,12 +143,68 @@
   </docs-example>
 </docs-section>
 
+<docs-section sectionId="preset" heading="TypeScript preset">
+  <p>
+    The same tokens can come from TypeScript. <code>defineArnPreset()</code> merges one or more
+    parts, the later part winning; <code>provideArnTheme()</code> in the root providers writes the
+    result as custom properties, in one <code>&lt;style&gt;</code> element at the end of
+    <code>&lt;head&gt;</code> and in the <code>arn.preset</code> cascade layer: above the theme's
+    tokens, below any rule of yours outside a layer. Both come from
+    <code>&#64;arn-ng/ui/theme</code>; the theme file is still needed.
+  </p>
+
+  <docs-code-block [code]="presetCode" language="typescript" label="app.config.ts" />
+
+  <ul>
+    <li>
+      <code>semantic</code>: the semantic colors, <code>radius</code>, <code>spacing</code>,
+      <code>fontSans</code> and <code>fontMono</code>.
+    </li>
+    <li><code>control</code>: height, inline padding, font size, icon size and gap, per size.</li>
+    <li>
+      <code>components</code>: the colors of the button and the badge, under a variant, and their
+      radius; the tokens of the input, the input group, the checkbox and the field that do not
+      depend on the size.
+    </li>
+    <li>
+      <code>zIndex</code>: the overlay layers, and <code>overlay</code>, the overlay container
+      against the page (<code>--arn-z-overlay</code>, 1000 by default).
+    </li>
+    <li><code>extend</code>: tokens of your own, written as <code>--app-*</code>.</li>
+  </ul>
+
+  <p>
+    A color is a string or <code>&#123; light, dark &#125;</code>, written as
+    <code>light-dark()</code>. <code>'&#123;primary&#125;'</code> refers to a semantic token,
+    <code>'&#123;brand.accent&#125;'</code> to a token of <code>extend</code>. A value that could
+    break out of its declaration (a <code>;</code>, a brace, <code>&lt;</code>, <code>!</code>, an
+    unclosed quote or bracket) is not written, and neither is a reference to nothing or a loop of
+    references: the library's value stays, and in development the console says why. Under a Content
+    Security Policy the element takes Angular's nonce (<a
+      routerLink="/installation"
+      fragment="configuration"
+      >Installation</a
+    >).
+  </p>
+
+  <p>
+    The button below turns the preset on for this page, and off; leaving the page turns it off too.
+    An application calls <code>provideArnTheme()</code> once and keeps it. Changing the theme while
+    the application runs, generated palettes and ready-made themes are not part of it.
+  </p>
+
+  <docs-example [html]="preset.html" [ts]="preset.ts" [css]="preset.css">
+    <docs-theming-preset-example />
+  </docs-example>
+</docs-section>
+
 <docs-section sectionId="layers" heading="Cascade layers">
   <p>
-    The theme names two layers, <code>arn.theme</code> for the tokens and
-    <code>arn.components</code> for every rule that styles an element. A rule outside any layer wins
-    over both, whatever its specificity and wherever it loads; a layer of yours wins when it comes
-    after <code>arn</code> in the order line. There is no option to turn the layers off.
+    The theme names three layers, <code>arn.theme</code> for the tokens, <code>arn.preset</code> for
+    a TypeScript preset and <code>arn.components</code> for every rule that styles an element. A
+    rule outside any layer wins over all three, whatever its specificity and wherever it loads; a
+    layer of yours wins when it comes after <code>arn</code> in the order line. There is no option
+    to turn the layers off.
   </p>
 
   <p>
@@ -162,8 +218,10 @@
     </li>
     <li><code>[data-density]</code>: for the same reason.</li>
     <li>
-      The overlay z-index rules: CDK adds its own z-index in <code>&#64;layer cdk-overlay</code>
-      when the first overlay opens; a library layer would come before it and lose.
+      The overlay z-index rules: CDK adds its own z-index in
+      <code>&#64;layer cdk-overlay</code> when the first overlay opens; a library layer would come
+      before it and lose. The overlay container's rule, <code>--arn-z-overlay</code>, has zero
+      specificity: a <code>.cdk-overlay-container</code> rule of yours wins over it.
     </li>
   </ul>
 
