@@ -182,6 +182,68 @@ describe('preset references', () => {
 
         expect(tokens.size).toBe(0);
       });
+
+      it('the name of the function is not case sensitive: VAR() is an edge', () => {
+        const { tokens, warnings } = runPreset({
+          semantic: { primary: 'color-mix(in oklch, VAR(--arn-primary) 90%, black)' },
+        });
+
+        expect(tokens.has('--arn-primary')).toBe(false);
+        expect(loopWarning(warnings)).toContain('(--arn-primary → --arn-primary)');
+      });
+    });
+
+    describe('the derived tokens of theme.css are edges too', () => {
+      it('semantic.radius through --arn-radius-lg: only the preset token is dropped', () => {
+        const { tokens, warnings } = runPreset({ semantic: { radius: 'var(--arn-radius-lg)' } });
+
+        expect(tokens.size).toBe(0);
+        expect(loopWarning(warnings)).toContain(
+          '--arn-radius is not written: a loop of references (--arn-radius → --arn-radius-lg → --arn-radius)',
+        );
+      });
+
+      it('every derived radius, with a fallback and in upper case', () => {
+        for (const value of [
+          'calc(var(--arn-radius-sm) * 2)',
+          'var(--arn-radius-4xl, 8px)',
+          'VAR(--arn-radius-md)',
+        ]) {
+          const { tokens } = runPreset({ semantic: { radius: value } });
+
+          expect(tokens.has('--arn-radius'), value).toBe(false);
+        }
+      });
+
+      it('through extend: radius → --app-r → --arn-radius-lg → radius', () => {
+        const { tokens, warnings } = runPreset({
+          semantic: { radius: '{r}' },
+          extend: { r: 'var(--arn-radius-lg)' },
+        });
+
+        expect(tokens.size).toBe(0);
+        expect(loopWarning(warnings)).toContain(
+          '(--arn-radius → --app-r → --arn-radius-lg → --arn-radius)',
+        );
+      });
+
+      it('a component radius that reads a derived radius stays', () => {
+        const { tokens, warnings } = runPreset({
+          semantic: { radius: '0.5rem' },
+          components: { button: { radius: 'var(--arn-radius-lg)' } },
+        });
+
+        expect(warnings).toEqual([]);
+        expect(tokens.get('--arn-radius')).toBe('0.5rem');
+        expect(tokens.get('--arn-button-radius')).toBe('var(--arn-radius-lg)');
+      });
+
+      it('a derived radius is free when the preset does not set --arn-radius', () => {
+        const { tokens, warnings } = runPreset({ extend: { r: 'var(--arn-radius-lg)' } });
+
+        expect(warnings).toEqual([]);
+        expect(tokens.get('--app-r')).toBe('var(--arn-radius-lg)');
+      });
     });
   });
 

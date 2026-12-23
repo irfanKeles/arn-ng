@@ -2,6 +2,8 @@ import { COMPONENT_CSS, THEME_CSS } from '../../testing/sources';
 import {
   CONTROL_PROPS,
   FLAT_COMPONENTS,
+  kebab,
+  LIBRARY_DERIVED,
   type PresetKind,
   SEMANTIC_COLORS,
   SEMANTIC_SCALE,
@@ -131,5 +133,35 @@ describe('preset coverage', () => {
 
     expect(root.get('--arn-z-overlay')).toBe('1000');
     expect(written.filter(z).sort()).toEqual([...root.keys()].filter(z).sort());
+  });
+
+  it('LIBRARY_DERIVED lists exactly the tokens of theme.css that derive from a semantic token', () => {
+    // Transitive: a token that reads a derived token derives from the semantic token too
+    const sources = new Set(
+      [...Object.keys(SEMANTIC_COLORS), ...Object.keys(SEMANTIC_SCALE)].map(
+        (key) => `--arn-${kebab(key)}`,
+      ),
+    );
+    const derived: Record<string, string[]> = {};
+    let changed = true;
+
+    while (changed) {
+      changed = false;
+
+      for (const [name, value] of root) {
+        const reads = Array.from(
+          value.matchAll(/var\(\s*(--[A-Za-z0-9_-]+)/gi),
+          (match) => match[1] ?? '',
+        ).filter((target) => sources.has(target) || target in derived);
+
+        if (reads.length > 0 && !(name in derived) && !sources.has(name)) {
+          derived[name] = [...new Set(reads)];
+          changed = true;
+        }
+      }
+    }
+
+    expect(Object.keys(derived).length).toBeGreaterThan(0);
+    expect(derived).toEqual(LIBRARY_DERIVED);
   });
 });

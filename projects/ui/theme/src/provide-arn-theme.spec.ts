@@ -236,6 +236,35 @@ describe('provideArnTheme', () => {
       expect(rootToken('--arn-radius')).toBe('0.625rem');
       expect(after.radius).toBe(before.radius);
     });
+
+    const radiusLoops: readonly (readonly [string, ArnPreset])[] = [
+      ['var(--arn-radius-lg) in semantic.radius', { semantic: { radius: 'var(--arn-radius-lg)' } }],
+      [
+        "'{r}' in semantic.radius, var(--arn-radius-lg) in extend.r",
+        { semantic: { radius: '{r}' }, extend: { r: 'var(--arn-radius-lg)' } },
+      ],
+    ];
+
+    for (const [name, preset] of radiusLoops) {
+      it(`${name}: the corners keep the library value`, () => {
+        const before = baseline();
+        const after = withPreset(preset);
+
+        expect(before.radius).not.toBe('0px');
+        expect(rootToken('--arn-radius')).toBe('0.625rem');
+        expect(after.radius).toBe(before.radius);
+      });
+    }
+
+    it('var(--arn-radius-lg) in button.radius is written and draws the corners', () => {
+      const after = withPreset({
+        semantic: { radius: '4px' },
+        components: { button: { radius: 'var(--arn-radius-lg)' } },
+      });
+
+      expect(rootToken('--arn-button-radius')).toBe('4px');
+      expect(after.radius).toBe('4px');
+    });
   });
 });
 

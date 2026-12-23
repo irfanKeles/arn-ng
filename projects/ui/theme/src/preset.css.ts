@@ -4,6 +4,7 @@ import {
   CONTROL_PROPS,
   FLAT_COMPONENTS,
   kebab,
+  LIBRARY_DERIVED,
   type PresetKind,
   SEMANTIC_COLORS,
   SEMANTIC_SCALE,
@@ -260,9 +261,9 @@ function resolve(value: string, names: ReadonlySet<string>): string | { error: s
   return state.error === null ? resolved : { error: state.error };
 }
 
-/** The custom properties a value reads with var(), fallbacks included. */
+/** The custom properties a value reads with var(), fallbacks included; VAR() is var() too. */
 function references(value: string): string[] {
-  return Array.from(value.matchAll(/var\(\s*(--[A-Za-z0-9_-]+)/g), (match) => match[1] ?? '');
+  return Array.from(value.matchAll(/var\(\s*(--[A-Za-z0-9_-]+)/gi), (match) => match[1] ?? '');
 }
 
 /** Strongly connected components (Tarjan): each member of one with a cycle is in a loop. */
@@ -410,28 +411,44 @@ export function presetToCss(preset: ArnPreset, warn: (message: string) => void =
     }
   }
 
-  // Edges: the tokens of this preset that a value reads; any other var() is free
+  // Edges: the tokens of this preset that a value reads, and the derived tokens of theme.css
+  // (--arn-radius-lg reads --arn-radius) that the preset does not set; any other var() is free
   const edges = new Map<string, readonly string[]>();
+  const library = Object.entries(LIBRARY_DERIVED).filter(([name]) => !entries.has(name));
+  const nodes = new Set([...entries.keys(), ...library.map(([name]) => name)]);
 
   for (const [name, value] of values) {
     edges.set(
       name,
-      references(value).filter((target) => entries.has(target)),
+      references(value).filter((target) => nodes.has(target)),
+    );
+  }
+
+  for (const [name, reads] of library) {
+    edges.set(
+      name,
+      reads.filter((target) => nodes.has(target)),
     );
   }
 
   for (const members of loops(edges)) {
-    const set = new Set(members);
-    const first = members[0] ?? '';
-    const path = chain(first, set, edges).join(' → ');
+    // Only the tokens of the preset are dropped; a derived token of theme.css stays as it is
+    const own = members.filter((member) => entries.has(member));
+    const first = own[0];
 
-    for (const member of members) {
+    if (first === undefined) {
+      continue;
+    }
+
+    const path = chain(first, new Set(members), edges).join(' → ');
+
+    for (const member of own) {
       dropped.add(member);
       values.delete(member);
     }
 
     warn(
-      `${PREFIX}: ${members.join(', ')} ${members.length > 1 ? 'are' : 'is'} not written: a loop of references (${path}); the library value stays.`,
+      `${PREFIX}: ${own.join(', ')} ${own.length > 1 ? 'are' : 'is'} not written: a loop of references (${path}); the library value stays.`,
     );
   }
 

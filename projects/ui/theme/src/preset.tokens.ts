@@ -162,3 +162,17 @@ export const Z_INDEX = {
 export function kebab(name: string): string {
   return name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
 }
+
+/**
+ * The tokens of theme.css that derive from a semantic token, with the tokens each one reads. The
+ * reference graph follows them, so `semantic.radius: 'var(--arn-radius-lg)'` is seen as a loop.
+ */
+export const LIBRARY_DERIVED: Readonly<Record<string, readonly string[]>> = {
+  '--arn-radius-sm': ['--arn-radius'],
+  '--arn-radius-md': ['--arn-radius'],
+  '--arn-radius-lg': ['--arn-radius'],
+  '--arn-radius-xl': ['--arn-radius'],
+  '--arn-radius-2xl': ['--arn-radius'],
+  '--arn-radius-3xl': ['--arn-radius'],
+  '--arn-radius-4xl': ['--arn-radius'],
+};
