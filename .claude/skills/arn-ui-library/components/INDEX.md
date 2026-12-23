@@ -13,6 +13,7 @@ Her bileşen, directive, servis veya ortak yapının "nasıl yapıldı ve neden"
 | locales (çeviri paketleri, `ARN_MESSAGES_TR`, yeni dil ekleme rehberi) | ortak yapı | `@arn-ng/ui/locales/<dil>` | [locales.md](locales.md) |
 | overlay (`ArnOverlayService`, `ArnOverlayRef`, katmanlar, preset'ler, ayar mirası, `data-state` sözleşmesi) | servis + ortak yapı | `@arn-ng/ui/core`, `@arn-ng/ui/theme.css` | [overlay.md](overlay.md) |
 | overlay-close (kapanış nedeni: `ArnOverlayClosed`, `ArnOverlayCloseReason`, yollar, ilk gelen kazanır) | ortak yapı | `@arn-ng/ui/core` | [overlay-close.md](overlay-close.md) |
+| theme-preset (`defineArnPreset`, `provideArnTheme`, `ArnPreset*` tipleri, `@layer arn.preset`, denetim, döngü, SSR ve nonce) | ortak yapı | `@arn-ng/ui/theme` | [theme-preset.md](theme-preset.md) |
 | ripple (`arnRipple`, `ArnRippleDirective`, ripple token'ları) | directive | `@arn-ng/ui/ripple`, `@arn-ng/ui/theme.css` | [ripple.md](ripple.md) |
 | button (`button[arnButton]`, `a[arnButton]`, `ArnButton`, `--arn-button-*`, rozet yuvası) | directive | `@arn-ng/ui/button` | [button.md](button.md) |
 | badge (`arn-badge`, `a[arnBadge]`, `ArnBadge`, `--arn-badge-*`, sayaç, dot, loading) | element + directive | `@arn-ng/ui/badge` | [badge.md](badge.md) |
@@ -25,5 +26,5 @@ Tür: `element`, `directive`, `element + directive`, `servis`, `ortak yapı`.
 
 ## Notlar
 
-- `@arn-ng/ui/core` ayar sistemini ve overlay altyapısını içerir. Ripple core'da değil, kendi entry point'indedir (`@arn-ng/ui/ripple`) ve core'a bağımlıdır. Dil paketleri core'da değil, dil başına ayrı entry point'tedir (`@arn-ng/ui/locales/tr`). İlk bileşen `@arn-ng/ui/button` (core'a ve ripple'a bağımlı). Tema bir JS entry point değil, paket kökündeki CSS dosyasıdır.
+- `@arn-ng/ui/core` ayar sistemini ve overlay altyapısını içerir. Ripple core'da değil, kendi entry point'indedir (`@arn-ng/ui/ripple`) ve core'a bağımlıdır. Dil paketleri core'da değil, dil başına ayrı entry point'tedir (`@arn-ng/ui/locales/tr`). İlk bileşen `@arn-ng/ui/button` (core'a ve ripple'a bağımlı). Tema paket kökündeki CSS dosyasıdır; TS'den preset ayrı JS entry point'tedir (`@arn-ng/ui/theme`, core'a bağımlı) ve CSS'in yerine geçmez.
 - Bu dosya en fazla 150 satır. Aşarsa kategori indekslerine (Form, Button, Overlay, Data...) bölünür ve buradan bağlanır.

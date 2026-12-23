@@ -29,7 +29,8 @@ Her karar, yanında yazan bileşenlere başlamadan ÖNCE verilir. button bu kara
 - [x] `--arn-input` kontrastı: decisions 2026-11 "`--arn-input` kontrastı"
 - [x] Signal forms stratejisi: decisions 2026-11 "Signal Forms stratejisi"
 - [x] `forms.showErrorsOn: 'submitted'` kaldırıldı: decisions 2026-11 "Signal Forms stratejisi" (3), `rules/forms-a11y.md`
-- [ ] Karar: top layer yeniden değerlendirme (dialog, tooltip ile). Önce gelir: dialog, tooltip
+- [x] Top layer kullanılmaz, container z-index'i token: decisions 2026-12 "Overlay container z-index"
+- [ ] Material dialog içinde arn overlay: Material 21+ (top layer'da) bir dialog açıkken içinden açılan arn overlay'i container'da kalır, dialog'un altında görünebilir; denenmedi (`overlay.md` bilinen sınırlar)
 - [x] Native direktif yolu (`required` özniteliği birincil): decisions 2026-11 "arnInput ölçüm spike'ı" (3)
 - [ ] Karar: formsuz bileşen-içi doğrulama ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-formsuz-bileşen-içi-doğrulama))
 - [x] Bileşen docs sayfası şablonu: decisions 2026-11 "Bileşen docs sayfası şablonu"
@@ -45,6 +46,7 @@ Her karar, yanında yazan bileşenlere başlamadan ÖNCE verilir. button bu kara
 - [x] Docs yerleşimi: decisions 2026-12 "Docs yerleşimi"
 - [x] Cascade katmanları: decisions 2026-12 "Cascade katmanları"
 - [x] field: decisions 2026-12 "ArnField uygulaması"
+- [x] TypeScript tema preset (`@arn-ng/ui/theme`): decisions 2026-12 "TypeScript tema preset"
 - [ ] field etiket modları B (yüzen), C (çentik), D (alan içinde küçük sabit) ve gerçek autofill ölçümü (`:autofill` / `:-webkit-autofill` ayrı kural; B ve C `placeholder=" "` ister). Ayrıntı eski field maddesinde (git geçmişi) ve `components/field.md` §1
 - [x] NgControl + `forms.showErrorsOn`: decisions 2026-12 "ArnField form durumu"
 - [ ] `showErrorsOn: 'submitted'` tetikleyicisi: klasikte yalnız `NgForm` / `FormGroupDirective` altında ve public `submitted` getter'ı tracked değil, Signal Forms'ta karşılığı yok (ölçüm raporu §2.3, §5); ayrı karar
@@ -54,7 +56,7 @@ Her karar, yanında yazan bileşenlere başlamadan ÖNCE verilir. button bu kara
 - [ ] Field'da iki kontrol: ikinci kontrolü reddetmek mi, durumu kayıtlı kontrolün direktifinden okumak mı ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-fieldda-iki-kontrol))
 - [x] Overlay kapanış nedeni: decisions 2026-12 "Overlay kapanış nedeni"
 - [ ] Overlay ve router ile ileri navigasyon: açan kabuktaysa overlay açık kalır; kapatılmalı mı ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-overlay-ve-router-ile-ileri-navigasyon))
-- [ ] Overlay SSR koşusu: `ArnOverlayService` ve `Location` aboneliği sunucuda hiç çalıştırılmadı (`overlay.md` "Boşluklar")
+- [ ] Overlay SSR koşusu: `ArnOverlayService` ve `Location` aboneliği sunucuda hiç çalıştırılmadı (`overlay.md` "Boşluklar"). `provideArnTheme` de yalnız sahte sunucu belgesinde denendi (`@angular/platform-server` kurulu değil; `theme-preset.md` §7)
 - [ ] number / date / file, Katman 1: `type`'a özel CSS aynı `arnInput`'ta ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-number--date--file-katman-1))
 - [ ] number, Katman 2: `arn-number-input` (önce spike) ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-number-katman-2))
 - [ ] Telefon / maske: 0.1.0 sonrası, ertelenmiş; şimdilik `type="tel"` + `autocomplete="tel"` ile `arnInput`

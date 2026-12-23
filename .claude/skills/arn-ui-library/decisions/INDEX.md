@@ -25,7 +25,7 @@ Karar başına bir satır: `YYYY-MM "Ad": <sonuç>; durum`. Ayrıntı ayın dosy
 - 2026-10 #19: Kaynak kod dili İngilizce…: `projects/ui` JSDoc ve yorumları; güncellendi (2026-11 "İngilizce yorum kuralının kapsamı")
 - 2026-10 #20: Çeviri paketleri ve RTL…: `locales/<dil>`, `<html lang>` yazılmaz, `Directionality`; güncellendi (2026-11 "Kararlılık kuralı")
 - 2026-10 #21: Peer aralıkları daraltıldı…: üstten açık aralık yok; güncellendi (2026-11 "Platform yükseltmesi")
-- 2026-10 #22: Overlay altyapısı…: `ArnOverlayService`, z-index token'ları, `closed` Promise; güncellendi (2026-11 "Overlay ve top layer", 2026-12 "Overlay kapanış nedeni")
+- 2026-10 #22: Overlay altyapısı…: `ArnOverlayService`, z-index token'ları, `closed` Promise; güncellendi (2026-11 "Overlay ve top layer", 2026-12 "Overlay kapanış nedeni", "Overlay container z-index")
 - 2026-10 #23: Ripple…: `@arn-ng/ui/ripple`, klavyede yok, en fazla 5 dalga; güncellendi (2026-11 "Kararlılık kuralı", "Platform yükseltmesi")
 - 2026-10 #24: Doküman sitesi kabuğu…: özel Angular uygulaması, `docs-` öneki, `docs-nav.ts`; güncellendi (2026-11 "Zoneless provider")
 - 2026-10 #25: Kod renklendirme: Shiki…: yalnız docs, tembel parça, JS regex motoru; geçerli
@@ -44,7 +44,7 @@ Karar başına bir satır: `YYYY-MM "Ad": <sonuç>; durum`. Ayrıntı ayın dosy
 - 2026-11 "Sidebar araması": filtre, yerelden bağımsız normalizasyon, `role="status"`; güncellendi (2026-11 "`--arn-input` kontrastı", "ArnInput uygulaması")
 - 2026-11 "Platform yükseltmesi": Angular 22, TS 6, Node `^22.22.3`; güncellendi (2026-11 "Signal Forms stratejisi", 2026-12 "Angular 22.3 ve peer ^22.3.0")
 - 2026-11 "Kararlılık kuralı": minimum sürümde `@publicApi` olan API serbest; güncellendi (2026-11 "Signal Forms stratejisi")
-- 2026-11 "Overlay ve top layer": `usePopover: false` yalnız kendi overlay'lerimizde; geçerli
+- 2026-11 "Overlay ve top layer": `usePopover: false` yalnız kendi overlay'lerimizde; güncellendi (2026-12 "Overlay container z-index")
 - 2026-11 "Araç zinciri": `@angular/build`, Vitest browser mode, ayrı `test-build`; güncellendi (2026-12 "CI ve bağımlılık sonuçları")
 - 2026-11 "Test setup'ta `<html lang>` kaldırma": setup `lang`'ı kaldırır; geçerli
 - 2026-11 "Zoneless provider": `provideZonelessChangeDetection`, docs 3e kapandı; geçerli
@@ -80,7 +80,7 @@ Karar başına bir satır: `YYYY-MM "Ad": <sonuç>; durum`. Ayrıntı ayın dosy
 - 2026-12 "Firefox 121": `:has()` için Firefox tabanı 121; geçerli
 - 2026-12 "Docs yerleşimi": 88rem kabuk, sticky header, `setOffset`, dar mod 56rem; güncellendi (2026-12 "Docs yerleşimi elle kontrolü")
 - 2026-12 "Docs yerleşimi elle kontrolü": Edge ve Firefox'ta son hal sorunsuz; geçerli
-- 2026-12 "Cascade katmanları": `arn.theme` / `arn.components` zorunlu, istisnalar katman dışı; geçerli
+- 2026-12 "Cascade katmanları": `arn.theme` / `arn.components` zorunlu, istisnalar katman dışı; güncellendi (2026-12 "TypeScript tema preset")
 - 2026-12 "Bileşen varsayılanları": `ArnConfig.defaults`, girdi > bileşen varsayılanı > `size`; geçerli
 - 2026-12 "Faz 4 sırası ve 0.1.0 kapsamı": field → overlay kapanış nedeni → checkbox → Aria spike → select; geçerli
 - 2026-12 "Başlangıç dokümanı": ilk bileşen bölümü, README kilidi, `THIRD_PARTY_NOTICES.md`; geçerli
@@ -94,4 +94,7 @@ Karar başına bir satır: `YYYY-MM "Ad": <sonuç>; durum`. Ayrıntı ayın dosy
 - 2026-12 "CI ve bağımlılık sonuçları": `--with-deps` yok, `main` ruleset'i, `zone.js` kaldırıldı; geçerli
 - 2026-12 "Skill dosyası boyut sınırları": KB sınırları, check-md, ölçüm ve backlog dosyaları, INDEX; geçerli
 - 2026-12 "Varyant token'ları": genel > varyant > kütüphane, dolgulu varyantta durum dolgudan türer, ara katman yok; geçerli
-- 2026-12 "Ölçüme bağlı skip yok": ölçülmüş davranış ölçülemedi diye skip edilmez, test düşer; motor koşullu skip serbest; geçerli
+- 2026-12 "Ölçüme bağlı skip yok": ölçülmüş davranış ölçülemedi diye skip edilmez, test düşer; motor koşullu skip serbest; güncellendi (2026-12 "Orta tık testleri Linux'ta")
+- 2026-12 "TypeScript tema preset": `@arn-ng/ui/theme`, `@layer arn.preset`, head sonunda tek `<style>`, nonce, denetim, döngü ve düşen token; geçerli
+- 2026-12 "Overlay container z-index": `--arn-z-overlay` (1000), katmansız `:where()` kuralı, top layer yok; geçerli
+- 2026-12 "Orta tık testleri Linux'ta": PR #34 CI'ında Linux'ta üç motorda geçti; geçerli

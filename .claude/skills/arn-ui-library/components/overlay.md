@@ -61,13 +61,14 @@ const { reason, result } = await ref.closed; // içerik: inject(ArnOverlayRef).c
 | Ad | Varsayılan | Kullanım |
 |---|---|---|
 | `--arn-z-dropdown` / `-popover` / `-modal` / `-toast` / `-tooltip` | 1000 / 1100 / 1200 / 1300 / 1400 | `.arn-overlay-host.arn-overlay-host-<katman>` ve `.arn-overlay-backdrop.arn-overlay-backdrop-<katman>` (`theme.css`) |
+| `--arn-z-overlay` | 1000 | Katmansız `:where(.cdk-overlay-container)` (`theme.css`): overlay'lerin sayfaya göre yüksekliği |
 
 Pane'deki sözleşme öznitelikleri (bileşen animasyonu bunlara asılır): `data-state="open|closed"`, bağlı preset'lerde `data-side`, `data-align` (CDK başka konuma çevirince güncellenir).
 
 ## 4. Override rehberi
 
 - **Global:** `:root { --arn-z-modal: 2000; }`.
-- **Sayfaya göre yükseklik:** tüm overlay'ler `.cdk-overlay-container` içindedir (CDK: z-index 1000). Token'lar yalnız overlay'ler ARASI sırayı verir; sayfada daha yüksek eleman varsa `.cdk-overlay-container { z-index: … }` yazılır.
+- **Sayfaya göre yükseklik:** tüm overlay'ler `.cdk-overlay-container` içindedir. Katman token'ları overlay'ler ARASI sırayı verir; container'ınkini `--arn-z-overlay` (1000) verir: `:root { --arn-z-overlay: 1200; }` ya da preset `zIndex.overlay`. Özgüllük 0 olduğu için tüketicinin katmansız `.cdk-overlay-container { z-index: … }` kuralı da kazanır.
 - **Tek örnek:** `panelClass` + bileşenin kendi token'ı.
 
 ## 5. Davranış ve a11y
@@ -97,8 +98,8 @@ Yok.
 - **Servis adı `ArnOverlayService`:** eksiz ad element sınıfıdır ([../rules/architecture.md](../rules/architecture.md)); `<arn-dialog>` → `ArnDialog`, servisi `ArnDialogService`.
 - **`closed` Promise'tir, RxJS değil:** tek seferlik, sızıntı yok, public tipe rxjs girmez (peer değil). Durum için `state` signal'i.
 - **Tema/density DOM'dan okunur, DI'dan değil:** çözülmüş config her zaman değer taşır ("yalnız verilmişse yaz" ayırt edilemez) ve `applyToDocument`'sız `provideArn({ density })` overlay'i sayfadan farklı boyardı.
-- **Katman kuralları `theme.css`'te:** ayrı dosya ve çalışma zamanında stil enjeksiyonu reddedildi. İki sınıflı seçici: CDK'nın `@layer cdk-overlay`'ini ve (yüklenmişse) `overlay-prebuilt.css`'i yener; tek sınıf tek başına etkisizdir.
-- **Container z-index'ine dokunulmaz:** CDK'yı kullanan diğer kütüphanelerle paylaşılır (§4).
+- **Katman kuralları `theme.css`'te:** ayrı dosya ve çalışma zamanında stil enjeksiyonu reddedildi (`provideArnTheme` kural değil yalnız token yazar). İki sınıflı seçici: CDK'nın `@layer cdk-overlay`'ini ve (yüklenmişse) `overlay-prebuilt.css`'i yener; tek sınıf tek başına etkisizdir.
+- **Container z-index'i token'dır** (decisions 2026-12 "Overlay container z-index"; önceki "dokunulmaz" kuralını günceller): varsayılan CDK'nın 1000'i, yani başka CDK kütüphaneleriyle paylaşılan container değişmeden kalır; değiştirmek tüketicinin kararıdır. Top layer kullanılmaz: orada z-index ve bu sıra işlemez.
 - **shadcn/Radix sapması:** `side` `left` / `right` yerine `start` / `end` (RTL).
 - Modal backdrop'u şimdilik CDK'nın `cdk-overlay-dark-backdrop` rengini taşır; token dialog ile Faz 4'te.
 
@@ -111,6 +112,7 @@ Yok.
 | İçerikte 'closed' ile başlayan sonsuz animasyon | Beklenmez, hemen kaldırılır |
 | Üst overlay z-index'i açılıştan sonra değişir | İç içe yükseltme anlık değerdir |
 | `ComponentPortal` içerik `viewContainerRef`'siz | `ApplicationRef`'e bağlanır; DI yine `config.injector`'dan |
+| Tüketici `overlay-prebuilt.css` ekliyor | Onun katmansız `.cdk-overlay-container` (0,1,0) kuralı kazanır, `--arn-z-overlay` etkisiz (`overlay.page.spec.ts`) |
 | Tüketici Material 21+ ya da başka bir CDK overlay'ini CDK varsayılanıyla kullanıyor | O overlay'ler top layer'da kalır ve `--arn-z-*` sırasından bağımsız olarak bizimkilerin üstünde görünür (CDK varsayılanından çıkarım; Material ile denenmedi) |
 
 ## 8. Testler
@@ -124,6 +126,7 @@ Yok.
 | `overlay.presets.spec.ts` | Modal: ortalama, odak, tuzak, geri verme, kaydırma kilidi, Esc, backdrop, axe. Popover/dropdown: konum, RTL `start` / `end`, çevirme + `data-side`, dışa tıklama, Esc sırası. Tooltip: odak ve abonelik yok. Hatalı kullanım |
 | `overlay.close.spec.ts` | Animasyonsuz senkron; animasyon, transition ve alt eleman animasyonu beklenir; reduced-motion; sonsuz animasyon |
 | `overlay.reason.spec.ts`, `overlay.types.spec.ts` | Her neden, ilk gelen kazanır, `Location` aboneliğinin bırakılması, tip kilidi ([overlay-close.md](overlay-close.md) §Testler) |
+| `overlay.page.spec.ts` | Sayfaya göre: z-index 1100 sabit başlık varsayılanda modalın üstünde, `zIndex.overlay: 1200` preset'iyle altında; modal içi dropdown yükseltmesi preset'le de korunur; container kuralı CDK katmanını yener, tüketicinin katmansız kuralına ve prebuilt'e yenilir |
 | `testing/theme.spec.ts` | Token değerleri; tek sınıf etkisiz |
 
 Boşluklar: SSR'da çalıştırma yok; gerçek bileşenle sınama Faz 4.

@@ -3,7 +3,7 @@
 ## Merkezi ayar (eski §6)
 
 - Davranışsal ayar tek arayüzdür: `ArnConfig` (`@arn-ng/ui/core`). Alanlar: `size`, `density`, `colorScheme`, `direction`, `ripple`, `locale`, `messages`, `forms`, `defaults` (bileşen başına varsayılan; [components/config-defaults.md](../components/config-defaults.md)). Hepsi opsiyonel, literal union tipli, index signature YOK. Yeni alan ancak karar günlüğüyle eklenir.
-- Görsel ayar (renk, font, kenarlık, radius): CSS değişkenleri. `ArnConfig`'e taşınmaz.
+- Görsel ayar (renk, font, kenarlık, radius): CSS değişkenleri. `ArnConfig`'e taşınmaz. TS'den tema: `provideArnTheme` (`@arn-ng/ui/theme`), o da yalnız token yazar ([components/theme-preset.md](../components/theme-preset.md)).
 - **Öncelik sırası (yukarıdan aşağıya güçlüden zayıfa):**
   1. Bileşenin kendi input'u (`size="sm"`)
   2. En yakın `[arnConfig]` bölümü (`<div arnConfig size="sm" density="compact">`, hiyerarşik DI, iç içe olabilir)
@@ -30,10 +30,10 @@
 ## Overlay (eski §10)
 
 - Dropdown, popover, tooltip, dialog, menu hep tek ortak overlay altyapısından geçer: `ArnOverlayService.open()` (`@arn-ng/ui/core`, CDK Overlay üstünde). Bileşen CDK `Overlay`'i doğrudan kullanmaz; kendi z-index/portal/odak/kapanma çözümünü yazmaz. Ayrıntı: [components/overlay.md](../components/overlay.md).
-- **Top layer kullanılmaz:** CDK 21+ overlay'leri varsayılan olarak tarayıcının top layer'ına koyar (host `popover="manual"`); orada z-index işlemez ve `--arn-z-*` katmanları çalışmaz.
+- **Top layer kullanılmaz** (karar verildi, decisions 2026-12 "Overlay container z-index": katman kontrolü tüketicide): CDK 21+ overlay'leri varsayılan olarak tarayıcının top layer'ına koyar (host `popover="manual"`); orada z-index işlemez ve `--arn-z-*` katmanları çalışmaz.
   - `ArnOverlayService` yalnız kendi overlay'leri için `usePopover: false` verir (`projects/ui/core/src/overlay/overlay.service.ts`); global `OVERLAY_DEFAULT_CONFIG` VERİLMEZ, tüketicinin diğer CDK overlay'leri CDK varsayılanında kalır.
   - `overlay.layers.spec.ts` hiçbir overlay host'unda `popover` özniteliği olmadığını sabitler. Bilinen sınır: [components/overlay.md](../components/overlay.md).
-- Hazır ayarlar: `modal`, `popover`, `dropdown`, `tooltip`. Katmanlar ve token'ları (`theme.css`, alttan üste): `--arn-z-dropdown` 1000, `--arn-z-popover` 1100, `--arn-z-modal` 1200, `--arn-z-toast` 1300, `--arn-z-tooltip` 1400.
+- Hazır ayarlar: `modal`, `popover`, `dropdown`, `tooltip`. Katmanlar ve token'ları (`theme.css`, alttan üste): `--arn-z-dropdown` 1000, `--arn-z-popover` 1100, `--arn-z-modal` 1200, `--arn-z-toast` 1300, `--arn-z-tooltip` 1400. Sayfaya göre: `--arn-z-overlay` 1000 (CDK değeri), katmansız `:where(.cdk-overlay-container)`; tüketicinin katmansız `.cdk-overlay-container` kuralı onu yener.
 - **Katman:** overlay z-index kuralları (`theme.css`) cascade katmanı DIŞINDA ([styling.md](styling.md)); CDK'nın `@layer cdk-overlay`'i ilk açılışta sonradan eklenir, katmanlı arn kuralı kaybederdi (O1 / O2).
   - CDK pane'in `display` / `position` / `box-sizing` / `pointer-events` / `max-width` / `max-height`'ini katmansız yazar: tüketicinin katmanlı `panelClass` utility'si bunları değiştiremez (`!important` ya da iki sınıflı katmansız kural gerekir; docs Installation, spec `cascade.spec.ts` O3 / O4).
 - Overlay açanın ayarlarını miras alır: içerik açanın injector'ıyla oluşur (`injectArnConfig()` içeride doğru okur), `dir` / `.dark` / `.light` / `data-density` panele yazılır. Bu yüzden `open()`'a hep açan bileşenin `Injector`'ı verilir.
