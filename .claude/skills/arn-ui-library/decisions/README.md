@@ -2,9 +2,35 @@
 
 Yeni bir karar alındığında buraya tarihle eklenir. Bu bölüm bölüm 1-15'in önüne geçmez, onları günceller.
 
-Kayıtlar aylık dosyalardadır: [2026-10.md](2026-10.md), [2026-11.md](2026-11.md), [2026-12.md](2026-12.md). Yeni karar ilgili ayın dosyasının (`YYYY-MM.md`) sonuna tarihli, ayrı bir madde olarak eklenir; eski maddeler düzeltilmez, geçersiz kalan kısım yeni maddeyle güncellenir.
+Kayıtlar aylık dosyalardadır: [2026-10.md](2026-10.md), [2026-11.md](2026-11.md), [2026-12.md](2026-12.md). Karar başına bir satırlık dizin: [INDEX.md](INDEX.md).
 
-**Yeni karar nasıl eklenir:** ilgili ayın dosyasına tek satır, `- YYYY-MM: Konu (kaynak; ayrıntı dosyası). (1) … (2) …` biçiminde. Etkilediği eski kararı adıyla anar ve ne yaptığını söyler ("2026-10 "Overlay altyapısı" maddesini günceller" / "… geçersiz kılar"). Kural metni (`SKILL.md`, `rules/`, `components/`) aynı değişiklikte güncellenir.
+## Kurallar
+
+- Yeni karar ilgili ayın dosyasının (`YYYY-MM.md`) sonuna ayrı bir madde olarak eklenir. Eski maddeler düzeltilmez, geçersiz kalan kısım yeni maddeyle güncellenir. Karar adları değişmez.
+- Eski maddelerde numaralı alt maddeler (`(1)`, `(2)` …) satır başına alındı; yalnız boşluk değişti, metin aynı.
+- Kural metni (`SKILL.md`, `rules/`, `components/`) aynı değişiklikte güncellenir.
+- Yeni madde en fazla 1.500 karakter, şu biçimde:
+
+```
+- YYYY-MM: Ad
+  - Karar: …
+  - Neden: …
+  - Etkilenen kural: `rules/…` / `components/…`; günceller: YYYY-MM "Ad"
+```
+
+- Etkilediği eski kararı adıyla anar ve ne yaptığını söyler ("günceller", "geçersiz kılar", "genişletir", "tamamlar"). Adsız 2026-10 maddeleri `2026-10 #N` konum etiketiyle anılır.
+
+## INDEX nasıl tutulur
+
+- Karar başına bir satır, en fazla 200 karakter: `- YYYY-MM "Ad": <sonuç>; geçerli | güncellendi (<ad>) | geçersiz (<ad>)`.
+- Yeni madde eklenince aynı değişiklikte INDEX'e satırı eklenir; güncellediği ya da geçersiz kıldığı maddelerin satırındaki durum da değişir.
+- Adsız 2026-10 maddeleri `2026-10 #N: <ilk sözcükler…>` biçimindedir; `#N` ad değil, dosyadaki sıradır.
+
+## backlog-notes.md
+
+- Teknik borç, docs backlog, doğrulama bekleyenler ve uzun ROADMAP maddelerinin ayrıntısı [backlog-notes.md](../backlog-notes.md)'dedir.
+- Kapanan madde ve notu aynı PR'da silinir; kalıcı bir sonuç varsa bu günlüğe yazılır.
+- Her not başlığına ROADMAP'ten ya da backlog-notes içindeki bir maddeden bağlantı verilir; yoksa `npm run check:md` hata verir. Dosya boyut ve satır sınırından muaftır.
 
 ## Eski bölüm numaraları
 
@@ -29,4 +55,4 @@ Eski kayıtlarda ve kodda geçen `§N` / "bölüm N" atıfları, bölünmeden ö
 | §15 | Sürümleme ve kalite | [rules/quality.md](../rules/quality.md) |
 | §16 | Karar günlüğü | bu klasör |
 | §17 | Henüz açık kararlar | [ROADMAP.md](../../../../ROADMAP.md) "Açık kararlar" |
-| §18 | Bileşen referans dosyaları | [rules/component-files.md](../rules/component-files.md); satır limitleri [SKILL.md](../SKILL.md) |
+| §18 | Bileşen referans dosyaları | [rules/component-files.md](../rules/component-files.md); boyut sınırları [SKILL.md](../SKILL.md#boyut-sınırları) |
