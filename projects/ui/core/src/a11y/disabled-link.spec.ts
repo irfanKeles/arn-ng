@@ -9,6 +9,12 @@ import {
   signal,
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import {
+  clickWith,
+  middleClickLink,
+  type MiddleClickResult,
+  probePath,
+} from '../../../testing/pointer';
 import { disabledLink } from './disabled-link';
 
 /** A bare directive that only uses the helper: no styles, no aria-disabled. */
@@ -67,6 +73,29 @@ class Host {
 
   count(): void {
     this.clicks++;
+  }
+}
+
+/** A link and an ancestor that count their auxclick listeners; middleClickLink sets the href. */
+@Component({
+  selector: 'arn-disabled-link-middle-host',
+  imports: [ProbeLink],
+  template: `<div (auxclick)="onAncestor()">
+    <a arnProbeLink href="#middle" [disabled]="disabled()" (auxclick)="onOwn()">Middle</a>
+  </div>`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class MiddleHost {
+  readonly disabled = signal(false);
+  own = 0;
+  ancestor = 0;
+
+  onOwn(): void {
+    this.own++;
+  }
+
+  onAncestor(): void {
+    this.ancestor++;
   }
 }
 
@@ -161,6 +190,141 @@ describe('disabledLink (internal)', () => {
     await stable();
 
     expect(removed).toHaveBeenCalledWith('click', expect.any(Function), { capture: true });
+    expect(removed).toHaveBeenCalledWith('auxclick', expect.any(Function), { capture: true });
+  });
+
+  // Real (trusted) input through Playwright, not dispatchEvent: only a real middle click makes the
+  // browser carry out the link's default action. Measured: Chromium and Firefox open a tab (counted
+  // by the browser context), WebKit (Playwright) follows the link in its target frame; all three
+  // send an auxclick (button 1) and no click (testing/pointer.ts middleClickLink).
+  describe('middle and right click (real input)', () => {
+    async function renderMiddle(): Promise<{
+      host: MiddleHost;
+      link: () => HTMLElement;
+      stable: () => Promise<void>;
+      middleClick: () => Promise<MiddleClickResult>;
+    }> {
+      const fixture = TestBed.createComponent(MiddleHost);
+
+      await fixture.whenStable();
+
+      const link = (): HTMLElement => {
+        const found = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('a');
+
+        if (!found) {
+          throw new Error('Expected the link');
+        }
+
+        return found;
+      };
+
+      return {
+        host: fixture.componentInstance,
+        link,
+        stable: () => fixture.whenStable(),
+        middleClick: () => middleClickLink(link()),
+      };
+    }
+
+    it('an enabled link: the auxclick is trusted, not cancelled and reaches its listeners', async () => {
+      const { host, middleClick } = await renderMiddle();
+      const { auxclick } = await middleClick();
+
+      expect(auxclick?.isTrusted).toBe(true);
+      expect(auxclick?.defaultPrevented).toBe(false);
+      expect(host.own).toBe(1);
+      expect(host.ancestor).toBe(1);
+    });
+
+    it('a disabled link: the auxclick is cancelled and its listeners and ancestors are stopped', async () => {
+      const { host, stable, middleClick } = await renderMiddle();
+
+      host.disabled.set(true);
+      await stable();
+
+      const { auxclick } = await middleClick();
+
+      expect(auxclick?.isTrusted).toBe(true);
+      expect(auxclick?.defaultPrevented).toBe(true);
+      expect(host.own).toBe(0);
+      expect(host.ancestor).toBe(0);
+    });
+
+    it('a middle click is followed while enabled and not while disabled, as disabled changes', async ({
+      skip,
+    }) => {
+      const { host, stable, middleClick } = await renderMiddle();
+      const control = await middleClick();
+
+      // Without the enabled link followed, "not followed" while disabled would prove nothing
+      skip(!control.followed, 'engine does not follow a middle click on an enabled link');
+
+      const followed: boolean[] = [control.followed];
+
+      for (const disabled of [true, false, true]) {
+        host.disabled.set(disabled);
+        await stable();
+        followed.push((await middleClick()).followed);
+      }
+
+      expect(followed).toEqual([true, false, true, false]);
+    });
+
+    it('a middle click opens one tab while enabled and none while disabled (tab engines)', async ({
+      skip,
+    }) => {
+      const { host, stable, middleClick } = await renderMiddle();
+      const control = await middleClick();
+
+      // WebKit (Playwright) opens no tab: there "no tab" while disabled would prove nothing
+      skip(control.opened === 0, 'engine opens no tab on a middle click of an enabled link');
+
+      host.disabled.set(true);
+      await stable();
+
+      const disabled = await middleClick();
+
+      expect(control.opened).toBe(1);
+      expect(disabled.opened).toBe(0);
+      expect(disabled.navigated).toBe(false);
+    });
+
+    it('a disabled link leaves the right button alone: contextmenu and its auxclick go through', async () => {
+      const { host, link, stable } = await renderMiddle();
+
+      host.disabled.set(true);
+      await stable();
+
+      // Bubbling on window, so it runs after the link's listeners: it records whether they
+      // cancelled the menu, then closes the menu itself (a headed run would keep it open)
+      let menuCancelled: boolean | undefined;
+      const closeMenu = (event: Event): void => {
+        menuCancelled = event.defaultPrevented;
+        event.preventDefault();
+      };
+
+      // Stored on window in the capture phase, before the link's listeners: read after the click
+      const seen: MouseEvent[] = [];
+      const store = (event: Event): void => {
+        seen.push(event as MouseEvent);
+      };
+
+      window.addEventListener('contextmenu', closeMenu);
+      window.addEventListener('auxclick', store, { capture: true });
+
+      try {
+        await clickWith(link(), 'right', probePath());
+      } finally {
+        window.removeEventListener('contextmenu', closeMenu);
+        window.removeEventListener('auxclick', store, { capture: true });
+      }
+
+      expect(menuCancelled).toBe(false);
+      // An engine may fire no auxclick for the right button; one that does must not be cancelled
+      expect(
+        seen.filter((event) => event.button === 2).map((event) => event.defaultPrevented),
+      ).not.toContain(true);
+    });
   });
 
   describe('order and missing tabindex', () => {

@@ -17,7 +17,7 @@ import {
 } from '@arn-ng/ui/core';
 import { userEvent } from 'vitest/browser';
 import { a11yViolations, expectNoA11yViolations } from '../../testing/a11y';
-import { pressAndHold } from '../../testing/pointer';
+import { middleClickLink, pressAndHold } from '../../testing/pointer';
 import { ArnBadge } from '../../badge/src/badge';
 import { ArnButton } from './button';
 import type { ArnButtonVariant } from './button.types';
@@ -634,6 +634,28 @@ describe('ArnButton', () => {
 
       expect(event.defaultPrevented).toBe(true);
       expect(host.clicks).toBe(0);
+    });
+
+    // Real middle click (Playwright), not dispatchEvent: only real input opens a tab
+    it('a real middle click is not followed while disabled, and is while enabled', async ({
+      skip,
+    }) => {
+      const { host, root } = await render(
+        '<a arnButton href="/docs" [disabled]="disabled()">Docs</a>',
+      );
+      const control = await middleClickLink(el(root));
+
+      host.disabled.set(true);
+      await settle();
+
+      const disabled = await middleClickLink(el(root));
+
+      expect(control.auxclick?.defaultPrevented).toBe(false);
+      expect(disabled.auxclick?.defaultPrevented).toBe(true);
+      // Without the enabled link followed (a tab, or its target frame in WebKit), "not followed"
+      // while disabled would prove nothing
+      skip(!control.followed, 'engine does not follow a middle click on an enabled link');
+      expect(disabled.followed).toBe(false);
     });
 
     it('stops RouterLink while disabled and lets it navigate once enabled', async () => {
