@@ -6,5 +6,6 @@ Angular UI kütüphanesi (`@arn-ng/ui`, selector prefix `arn`).
 - Bir bileşenle çalışmadan önce `.claude/skills/arn-ui-library/components/INDEX.md` ve ilgili bileşen dosyasını oku.
 - Doküman sitesi (`projects/docs`): `.claude/skills/arn-docs-site/SKILL.md` ve `.claude/skills/arn-docs-site/components/INDEX.md`.
 - Fazlar ve ilerleme: `ROADMAP.md`. Bir faz bitmeden sonrakine geçme, biten maddeleri işaretle.
+- Teknik borç, docs backlog ve doğrulama bekleyenler: `.claude/skills/arn-ui-library/backlog-notes.md`
 - Yeni bir karar çıkarsa `.claude/skills/arn-ui-library/decisions/` altında ilgili ayın dosyasına yeni madde olarak yaz (kurallar: `decisions/README.md`). Eski maddeler düzeltilmez.
 - Benimle Türkçe konuş, kod ve teknik terimler İngilizce kalsın.
