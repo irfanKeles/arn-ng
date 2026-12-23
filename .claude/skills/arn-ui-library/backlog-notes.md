@@ -36,6 +36,7 @@ Teknik borç, docs backlog, doğrulama bekleyenler ve ROADMAP maddelerinin ayrı
 - [ ] Ham nötr palet oklch hue'sunu `none` yazma (`oklch(L 0 none)`); etkisi ve kapsamı değerlendirilecek. Neden: Chromium `oklch(… 0 0deg)` nötrlerde `color-mix(in oklch, …)` karışımında hue'yu 0° alır, kromatik renkle karışım 0°'ye kayar (button destructive oranları; decisions 2026-11 "ArnButton uygulaması" (4)). Bakılacak: Stylelint `hue-degree-notation`, `theme.spec.ts` / docs Theming varsayılanları, button kontrast spec'indeki kilitli değerler
 
 ## Doğrulama bekleyenler
+- **0.1.0 ÖNCESİ ZORUNLU:** `color-mix()` içinde `light-dark()`. Anlamlı renkler `light-dark()` ile tanımlı; `var()` açılınca button, badge, input, input-group ve checkbox'ın `color-mix()`'li renklerine iç içe giriyor. Güncel Playwright Chromium / Firefox / WebKit'te çalışıyor; Chrome 123 ve Safari 17.5'te gerçek tarayıcıda denenecek (css-color-5 #9555; decisions 2026-12 "Varyant token'ları")
 - `dev-mode.ts`'teki yerel `ngDevMode` bildiriminin kaldırılabilirliği (Angular 22 global bildiriyor)
 - CDK 22 `Dir`'e `[dir]` ile bağlanan ilk değerin bölümde doğru okunması (spec ile)
 - Docs dokunma geri bildirimi (-webkit-tap-highlight-color kapalı + :active) gerçek Android ve iOS cihazda doğrulandı (sorun yok). Firefox ve Opera mobilde denenmedi.
