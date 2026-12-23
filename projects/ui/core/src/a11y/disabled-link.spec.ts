@@ -9,8 +9,11 @@ import {
   signal,
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { server } from 'vitest/browser';
 import {
+  BLOCKED_WINDOW,
   clickWith,
+  FOLLOW_TIMEOUT,
   middleClickLink,
   type MiddleClickResult,
   probePath,
@@ -202,7 +205,7 @@ describe('disabledLink (internal)', () => {
       host: MiddleHost;
       link: () => HTMLElement;
       stable: () => Promise<void>;
-      middleClick: () => Promise<MiddleClickResult>;
+      middleClick: (expected: 'followed' | 'blocked' | 'auxclick') => Promise<MiddleClickResult>;
     }> {
       const fixture = TestBed.createComponent(MiddleHost);
 
@@ -222,13 +225,13 @@ describe('disabledLink (internal)', () => {
         host: fixture.componentInstance,
         link,
         stable: () => fixture.whenStable(),
-        middleClick: () => middleClickLink(link()),
+        middleClick: (expected) => middleClickLink(link(), expected),
       };
     }
 
     it('an enabled link: the auxclick is trusted, not cancelled and reaches its listeners', async () => {
       const { host, middleClick } = await renderMiddle();
-      const { auxclick } = await middleClick();
+      const { auxclick } = await middleClick('followed');
 
       expect(auxclick?.isTrusted).toBe(true);
       expect(auxclick?.defaultPrevented).toBe(false);
@@ -236,58 +239,69 @@ describe('disabledLink (internal)', () => {
       expect(host.ancestor).toBe(1);
     });
 
-    it('a disabled link: the auxclick is cancelled and its listeners and ancestors are stopped', async () => {
-      const { host, stable, middleClick } = await renderMiddle();
+    it(
+      'a disabled link: the auxclick is cancelled and its listeners and ancestors are stopped',
+      { timeout: FOLLOW_TIMEOUT + 5000 },
+      async () => {
+        const { host, stable, middleClick } = await renderMiddle();
 
-      host.disabled.set(true);
-      await stable();
-
-      const { auxclick } = await middleClick();
-
-      expect(auxclick?.isTrusted).toBe(true);
-      expect(auxclick?.defaultPrevented).toBe(true);
-      expect(host.own).toBe(0);
-      expect(host.ancestor).toBe(0);
-    });
-
-    it('a middle click is followed while enabled and not while disabled, as disabled changes', async ({
-      skip,
-    }) => {
-      const { host, stable, middleClick } = await renderMiddle();
-      const control = await middleClick();
-
-      // Without the enabled link followed, "not followed" while disabled would prove nothing
-      skip(!control.followed, 'engine does not follow a middle click on an enabled link');
-
-      const followed: boolean[] = [control.followed];
-
-      for (const disabled of [true, false, true]) {
-        host.disabled.set(disabled);
+        host.disabled.set(true);
         await stable();
-        followed.push((await middleClick()).followed);
-      }
 
-      expect(followed).toEqual([true, false, true, false]);
-    });
+        // Only the event: waits until the auxclick came (none fails below), not the whole window
+        const { auxclick } = await middleClick('auxclick');
 
-    it('a middle click opens one tab while enabled and none while disabled (tab engines)', async ({
-      skip,
-    }) => {
-      const { host, stable, middleClick } = await renderMiddle();
-      const control = await middleClick();
+        expect(auxclick?.isTrusted).toBe(true);
+        expect(auxclick?.defaultPrevented).toBe(true);
+        expect(host.own).toBe(0);
+        expect(host.ancestor).toBe(0);
+      },
+    );
 
-      // WebKit (Playwright) opens no tab: there "no tab" while disabled would prove nothing
-      skip(control.opened === 0, 'engine opens no tab on a middle click of an enabled link');
+    // All three engines follow a middle click on an enabled link (measured): not followed there
+    // fails the test, it is not skipped
+    it(
+      'a middle click is followed while enabled and not while disabled, as disabled changes',
+      { timeout: 2 * FOLLOW_TIMEOUT + BLOCKED_WINDOW + 5000 },
+      async () => {
+        const { host, stable, middleClick } = await renderMiddle();
+        const followed: boolean[] = [(await middleClick('followed')).followed];
 
-      host.disabled.set(true);
-      await stable();
+        // Enabled → disabled → enabled: both changes, one blocked window
+        for (const disabled of [true, false]) {
+          host.disabled.set(disabled);
+          await stable();
+          followed.push((await middleClick(disabled ? 'blocked' : 'followed')).followed);
+        }
 
-      const disabled = await middleClick();
+        expect(followed).toEqual([true, false, true]);
+      },
+    );
 
-      expect(control.opened).toBe(1);
-      expect(disabled.opened).toBe(0);
-      expect(disabled.navigated).toBe(false);
-    });
+    it(
+      'a middle click opens one tab while enabled and none while disabled (tab engines)',
+      { timeout: FOLLOW_TIMEOUT + BLOCKED_WINDOW + 5000 },
+      async ({ skip }) => {
+        // An engine trait, not a measurement of this run: WebKit (Playwright) opens no tab, it
+        // follows the link in its target (the test above covers it)
+        skip(
+          server.browser === 'webkit',
+          'WebKit (Playwright) opens no tab on a middle click; it follows the target',
+        );
+
+        const { host, stable, middleClick } = await renderMiddle();
+        const control = await middleClick('followed');
+
+        host.disabled.set(true);
+        await stable();
+
+        const disabled = await middleClick('blocked');
+
+        expect(control.opened).toBe(1);
+        expect(disabled.opened).toBe(0);
+        expect(disabled.navigated).toBe(false);
+      },
+    );
 
     it('a disabled link leaves the right button alone: contextmenu and its auxclick go through', async () => {
       const { host, link, stable } = await renderMiddle();
@@ -313,7 +327,7 @@ describe('disabledLink (internal)', () => {
       window.addEventListener('auxclick', store, { capture: true });
 
       try {
-        await clickWith(link(), 'right', probePath());
+        await clickWith(link(), 'right', probePath(), 'none');
       } finally {
         window.removeEventListener('contextmenu', closeMenu);
         window.removeEventListener('auxclick', store, { capture: true });

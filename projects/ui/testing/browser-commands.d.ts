@@ -9,7 +9,9 @@ declare module 'vitest/browser' {
       x: number,
       y: number,
       probePath: string,
-    ) => Promise<{ opened: number }>;
+      wait: 'followed' | 'blocked' | 'none',
+      limit: number,
+    ) => Promise<{ opened: number; navigated: boolean; ms: number }>;
     arnReducedMotion: (reduce: boolean) => Promise<void>;
     arnAriaSnapshot: (selector: string) => Promise<string>;
   }

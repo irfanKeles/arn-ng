@@ -1,5 +1,5 @@
 import type { CDPSession } from '@vitest/browser-playwright';
-import { cdp, commands } from 'vitest/browser';
+import { cdp, commands, server } from 'vitest/browser';
 import { isChromium } from './browser';
 
 // Used in tests only; not exported from any entry point. Real (trusted) mouse input, for states a
@@ -179,43 +179,46 @@ export function probePath(): string {
 }
 
 /**
+ * How long a middle click may take to be followed (a tab, or the target frame in WebKit), and how
+ * long a link that must not be followed is watched, per engine. Measured 2026-12-23 on full runs
+ * (Windows, Playwright, from the click), longest in brackets:
+ * - Chromium: tab in 5-14 ms (14) → `BLOCKED_WINDOW` 1000 ms;
+ * - WebKit (Playwright): target frame navigated in 28-62 ms (62) → 1000 ms;
+ * - Firefox: tab in 140-440 ms and, for the test pages of other workers, in 2123-2209 ms (2209)
+ *   → 4500 ms; a fixed 500 ms window missed those tabs.
+ * `FOLLOW_TIMEOUT` (5000 ms, every engine) is only an upper bound: a followed link answers at once.
+ */
+export const FOLLOW_TIMEOUT = 5000;
+export const BLOCKED_WINDOW = server.browser === 'firefox' ? 4500 : 1000;
+
+/**
+ * What `clickWith` waits for: the link `followed` (at most `FOLLOW_TIMEOUT`), the whole
+ * `BLOCKED_WINDOW` for a link that must not be followed (`blocked`), or nothing (`none`).
+ */
+export type ClickWait = 'followed' | 'blocked' | 'none';
+
+const WAIT_LIMIT: Record<ClickWait, number> = {
+  followed: FOLLOW_TIMEOUT,
+  blocked: BLOCKED_WINDOW,
+  none: 0,
+};
+
+/**
  * A real (trusted) click with the middle or the right button on the element's center, in every
  * engine (the arnClick browser command). Resolves how many pages opened at `path` (the link's
- * `href`, from `probePath`); those pages are closed. The click is atomic: no button is left down.
+ * `href`, from `probePath`) and whether a frame went there, waiting as `wait` says. Pages at a
+ * probe path are closed whenever they open, also after this resolved. The click is atomic: no
+ * button is left down.
  */
 export async function clickWith(
   element: Element,
   button: 'middle' | 'right',
   path: string,
-): Promise<{ opened: number }> {
+  wait: ClickWait,
+): Promise<{ opened: number; navigated: boolean; ms: number }> {
   const { x, y } = pagePoint(element);
 
-  return commands.arnClick(button, x, y, path);
-}
-
-/** Whether the frame's document reached `path` within `timeout` ms (polled). */
-async function framePathReached(
-  frame: HTMLIFrameElement,
-  path: string,
-  timeout: number,
-): Promise<boolean> {
-  const until = Date.now() + timeout;
-
-  for (;;) {
-    let reached = false;
-
-    try {
-      reached = frame.contentWindow?.location.pathname === path;
-    } catch {
-      // Not readable yet (mid-navigation): try again
-    }
-
-    if (reached || Date.now() >= until) {
-      return reached;
-    }
-
-    await new Promise((resolve) => setTimeout(resolve, 25));
-  }
+  return commands.arnClick(button, x, y, path, wait, WAIT_LIMIT[wait]);
 }
 
 /** What a real middle click on a link did (`middleClickLink`). */
@@ -236,10 +239,19 @@ export interface MiddleClickResult {
  * the target; WebKit opens no tab and follows the link in its target, which by default is the test
  * frame itself (the run would lose its page), hence the frame. Only an auxclick comes, no click.
  *
+ * `expected` is what the test waits for: an enabled link until it is followed (at most
+ * `FOLLOW_TIMEOUT`), a disabled one for the whole `BLOCKED_WINDOW`, or (`auxclick`) only until
+ * the link's auxclick came (at most `FOLLOW_TIMEOUT`), for a test of the event alone; a tab it
+ * opens anyway is closed by the browser command. No fixed short wait: a following measured in an
+ * engine must fail the test when it does not come, not skip it.
+ *
  * The auxclick's defaultPrevented is read only after the click has resolved: the window capture
  * listener that stores it runs before the link's own listeners. The frame is removed afterwards.
  */
-export async function middleClickLink(link: HTMLElement): Promise<MiddleClickResult> {
+export async function middleClickLink(
+  link: HTMLElement,
+  expected: 'followed' | 'blocked' | 'auxclick',
+): Promise<MiddleClickResult> {
   const doc = link.ownerDocument;
   const view = doc.defaultView;
   const path = probePath();
@@ -263,8 +275,20 @@ export async function middleClickLink(link: HTMLElement): Promise<MiddleClickRes
   view?.addEventListener('auxclick', store, { capture: true });
 
   try {
-    const { opened } = await clickWith(link, 'middle', path);
-    const navigated = await framePathReached(frame, path, 500);
+    const { opened, navigated } = await clickWith(
+      link,
+      'middle',
+      path,
+      expected === 'auxclick' ? 'none' : expected,
+    );
+
+    if (expected === 'auxclick') {
+      const until = Date.now() + FOLLOW_TIMEOUT;
+
+      while (auxclick === undefined && Date.now() < until) {
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+    }
 
     return { opened, navigated, followed: opened > 0 || navigated, auxclick };
   } finally {

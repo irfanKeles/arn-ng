@@ -17,7 +17,12 @@ import {
 } from '@arn-ng/ui/core';
 import { userEvent } from 'vitest/browser';
 import { a11yViolations, expectNoA11yViolations } from '../../testing/a11y';
-import { middleClickLink, pressAndHold } from '../../testing/pointer';
+import {
+  BLOCKED_WINDOW,
+  FOLLOW_TIMEOUT,
+  middleClickLink,
+  pressAndHold,
+} from '../../testing/pointer';
 import { ArnBadge } from '../../badge/src/badge';
 import { ArnButton } from './button';
 import type { ArnButtonVariant } from './button.types';
@@ -640,27 +645,31 @@ describe('ArnButton', () => {
       expect(host.clicks).toBe(0);
     });
 
-    // Real middle click (Playwright), not dispatchEvent: only real input opens a tab
-    it('a real middle click is not followed while disabled, and is while enabled', async ({
-      skip,
-    }) => {
-      const { host, root } = await render(
-        '<a arnButton href="/docs" [disabled]="disabled()">Docs</a>',
-      );
-      const control = await middleClickLink(el(root));
+    // Real middle click (Playwright), not dispatchEvent: only real input opens a tab. All three
+    // engines follow it on an enabled link (a tab, or its target frame in WebKit): not followed
+    // there fails the test, it is not skipped
+    it(
+      'a real middle click is not followed while disabled, and is while enabled',
+      { timeout: FOLLOW_TIMEOUT + BLOCKED_WINDOW + 5000 },
+      async () => {
+        const { host, root } = await render(
+          '<a arnButton href="/docs" [disabled]="disabled()">Docs</a>',
+        );
+        const control = await middleClickLink(el(root), 'followed');
 
-      host.disabled.set(true);
-      await settle();
+        host.disabled.set(true);
+        await settle();
 
-      const disabled = await middleClickLink(el(root));
+        const disabled = await middleClickLink(el(root), 'blocked');
 
-      expect(control.auxclick?.defaultPrevented).toBe(false);
-      expect(disabled.auxclick?.defaultPrevented).toBe(true);
-      // Without the enabled link followed (a tab, or its target frame in WebKit), "not followed"
-      // while disabled would prove nothing
-      skip(!control.followed, 'engine does not follow a middle click on an enabled link');
-      expect(disabled.followed).toBe(false);
-    });
+        // The behavior first: with the protection gone, the disabled link is followed and this
+        // is what fails
+        expect(control.followed).toBe(true);
+        expect(disabled.followed).toBe(false);
+        expect(control.auxclick?.defaultPrevented).toBe(false);
+        expect(disabled.auxclick?.defaultPrevented).toBe(true);
+      },
+    );
 
     it('stops RouterLink while disabled and lets it navigate once enabled', async () => {
       const { host, root } = await render(
