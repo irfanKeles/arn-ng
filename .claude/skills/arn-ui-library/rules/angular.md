@@ -2,6 +2,7 @@
 
 - `input()`, `output()`, `model()`, `computed()`, `signal()` kullan. `@Input()/@Output()` decorator'ı YOK.
 - `ChangeDetectionStrategy.OnPush` her bileşende zorunlu. Zoneless ile çalışmalı (zone.js'e bağımlı kod yazma).
+- Testler **zoneless** koşar: zone.js test ortamına yüklenmez, setup her teste `provideZonelessChangeDetection()` verir; zone'a yaslanan kod testte kırılır. Setup ayrıntısı: [testing-infra.md](testing-infra.md).
 - `inject()` kullan, constructor injection yok.
 - Host binding/listener: `host: { ... }` metadata'sı. `@HostBinding/@HostListener` YOK.
 - Şablonda yeni control flow: `@if`, `@for`, `@switch`. `*ngIf/*ngFor` YOK.
