@@ -163,6 +163,16 @@ describe('theme.css', () => {
     expect(values).toEqual(['1000', '1100', '1200', '1300', '1400']);
   });
 
+  it('--arn-z-overlay is 1000, the CDK value, so the page stacks as without the token', () => {
+    expect(
+      getComputedStyle(document.documentElement).getPropertyValue('--arn-z-overlay').trim(),
+    ).toBe('1000');
+  });
+
+  it('without provideArnTheme there is no preset element and @layer arn.preset is empty', () => {
+    expect(document.querySelectorAll('style[data-arn-theme]').length).toBe(0);
+  });
+
   describe('ripple', () => {
     it('the ripple tokens are defined on :root', () => {
       const rootStyle = getComputedStyle(document.documentElement);

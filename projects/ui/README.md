@@ -125,6 +125,7 @@ uses. Paths inside the package are not part of its API.
 | `@arn-ng/ui/field` | `ArnField`, `ArnFieldLabel`, `ArnFieldHint`, `ArnFieldError`: `<arn-field>`, a label, hints and errors linked to one input |
 | `@arn-ng/ui/checkbox` | `ArnCheckbox`: `<arn-checkbox>`, a native checkbox with a mixed state |
 | `@arn-ng/ui/ripple` | `ArnRippleDirective`: `arnRipple` |
+| `@arn-ng/ui/theme` | `defineArnPreset`, `provideArnTheme`: a theme written in TypeScript, on top of `theme.css` |
 | `@arn-ng/ui/locales/tr` | `ARN_MESSAGES_TR`: Turkish texts |
 | `@arn-ng/ui/theme.css` | The theme (a stylesheet, not a script) |
 
