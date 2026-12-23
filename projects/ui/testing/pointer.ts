@@ -164,6 +164,116 @@ export async function parkPointer(doc: Document): Promise<void> {
   await mouse('mouseMoved', spot);
 }
 
+/** A random part per test page, so two workers sharing a browser context never make the same path. */
+const PROBE_RUN = Math.random().toString(36).slice(2, 8);
+let probeCount = 0;
+
+/**
+ * A same-origin path no server page answers, unique per call: a link's `href` for `clickWith`, so
+ * the tab its middle click opens is told apart from any other (and never loads the test page).
+ */
+export function probePath(): string {
+  probeCount++;
+
+  return `/__arn-middle-click-probe-${PROBE_RUN}-${String(probeCount)}`;
+}
+
+/**
+ * A real (trusted) click with the middle or the right button on the element's center, in every
+ * engine (the arnClick browser command). Resolves how many pages opened at `path` (the link's
+ * `href`, from `probePath`); those pages are closed. The click is atomic: no button is left down.
+ */
+export async function clickWith(
+  element: Element,
+  button: 'middle' | 'right',
+  path: string,
+): Promise<{ opened: number }> {
+  const { x, y } = pagePoint(element);
+
+  return commands.arnClick(button, x, y, path);
+}
+
+/** Whether the frame's document reached `path` within `timeout` ms (polled). */
+async function framePathReached(
+  frame: HTMLIFrameElement,
+  path: string,
+  timeout: number,
+): Promise<boolean> {
+  const until = Date.now() + timeout;
+
+  for (;;) {
+    let reached = false;
+
+    try {
+      reached = frame.contentWindow?.location.pathname === path;
+    } catch {
+      // Not readable yet (mid-navigation): try again
+    }
+
+    if (reached || Date.now() >= until) {
+      return reached;
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+}
+
+/** What a real middle click on a link did (`middleClickLink`). */
+export interface MiddleClickResult {
+  /** Tabs opened at the link's address (Chromium and Firefox open one). */
+  opened: number;
+  /** The link's target frame went to its address (WebKit (Playwright) follows the target). */
+  navigated: boolean;
+  /** The browser carried out the link's default action, in either way. */
+  followed: boolean;
+  /** The trusted auxclick (button 1) of the link, if one came. */
+  auxclick: MouseEvent | undefined;
+}
+
+/**
+ * Gives a link a fresh `probePath` href and a target, a hidden named frame made for this click,
+ * then middle-clicks it for real. Measured (Playwright): Chromium and Firefox open a tab whatever
+ * the target; WebKit opens no tab and follows the link in its target, which by default is the test
+ * frame itself (the run would lose its page), hence the frame. Only an auxclick comes, no click.
+ *
+ * The auxclick's defaultPrevented is read only after the click has resolved: the window capture
+ * listener that stores it runs before the link's own listeners. The frame is removed afterwards.
+ */
+export async function middleClickLink(link: HTMLElement): Promise<MiddleClickResult> {
+  const doc = link.ownerDocument;
+  const view = doc.defaultView;
+  const path = probePath();
+  const frame = doc.createElement('iframe');
+  let auxclick: MouseEvent | undefined;
+  const store = (event: Event): void => {
+    if (event instanceof MouseEvent && event.button === 1) {
+      auxclick = event;
+    }
+  };
+
+  frame.name = `arn-middle-click-frame${path.replaceAll('/', '-')}`;
+  frame.setAttribute('aria-hidden', 'true');
+  frame.tabIndex = -1;
+  frame.style.cssText =
+    'position: fixed; inset: 0 auto auto 0; inline-size: 1px; block-size: 1px; border: 0; ' +
+    'opacity: 0; pointer-events: none;';
+  doc.body.appendChild(frame);
+  link.setAttribute('href', path);
+  link.setAttribute('target', frame.name);
+  view?.addEventListener('auxclick', store, { capture: true });
+
+  try {
+    const { opened } = await clickWith(link, 'middle', path);
+    const navigated = await framePathReached(frame, path, 500);
+
+    return { opened, navigated, followed: opened > 0 || navigated, auxclick };
+  } finally {
+    view?.removeEventListener('auxclick', store, { capture: true });
+    link.removeAttribute('target');
+    frame.remove();
+  }
+}
+
 /** Moves the mouse below the element, off it, so its :hover ends. */
 export async function moveOff(element: Element): Promise<void> {
   const { x, y } = pagePoint(element);

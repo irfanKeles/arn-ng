@@ -25,6 +25,60 @@ const arnMouse: BrowserCommand<[type: 'move' | 'down' | 'up', x: number, y: numb
   }
 };
 
+/**
+ * A real (trusted) click with the middle or the right button at top-level page coordinates, in
+ * every engine (the new tab of a middle click is only seen here, by the browser context). Counts
+ * and closes the pages opened within a short window whose path is `probePath`: the link's own,
+ * unique per call, so a page another test page opened in the same context is neither counted nor
+ * closed. The opener is not used: Chromium gives null for a tab a middle click opened. A new page
+ * may start at about:blank, so its URL is awaited a moment before it is compared.
+ */
+const arnClick: BrowserCommand<
+  [button: 'middle' | 'right', x: number, y: number, probePath: string],
+  { opened: number }
+> = async ({ page }, button, x, y, probePath) => {
+  const context = page.context();
+  const checks: Promise<void>[] = [];
+  let opened = 0;
+
+  const isProbe = (url: string): boolean => {
+    try {
+      return new URL(url).pathname === probePath;
+    } catch {
+      return false;
+    }
+  };
+
+  const onPage = (created: typeof page): void => {
+    checks.push(
+      (async () => {
+        if (!isProbe(created.url())) {
+          await created
+            .waitForURL((url) => isProbe(url.href), { timeout: 1000, waitUntil: 'commit' })
+            .catch(() => undefined);
+        }
+
+        if (isProbe(created.url())) {
+          opened++;
+          await created.close().catch(() => undefined);
+        }
+      })(),
+    );
+  };
+
+  context.on('page', onPage);
+
+  try {
+    await page.mouse.click(x, y, { button });
+    await page.waitForTimeout(500);
+    await Promise.all(checks);
+  } finally {
+    context.off('page', onPage);
+  }
+
+  return { opened };
+};
+
 /** Emulates `prefers-reduced-motion: reduce` on the page and its frames; false clears it. */
 const arnReducedMotion: BrowserCommand<[reduce: boolean]> = async ({ page }, reduce) => {
   await page.emulateMedia({ reducedMotion: reduce ? 'reduce' : null });
@@ -40,7 +94,7 @@ const arnAriaSnapshot: BrowserCommand<[selector: string], string> = ({ iframe },
 export default defineConfig({
   test: {
     browser: {
-      commands: { arnMouse, arnReducedMotion, arnAriaSnapshot },
+      commands: { arnMouse, arnClick, arnReducedMotion, arnAriaSnapshot },
     },
   },
 });
