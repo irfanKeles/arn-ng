@@ -265,16 +265,19 @@ describe('disabledLink (internal)', () => {
       { timeout: 2 * FOLLOW_TIMEOUT + BLOCKED_WINDOW + 5000 },
       async () => {
         const { host, stable, middleClick } = await renderMiddle();
-        const followed: boolean[] = [(await middleClick('followed')).followed];
+        const results: MiddleClickResult[] = [await middleClick('followed')];
 
         // Enabled → disabled → enabled: both changes, one blocked window
         for (const disabled of [true, false]) {
           host.disabled.set(disabled);
           await stable();
-          followed.push((await middleClick(disabled ? 'blocked' : 'followed')).followed);
+          results.push(await middleClick(disabled ? 'blocked' : 'followed'));
         }
 
-        expect(followed).toEqual([true, false, true]);
+        expect(
+          results.map((result) => result.followed),
+          results.map((result) => result.diagnosis).join('\n'),
+        ).toEqual([true, false, true]);
       },
     );
 
@@ -297,9 +300,9 @@ describe('disabledLink (internal)', () => {
 
         const disabled = await middleClick('blocked');
 
-        expect(control.opened).toBe(1);
-        expect(disabled.opened).toBe(0);
-        expect(disabled.navigated).toBe(false);
+        expect(control.opened, control.diagnosis).toBe(1);
+        expect(disabled.opened, disabled.diagnosis).toBe(0);
+        expect(disabled.navigated, disabled.diagnosis).toBe(false);
       },
     );
 

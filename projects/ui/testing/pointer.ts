@@ -1,5 +1,5 @@
 import type { CDPSession } from '@vitest/browser-playwright';
-import { cdp, commands, server } from 'vitest/browser';
+import { cdp, commands } from 'vitest/browser';
 import { isChromium } from './browser';
 
 // Used in tests only; not exported from any entry point. Real (trusted) mouse input, for states a
@@ -169,8 +169,9 @@ const PROBE_RUN = Math.random().toString(36).slice(2, 8);
 let probeCount = 0;
 
 /**
- * A same-origin path no server page answers, unique per call: a link's `href` for `clickWith`, so
- * the tab its middle click opens is told apart from any other (and never loads the test page).
+ * A probe path, unique per call: the probe server (vitest-base.config.mts `startProbeServer`)
+ * answers it and records the request, so the following of one link is told apart from any other.
+ * A link gets it at `probeOrigin()`, never on the test page's origin.
  */
 export function probePath(): string {
   probeCount++;
@@ -178,18 +179,26 @@ export function probePath(): string {
   return `/__arn-middle-click-probe-${PROBE_RUN}-${String(probeCount)}`;
 }
 
+let origin: Promise<string> | undefined;
+
+/** The probe server's origin (`http://127.0.0.1:<port>`, the arnProbeOrigin browser command). */
+export function probeOrigin(): Promise<string> {
+  origin ??= commands.arnProbeOrigin();
+
+  return origin;
+}
+
 /**
- * How long a middle click may take to be followed (a tab, or the target frame in WebKit), and how
- * long a link that must not be followed is watched, per engine. Measured 2026-12-23 on full runs
- * (Windows, Playwright, from the click), longest in brackets:
- * - Chromium: tab in 5-14 ms (14) → `BLOCKED_WINDOW` 1000 ms;
- * - WebKit (Playwright): target frame navigated in 28-62 ms (62) → 1000 ms;
- * - Firefox: tab in 140-440 ms and, for the test pages of other workers, in 2123-2209 ms (2209)
- *   → 4500 ms; a fixed 500 ms window missed those tabs.
- * `FOLLOW_TIMEOUT` (5000 ms, every engine) is only an upper bound: a followed link answers at once.
+ * How long a middle click may take to be followed, and how long a link that must not be followed
+ * is watched. Followed = the probe server got the link's path. Measured 2026-12-23 on full runs
+ * (Windows, Playwright, from the click to that request), longest in brackets: Chromium 4-6 ms (6),
+ * WebKit (Playwright) 22-35 ms (35), Firefox 105-259 ms (259; its tab's `page` event up to 364 ms).
+ * `BLOCKED_WINDOW` is about four times the longest. `FOLLOW_TIMEOUT` is only an upper bound: a
+ * followed link answers at once. The 2.2 s Firefox delay measured before was the Vite server's
+ * answer to the probe path, not Firefox: Playwright's `page` event waits for that answer.
  */
 export const FOLLOW_TIMEOUT = 5000;
-export const BLOCKED_WINDOW = server.browser === 'firefox' ? 4500 : 1000;
+export const BLOCKED_WINDOW = 1000;
 
 /**
  * What `clickWith` waits for: the link `followed` (at most `FOLLOW_TIMEOUT`), the whole
@@ -205,17 +214,23 @@ const WAIT_LIMIT: Record<ClickWait, number> = {
 
 /**
  * A real (trusted) click with the middle or the right button on the element's center, in every
- * engine (the arnClick browser command). Resolves how many pages opened at `path` (the link's
- * `href`, from `probePath`) and whether a frame went there, waiting as `wait` says. Pages at a
- * probe path are closed whenever they open, also after this resolved. The click is atomic: no
- * button is left down.
+ * engine (the arnClick browser command). Resolves whether the probe server got `path` (the
+ * link's, from `probePath`), how many tabs opened for it and whether a frame went there, waiting
+ * as `wait` says, with a `diagnosis` of what came instead. Tabs of a probe are closed whenever
+ * they open, also after this resolved. The click is atomic: no button is left down.
  */
 export async function clickWith(
   element: Element,
   button: 'middle' | 'right',
   path: string,
   wait: ClickWait,
-): Promise<{ opened: number; navigated: boolean; ms: number }> {
+): Promise<{
+  requested: boolean;
+  opened: number;
+  navigated: boolean;
+  ms: number;
+  diagnosis: string;
+}> {
   const { x, y } = pagePoint(element);
 
   return commands.arnClick(button, x, y, path, wait, WAIT_LIMIT[wait]);
@@ -227,10 +242,12 @@ export interface MiddleClickResult {
   opened: number;
   /** The link's target frame went to its address (WebKit (Playwright) follows the target). */
   navigated: boolean;
-  /** The browser carried out the link's default action, in either way. */
+  /** The browser carried out the link's default action: the probe server got its address. */
   followed: boolean;
   /** The trusted auxclick (button 1) of the link, if one came. */
   auxclick: MouseEvent | undefined;
+  /** What came instead, for the message of a failed expectation: auxclick, requests, new pages. */
+  diagnosis: string;
 }
 
 /**
@@ -270,12 +287,12 @@ export async function middleClickLink(
     'position: fixed; inset: 0 auto auto 0; inline-size: 1px; block-size: 1px; border: 0; ' +
     'opacity: 0; pointer-events: none;';
   doc.body.appendChild(frame);
-  link.setAttribute('href', path);
+  link.setAttribute('href', `${await probeOrigin()}${path}`);
   link.setAttribute('target', frame.name);
   view?.addEventListener('auxclick', store, { capture: true });
 
   try {
-    const { opened, navigated } = await clickWith(
+    const { requested, opened, navigated, diagnosis } = await clickWith(
       link,
       'middle',
       path,
@@ -290,7 +307,15 @@ export async function middleClickLink(
       }
     }
 
-    return { opened, navigated, followed: opened > 0 || navigated, auxclick };
+    return {
+      opened,
+      navigated,
+      followed: requested,
+      auxclick,
+      diagnosis:
+        `auxclick: ${auxclick ? `came, defaultPrevented ${String(auxclick.defaultPrevented)}` : 'none'}; ` +
+        diagnosis,
+    };
   } finally {
     view?.removeEventListener('auxclick', store, { capture: true });
     link.removeAttribute('target');

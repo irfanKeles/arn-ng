@@ -664,8 +664,8 @@ describe('ArnButton', () => {
 
         // The behavior first: with the protection gone, the disabled link is followed and this
         // is what fails
-        expect(control.followed).toBe(true);
-        expect(disabled.followed).toBe(false);
+        expect(control.followed, control.diagnosis).toBe(true);
+        expect(disabled.followed, disabled.diagnosis).toBe(false);
         expect(control.auxclick?.defaultPrevented).toBe(false);
         expect(disabled.auxclick?.defaultPrevented).toBe(true);
       },
