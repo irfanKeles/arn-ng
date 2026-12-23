@@ -10,6 +10,12 @@
  * library value as the fallback (decisions 2026-11, "ArnButton uygulaması" (2)). One size: the
  * badge is not a control, so no --arn-control-* tokens and no density (decisions 2026-11,
  * "ArnBadge uygulaması").
+ *
+ * Variant step (decisions 2026-12, "Varyant token'ları"), as ArnButton: every color reads the
+ * general token, then the variant's own, then the library value (--arn-badge-bg >
+ * --arn-badge-secondary-bg > the library value). In the filled variants the link hover without its
+ * own token derives from the fill in effect; outline keeps --arn-muted. A dot of the secondary or
+ * outline variant does not read the variant tokens (it stays --arn-muted-foreground, 3:1).
  */
 
 @layer arn.components {
@@ -21,7 +27,8 @@
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    border: var(--arn-border-width) solid var(--arn-badge-border-color, transparent);
+    border: var(--arn-border-width) solid
+      var(--arn-badge-border-color, var(--arn-badge-default-border-color, transparent));
     border-radius: var(--arn-badge-radius, var(--arn-radius-full));
     min-inline-size: var(
       --arn-badge-height,
@@ -30,8 +37,8 @@
     block-size: var(--arn-badge-height, calc(var(--arn-spacing) * 5 + var(--arn-border-width) * 2));
     padding-block: 0;
     padding-inline: var(--arn-badge-padding-inline, calc(var(--arn-spacing) * 2));
-    background: var(--arn-badge-bg, var(--arn-primary));
-    color: var(--arn-badge-fg, var(--arn-primary-foreground));
+    background: var(--arn-badge-bg, var(--arn-badge-default-bg, var(--arn-primary)));
+    color: var(--arn-badge-fg, var(--arn-badge-default-fg, var(--arn-primary-foreground)));
     font-family: inherit;
     font-size: var(--arn-badge-font-size, var(--arn-text-xs));
     font-weight: var(--arn-font-weight-medium);
@@ -65,8 +72,12 @@
 
   /* Variants */
   :where(.arn-badge[data-variant='secondary']) {
-    background: var(--arn-badge-bg, var(--arn-secondary));
-    color: var(--arn-badge-fg, var(--arn-secondary-foreground));
+    border-color: var(
+      --arn-badge-border-color,
+      var(--arn-badge-secondary-border-color, transparent)
+    );
+    background: var(--arn-badge-bg, var(--arn-badge-secondary-bg, var(--arn-secondary)));
+    color: var(--arn-badge-fg, var(--arn-badge-secondary-fg, var(--arn-secondary-foreground)));
   }
 
   /*
@@ -74,26 +85,37 @@
    * background (60%: 6.94:1). Light: red-600 under white is 4.76:1 (gamut-clipped).
    */
   :where(.arn-badge[data-variant='destructive']) {
+    border-color: var(
+      --arn-badge-border-color,
+      var(--arn-badge-destructive-border-color, transparent)
+    );
     background: var(
       --arn-badge-bg,
-      light-dark(
-        var(--arn-destructive),
-        color-mix(in oklch, var(--arn-destructive) 60%, var(--arn-background))
+      var(
+        --arn-badge-destructive-bg,
+        light-dark(
+          var(--arn-destructive),
+          color-mix(in oklch, var(--arn-destructive) 60%, var(--arn-background))
+        )
       )
     );
-    color: var(--arn-badge-fg, var(--arn-destructive-foreground));
+    color: var(--arn-badge-fg, var(--arn-badge-destructive-fg, var(--arn-destructive-foreground)));
   }
 
   :where(.arn-badge[data-variant='outline']) {
-    border-color: var(--arn-badge-border-color, var(--arn-border));
-    background: var(--arn-badge-bg, transparent);
-    color: var(--arn-badge-fg, var(--arn-foreground));
+    border-color: var(
+      --arn-badge-border-color,
+      var(--arn-badge-outline-border-color, var(--arn-border))
+    );
+    background: var(--arn-badge-bg, var(--arn-badge-outline-bg, transparent));
+    color: var(--arn-badge-fg, var(--arn-badge-outline-fg, var(--arn-foreground)));
   }
 
   /*
    * Dot: a small circle without text (WCAG 1.4.11: at least 3:1 against the background). The inner
    * span keeps the element from being :empty. Secondary and outline would be too faint as a fill, so
-   * they use --arn-muted-foreground (outline as a ring); destructive uses the plain red, no text on it.
+   * they use --arn-muted-foreground (outline as a ring) and read only the general tokens, not their
+   * variant tokens; destructive uses the plain red (no text on it), under its variant token.
    */
   :where(.arn-badge[data-dot]) {
     min-inline-size: 0;
@@ -108,12 +130,13 @@
   }
 
   :where(.arn-badge[data-dot][data-variant='destructive']) {
-    background: var(--arn-badge-bg, var(--arn-destructive));
+    background: var(--arn-badge-bg, var(--arn-badge-destructive-bg, var(--arn-destructive)));
   }
 
   :where(.arn-badge[data-dot][data-variant='outline']) {
     border-width: var(--arn-border-width);
     border-color: var(--arn-badge-border-color, var(--arn-muted-foreground));
+    background: var(--arn-badge-bg, transparent);
   }
 
   /* The name of a dot: read by assistive technology, not shown */
@@ -159,33 +182,71 @@
     text-decoration-line: none;
   }
 
+  /*
+   * A filled variant derives the hover from the fill in effect. Destructive dark: the fill is
+   * already 60% red, so 83.3333% of it is the 50% red of the library value (the same pixel). The
+   * destructive fill is written once per color scheme, as in ArnButton. light-dark() reaches every
+   * color-mix() through the semantic tokens; not measured on the baseline browsers.
+   */
   @media (hover: hover) {
     :where(a.arn-badge:not([aria-disabled='true']):hover) {
       background: var(
         --arn-badge-bg-hover,
-        color-mix(in oklch, var(--arn-primary) 85%, var(--arn-background))
+        var(
+          --arn-badge-default-bg-hover,
+          color-mix(
+            in oklch,
+            var(--arn-badge-bg, var(--arn-badge-default-bg, var(--arn-primary))) 85%,
+            var(--arn-background)
+          )
+        )
       );
     }
 
     :where(a.arn-badge[data-variant='secondary']:not([aria-disabled='true']):hover) {
       background: var(
         --arn-badge-bg-hover,
-        color-mix(in oklch, var(--arn-secondary) 85%, var(--arn-foreground))
+        var(
+          --arn-badge-secondary-bg-hover,
+          color-mix(
+            in oklch,
+            var(--arn-badge-bg, var(--arn-badge-secondary-bg, var(--arn-secondary))) 85%,
+            var(--arn-foreground)
+          )
+        )
       );
     }
 
     :where(a.arn-badge[data-variant='destructive']:not([aria-disabled='true']):hover) {
       background: var(
         --arn-badge-bg-hover,
-        light-dark(
-          color-mix(in oklch, var(--arn-destructive) 92%, var(--arn-black)),
-          color-mix(in oklch, var(--arn-destructive) 50%, var(--arn-background))
+        var(
+          --arn-badge-destructive-bg-hover,
+          light-dark(
+            color-mix(
+              in oklch,
+              var(--arn-badge-bg, var(--arn-badge-destructive-bg, var(--arn-destructive))) 92%,
+              var(--arn-black)
+            ),
+            color-mix(
+              in oklch,
+              var(
+                  --arn-badge-bg,
+                  var(
+                    --arn-badge-destructive-bg,
+                    color-mix(in oklch, var(--arn-destructive) 60%, var(--arn-background))
+                  )
+                )
+                83.3333%,
+              var(--arn-background)
+            )
+          )
         )
       );
     }
 
     :where(a.arn-badge[data-variant='outline']:not([aria-disabled='true']):hover) {
-      background: var(--arn-badge-bg-hover, var(--arn-muted));
+      background: var(--arn-badge-bg-hover, var(--arn-badge-outline-bg-hover, var(--arn-muted)));
     }
   }
 

@@ -79,6 +79,10 @@ const TOKENS = [
   'icon-size',
   'gap',
   'radius',
+  // The variant step: --arn-button-<variant>-<property> (decisions 2026-12, "Varyant token'ları")
+  ...VARIANTS.flatMap((variant) =>
+    ['bg', 'fg', 'border-color', 'bg-hover', 'bg-active'].map((name) => `${variant}-${name}`),
+  ),
 ].map((name) => `--arn-button-${name}`);
 
 const ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12" /></svg>';

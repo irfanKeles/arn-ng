@@ -11,6 +11,15 @@
  * set on a container (or on the element) therefore reaches the button, and the semantic tokens of
  * the fallback resolve on the button itself (decisions 2026-11, "ArnButton uygulaması").
  *
+ * Variant step (decisions 2026-12, "Varyant token'ları"): every color reads the general token, then
+ * the variant's own, then the library value: --arn-button-bg > --arn-button-secondary-bg > the
+ * library value, and so for fg, border-color, bg-hover and bg-active. In the filled variants
+ * (default, secondary, destructive) a hover or active fill without its own token derives from the
+ * fill in effect, so a given fill keeps its hue; the mix partners and percentages are the library's.
+ * outline, ghost and link keep their hover and active fills: who changes their fill gives bg-hover
+ * and bg-active too. There is no shared hover token and no intermediate layer: the common source is
+ * the semantic colors of theme.css.
+ *
  * No transition in 0.1.0: hover and active colors change at once.
  */
 
@@ -22,11 +31,12 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    border: var(--arn-border-width) solid var(--arn-button-border-color, transparent);
+    border: var(--arn-border-width) solid
+      var(--arn-button-border-color, var(--arn-button-default-border-color, transparent));
     border-radius: var(--arn-button-radius, calc(var(--arn-radius) * 0.8));
     padding-block: 0;
-    background: var(--arn-button-bg, var(--arn-primary));
-    color: var(--arn-button-fg, var(--arn-primary-foreground));
+    background: var(--arn-button-bg, var(--arn-button-default-bg, var(--arn-primary)));
+    color: var(--arn-button-fg, var(--arn-button-default-fg, var(--arn-primary-foreground)));
     font-family: inherit;
     font-weight: var(--arn-font-weight-medium);
     text-decoration-line: none;
@@ -141,10 +151,17 @@
     border-radius: var(--arn-radius-full);
   }
 
-  /* Variants. Every variant keeps the 1px border (transparent where none shows), so all are as tall */
+  /*
+   * Variants. Every variant keeps the 1px border (transparent where none shows), so all are as
+   * tall. The default variant is the .arn-button rule above.
+   */
   :where(.arn-button[data-variant='secondary']) {
-    background: var(--arn-button-bg, var(--arn-secondary));
-    color: var(--arn-button-fg, var(--arn-secondary-foreground));
+    border-color: var(
+      --arn-button-border-color,
+      var(--arn-button-secondary-border-color, transparent)
+    );
+    background: var(--arn-button-bg, var(--arn-button-secondary-bg, var(--arn-secondary)));
+    color: var(--arn-button-fg, var(--arn-button-secondary-fg, var(--arn-secondary-foreground)));
   }
 
   /*
@@ -152,108 +169,211 @@
    * (60%: 6.92:1). Light: red-600 under white is 4.76:1 (gamut-clipped, as Chromium paints it).
    */
   :where(.arn-button[data-variant='destructive']) {
+    border-color: var(
+      --arn-button-border-color,
+      var(--arn-button-destructive-border-color, transparent)
+    );
     background: var(
       --arn-button-bg,
-      light-dark(
-        var(--arn-destructive),
-        color-mix(in oklch, var(--arn-destructive) 60%, var(--arn-background))
+      var(
+        --arn-button-destructive-bg,
+        light-dark(
+          var(--arn-destructive),
+          color-mix(in oklch, var(--arn-destructive) 60%, var(--arn-background))
+        )
       )
     );
-    color: var(--arn-button-fg, var(--arn-destructive-foreground));
+    color: var(
+      --arn-button-fg,
+      var(--arn-button-destructive-fg, var(--arn-destructive-foreground))
+    );
   }
 
   :where(.arn-button[data-variant='outline']) {
-    border-color: var(--arn-button-border-color, var(--arn-border));
-    background: var(--arn-button-bg, var(--arn-background));
-    color: var(--arn-button-fg, var(--arn-foreground));
+    border-color: var(
+      --arn-button-border-color,
+      var(--arn-button-outline-border-color, var(--arn-border))
+    );
+    background: var(--arn-button-bg, var(--arn-button-outline-bg, var(--arn-background)));
+    color: var(--arn-button-fg, var(--arn-button-outline-fg, var(--arn-foreground)));
     box-shadow: var(--arn-shadow-xs);
   }
 
   :where(.arn-button[data-variant='ghost']) {
-    background: var(--arn-button-bg, transparent);
-    color: var(--arn-button-fg, var(--arn-foreground));
+    border-color: var(--arn-button-border-color, var(--arn-button-ghost-border-color, transparent));
+    background: var(--arn-button-bg, var(--arn-button-ghost-bg, transparent));
+    color: var(--arn-button-fg, var(--arn-button-ghost-fg, var(--arn-foreground)));
   }
 
   :where(.arn-button[data-variant='link']) {
-    background: var(--arn-button-bg, transparent);
-    color: var(--arn-button-fg, var(--arn-primary));
+    border-color: var(--arn-button-border-color, var(--arn-button-link-border-color, transparent));
+    background: var(--arn-button-bg, var(--arn-button-link-bg, transparent));
+    color: var(--arn-button-fg, var(--arn-button-link-fg, var(--arn-primary)));
     text-underline-offset: var(--arn-spacing);
   }
 
-  /* Hover: only where a pointer can hover, so a tap does not leave a sticky hover color */
+  /*
+   * Hover: only where a pointer can hover, so a tap does not leave a sticky hover color. A filled
+   * variant derives it from the fill in effect. Destructive dark: the fill is already 60% red, so
+   * 83.3333% of it is the 50% red of the library value (the same painted pixel); the destructive
+   * fill is written once per color scheme, each branch with its own library value. Every color-mix()
+   * here gets light-dark() through the semantic tokens of theme.css (as on main): it paints in the
+   * three current engines, not measured on the baseline browsers (backlog-notes.md).
+   */
   @media (hover: hover) {
     :where(.arn-button:not(:disabled, [aria-disabled='true']):hover) {
       background: var(
         --arn-button-bg-hover,
-        color-mix(in oklch, var(--arn-primary) 90%, transparent)
+        var(
+          --arn-button-default-bg-hover,
+          color-mix(
+            in oklch,
+            var(--arn-button-bg, var(--arn-button-default-bg, var(--arn-primary))) 90%,
+            transparent
+          )
+        )
       );
     }
 
     :where(.arn-button[data-variant='secondary']:not(:disabled, [aria-disabled='true']):hover) {
       background: var(
         --arn-button-bg-hover,
-        color-mix(in oklch, var(--arn-secondary) 80%, transparent)
+        var(
+          --arn-button-secondary-bg-hover,
+          color-mix(
+            in oklch,
+            var(--arn-button-bg, var(--arn-button-secondary-bg, var(--arn-secondary))) 80%,
+            transparent
+          )
+        )
       );
     }
 
     :where(.arn-button[data-variant='destructive']:not(:disabled, [aria-disabled='true']):hover) {
       background: var(
         --arn-button-bg-hover,
-        light-dark(
-          color-mix(in oklch, var(--arn-destructive) 92%, var(--arn-black)),
-          color-mix(in oklch, var(--arn-destructive) 50%, var(--arn-background))
+        var(
+          --arn-button-destructive-bg-hover,
+          light-dark(
+            color-mix(
+              in oklch,
+              var(--arn-button-bg, var(--arn-button-destructive-bg, var(--arn-destructive))) 92%,
+              var(--arn-black)
+            ),
+            color-mix(
+              in oklch,
+              var(
+                  --arn-button-bg,
+                  var(
+                    --arn-button-destructive-bg,
+                    color-mix(in oklch, var(--arn-destructive) 60%, var(--arn-background))
+                  )
+                )
+                83.3333%,
+              var(--arn-background)
+            )
+          )
         )
       );
     }
 
-    :where(.arn-button[data-variant='outline']:not(:disabled, [aria-disabled='true']):hover),
+    :where(.arn-button[data-variant='outline']:not(:disabled, [aria-disabled='true']):hover) {
+      background: var(--arn-button-bg-hover, var(--arn-button-outline-bg-hover, var(--arn-accent)));
+      color: var(--arn-button-fg, var(--arn-button-outline-fg, var(--arn-accent-foreground)));
+    }
+
     :where(.arn-button[data-variant='ghost']:not(:disabled, [aria-disabled='true']):hover) {
-      background: var(--arn-button-bg-hover, var(--arn-accent));
-      color: var(--arn-button-fg, var(--arn-accent-foreground));
+      background: var(--arn-button-bg-hover, var(--arn-button-ghost-bg-hover, var(--arn-accent)));
+      color: var(--arn-button-fg, var(--arn-button-ghost-fg, var(--arn-accent-foreground)));
     }
 
     :where(.arn-button[data-variant='link']:not(:disabled, [aria-disabled='true']):hover) {
-      background: var(--arn-button-bg-hover, transparent);
+      background: var(--arn-button-bg-hover, var(--arn-button-link-bg-hover, transparent));
       text-decoration-line: underline;
     }
   }
 
-  /* Active (pressed): token based, also on touch */
+  /* Active (pressed): token based, also on touch; derived as hover (destructive dark: 66.6667% = 40%) */
   :where(.arn-button:not(:disabled, [aria-disabled='true']):active) {
     background: var(
       --arn-button-bg-active,
-      color-mix(in oklch, var(--arn-primary) 80%, transparent)
+      var(
+        --arn-button-default-bg-active,
+        color-mix(
+          in oklch,
+          var(--arn-button-bg, var(--arn-button-default-bg, var(--arn-primary))) 80%,
+          transparent
+        )
+      )
     );
   }
 
   :where(.arn-button[data-variant='secondary']:not(:disabled, [aria-disabled='true']):active) {
     background: var(
       --arn-button-bg-active,
-      color-mix(in oklch, var(--arn-secondary), var(--arn-secondary-foreground) 10%)
+      var(
+        --arn-button-secondary-bg-active,
+        color-mix(
+          in oklch,
+          var(--arn-button-bg, var(--arn-button-secondary-bg, var(--arn-secondary))),
+          var(--arn-secondary-foreground) 10%
+        )
+      )
     );
   }
 
   :where(.arn-button[data-variant='destructive']:not(:disabled, [aria-disabled='true']):active) {
     background: var(
       --arn-button-bg-active,
-      light-dark(
-        color-mix(in oklch, var(--arn-destructive) 84%, var(--arn-black)),
-        color-mix(in oklch, var(--arn-destructive) 40%, var(--arn-background))
+      var(
+        --arn-button-destructive-bg-active,
+        light-dark(
+          color-mix(
+            in oklch,
+            var(--arn-button-bg, var(--arn-button-destructive-bg, var(--arn-destructive))) 84%,
+            var(--arn-black)
+          ),
+          color-mix(
+            in oklch,
+            var(
+                --arn-button-bg,
+                var(
+                  --arn-button-destructive-bg,
+                  color-mix(in oklch, var(--arn-destructive) 60%, var(--arn-background))
+                )
+              )
+              66.6667%,
+            var(--arn-background)
+          )
+        )
       )
     );
   }
 
-  :where(.arn-button[data-variant='outline']:not(:disabled, [aria-disabled='true']):active),
+  :where(.arn-button[data-variant='outline']:not(:disabled, [aria-disabled='true']):active) {
+    background: var(
+      --arn-button-bg-active,
+      var(
+        --arn-button-outline-bg-active,
+        color-mix(in oklch, var(--arn-accent), var(--arn-accent-foreground) 10%)
+      )
+    );
+    color: var(--arn-button-fg, var(--arn-button-outline-fg, var(--arn-accent-foreground)));
+  }
+
   :where(.arn-button[data-variant='ghost']:not(:disabled, [aria-disabled='true']):active) {
     background: var(
       --arn-button-bg-active,
-      color-mix(in oklch, var(--arn-accent), var(--arn-accent-foreground) 10%)
+      var(
+        --arn-button-ghost-bg-active,
+        color-mix(in oklch, var(--arn-accent), var(--arn-accent-foreground) 10%)
+      )
     );
-    color: var(--arn-button-fg, var(--arn-accent-foreground));
+    color: var(--arn-button-fg, var(--arn-button-ghost-fg, var(--arn-accent-foreground)));
   }
 
   :where(.arn-button[data-variant='link']:not(:disabled, [aria-disabled='true']):active) {
-    background: var(--arn-button-bg-active, transparent);
+    background: var(--arn-button-bg-active, var(--arn-button-link-bg-active, transparent));
     text-decoration-line: underline;
   }
 
