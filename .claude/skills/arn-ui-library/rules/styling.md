@@ -2,7 +2,10 @@
 
 - Üç katman: **ham** (`--arn-neutral-500`), **anlamlı** (`--arn-primary`, `--arn-border`, `--arn-radius`), **bileşen** (`--arn-button-bg`, `--arn-button-radius`). Bileşen token'ı anlamlı token'a bağlanır, kullanıcı ister global ister tek bileşen için değiştirir.
   - Ham ve anlamlı katman `theme.css`'te, bileşen katmanı bileşenin kendi stilinde durur. Bileşen yalnızca token'a bakar, kendi renk değerini taşımaz. Tam liste: [components/tokens.md](../components/tokens.md).
-- İsimlendirme: `--arn-<bileşen>-<özellik>[-<durum>]`. Tutarlı, istisnasız. Anlamlı token adları shadcn adlarıdır (`--arn-background`, `--arn-muted-foreground`...).
+- İsimlendirme: `--arn-<bileşen>-<özellik>[-<durum>]`; varyant basamağı `--arn-<bileşen>-<varyant>-<özellik>[-<durum>]` (button, badge; [karar](../decisions/2026-12.md) "Varyant token'ları"). Tutarlı, istisnasız. Anlamlı token adları shadcn adlarıdır (`--arn-background`, `--arn-muted-foreground`...).
+  - Öncelik: genel (`--arn-button-bg`) > varyant (`--arn-button-secondary-bg`) > kütüphane değeri; ikisi de tanımlanmaz, iç içe yedekle okunur. Dolgulu varyantta durum token'ı yoksa hover / active etkin dolgudan türer (karışım ortağı ve yüzde kütüphanenin); outline, ghost, link'te türemez. Ortak durum token'ı ya da ara katman yok: ortak kaynak `theme.css`'in anlamlı renkleri.
+  - `color-mix()` içinde `light-dark()`: anlamlı renkler `light-dark()` ile tanımlı olduğu için `var()` açılınca her `color-mix()`'li renkte iç içe kullanım var (main'de de). Güncel üç motorda çalışıyor, taban sürümlerde ölçülmedi ([backlog-notes.md](../backlog-notes.md#doğrulama-bekleyenler)).
+  - Boyut adı ayrıldı: `--arn-<bileşen>-<özellik>-<boyut>` (ör. `--arn-button-height-sm`); henüz böyle token yok.
 - Renk formatı `oklch`, Stylelint'in istediği yazımla (`oklch(98.5% 0 0deg)`). Temel renk shadcn **neutral**.
 - Dark mode: anlamlı renkler `light-dark(açık, koyu)` ile tek yerde tanımlanır. `:root` `color-scheme: light dark` taşır (sistem ayarına uyar); `.dark` / `.light` sınıfı zorlar, sistem tercihini ezer ve iç içe kullanılabilir.
   - `theme.css` hiçbir elemanı boyamaz; token dışı kuralları yalnız `.arn-rtl-mirror`, overlay z-index'leri ([config-i18n-overlay.md](config-i18n-overlay.md), Overlay) ve ripple sınıflarıdır (`.arn-ripple-container`, `.arn-ripple-wave`).

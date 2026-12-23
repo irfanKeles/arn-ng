@@ -73,6 +73,7 @@ Her karar, yanında yazan bileşenlere başlamadan ÖNCE verilir. button bu kara
 - [x] README, kurulum rehberi: decisions 2026-12 "Başlangıç dokümanı"
 - [ ] `projects/ui/README.md` Tailwind / Bootstrap / reset tarifi npm sayfasında okunabilir olsun: bugün repo içi yol (`css-layers.data.ts`) ve `npm run serve:docs`'a gönderiyor, npm okuyucusu repo açmadan tarifi göremiyor
 - [ ] README durum satırı 0.1.0'da: "Not published yet" ifadesi `projects/ui/README.md`, kök `README.md` ve Overview'dan yayında kaldırılacak (`readme.spec.ts` ve Overview spec'i birlikte güncellenir)
+- [ ] 0.1.0 öncesi zorunlu: `color-mix()` içinde `light-dark()` Chrome 123 ve Safari 17.5'te ([doğrulama bekleyenler](.claude/skills/arn-ui-library/backlog-notes.md#doğrulama-bekleyenler))
 - [ ] `0.1.0` npm'e yayın
   - Yayın "trusted publishing (OIDC)" ile yapılacak, saklı npm token kullanılmayacak. Gerekçe: npm 31 Temmuz 2026'dan itibaren hassas işlemlerde etkileşimli 2FA istiyor, Ocak 2027'de 2FA-bypass token'lar doğrudan yayın yetkisini kaybedecek.
 - [ ] Docs Installation sayfasının başındaki "Not on npm yet … 0.1.0" durum notunu 0.1.0 yayınıyla kaldır ya da güncelle (`projects/docs/src/app/pages/installation/`)

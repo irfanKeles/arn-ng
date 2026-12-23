@@ -1,3 +1,4 @@
+import type { ArnBadgeVariant } from '@arn-ng/ui/badge';
 import type { DocsApiInput, DocsApiSlot, DocsApiToken } from '../../api/docs-api';
 import type { DocsTableView } from '../../api/docs-table';
 
@@ -106,36 +107,127 @@ export const BADGE_SIZE_TOKENS: readonly DocsApiToken[] = [
   },
 ];
 
+/**
+ * The general color tokens: each wins over the variant tokens below. `<variant>` is the badge's
+ * variant; its own token holds the library value as the fallback.
+ */
 export const BADGE_COLOR_TOKENS: readonly DocsApiToken[] = [
   {
     name: '--arn-badge-bg',
-    default: 'var(--arn-primary)',
+    default: 'var(--arn-badge-<variant>-bg, …)',
     description:
-      'The fill. Per variant: secondary --arn-secondary; destructive --arn-destructive (dark: mixed 60% with the background); outline transparent. A dot: secondary --arn-muted-foreground, destructive --arn-destructive.',
+      'The fill of every variant, dots included. In default, secondary and destructive the hover of a link derives from it.',
   },
   {
     name: '--arn-badge-fg',
-    default: 'var(--arn-primary-foreground)',
-    description:
-      'The text. Per variant: secondary --arn-secondary-foreground; destructive --arn-destructive-foreground; outline --arn-foreground.',
+    default: 'var(--arn-badge-<variant>-fg, …)',
+    description: 'The text of every variant.',
   },
   {
     name: '--arn-badge-border-color',
-    default: 'transparent',
-    description:
-      'The 1px border every variant has. outline: --arn-border; an outline dot: --arn-muted-foreground.',
+    default: 'var(--arn-badge-<variant>-border-color, …)',
+    description: 'The 1px border every variant has, and the ring of an outline dot.',
   },
   {
     name: '--arn-badge-bg-hover',
-    default: 'color-mix(in oklch, var(--arn-primary) 85%, var(--arn-background))',
+    default: 'var(--arn-badge-<variant>-bg-hover, …)',
     description:
-      'The fill of a link under a hovering pointer (only where the device can hover). secondary mixed 85% with --arn-foreground; destructive darker; outline --arn-muted.',
+      'The fill of a link under a hovering pointer, only where the device can hover, in every variant.',
   },
   {
     name: '--arn-badge-ring-color',
     default: 'var(--arn-ring)',
     description:
       'The 3px focus ring of a link and its border while focused. destructive: --arn-destructive.',
+  },
+];
+
+/** One variant's colors: the library values, read when neither the general token nor this is set. */
+interface VariantColors {
+  readonly bg: string;
+  readonly fg: string;
+  readonly border: string;
+  readonly hover: string;
+  /** The link hover derives from the fill in effect (<bg>). */
+  readonly derived: boolean;
+  /** What a dot of this variant does with the bg and border-color tokens. */
+  readonly dotBg: string;
+  readonly dotBorder?: string;
+}
+
+function variantTokens(variant: ArnBadgeVariant, colors: VariantColors): readonly DocsApiToken[] {
+  const token = (property: string): string => `--arn-badge-${variant}-${property}`;
+
+  return [
+    { name: token('bg'), default: colors.bg, description: `The fill. ${colors.dotBg}` },
+    { name: token('fg'), default: colors.fg, description: 'The text.' },
+    {
+      name: token('border-color'),
+      default: colors.border,
+      description: colors.dotBorder ? `The 1px border. ${colors.dotBorder}` : 'The 1px border.',
+    },
+    {
+      name: token('bg-hover'),
+      default: colors.hover,
+      description: colors.derived
+        ? 'The fill of a link under a hovering pointer. Without it, derived from <bg>, the fill in effect.'
+        : 'The fill of a link under a hovering pointer. Not derived from the fill: give it too when you change the fill.',
+    },
+  ];
+}
+
+const NOT_ON_A_DOT = 'A dot does not read it: it stays --arn-muted-foreground (3:1).';
+
+/** One Styling table per variant, in the order of the variant input's type. */
+export const BADGE_VARIANT_TOKENS: readonly {
+  readonly variant: ArnBadgeVariant;
+  readonly rows: readonly DocsApiToken[];
+}[] = [
+  {
+    variant: 'default',
+    rows: variantTokens('default', {
+      bg: 'var(--arn-primary)',
+      fg: 'var(--arn-primary-foreground)',
+      border: 'transparent',
+      hover: 'color-mix(in oklch, <bg> 85%, var(--arn-background))',
+      derived: true,
+      dotBg: 'Also the fill of a dot.',
+    }),
+  },
+  {
+    variant: 'secondary',
+    rows: variantTokens('secondary', {
+      bg: 'var(--arn-secondary)',
+      fg: 'var(--arn-secondary-foreground)',
+      border: 'transparent',
+      hover: 'color-mix(in oklch, <bg> 85%, var(--arn-foreground))',
+      derived: true,
+      dotBg: NOT_ON_A_DOT,
+    }),
+  },
+  {
+    variant: 'destructive',
+    rows: variantTokens('destructive', {
+      bg: 'light-dark(var(--arn-destructive), color-mix(in oklch, var(--arn-destructive) 60%, var(--arn-background)))',
+      fg: 'var(--arn-destructive-foreground)',
+      border: 'transparent',
+      hover:
+        'light-dark(color-mix(in oklch, <bg> 92%, var(--arn-black)), color-mix(in oklch, <bg> 83.3333%, var(--arn-background)))',
+      derived: true,
+      dotBg: 'Also the fill of a dot, whose library value is the plain --arn-destructive.',
+    }),
+  },
+  {
+    variant: 'outline',
+    rows: variantTokens('outline', {
+      bg: 'transparent',
+      fg: 'var(--arn-foreground)',
+      border: 'var(--arn-border)',
+      hover: 'var(--arn-muted)',
+      derived: false,
+      dotBg: 'A dot does not read it.',
+      dotBorder: NOT_ON_A_DOT,
+    }),
   },
 ];
 

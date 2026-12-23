@@ -58,12 +58,12 @@ Karar başına bir satır: `YYYY-MM "Ad": <sonuç>; durum`. Ayrıntı ayın dosy
 - 2026-11 "Örnek kartının açık soruları": koşullu CSS seçeneği, TS gerçek dosya; geçerli
 - 2026-11 "Paylaşımlı kontrast helper'ı": tek `testing/contrast.ts`, gamut kırpması; geçerli
 - 2026-11 "Örnek kartı uygulaması": satır numarası, kopya sonucu, renkli palet; güncellendi (2026-11 "Tek başına duran kod bloğu: yüzey ve kopyala düğmesi", 2026-12 "Docs yerleşimi")
-- 2026-11 "ArnButton uygulaması": attribute `@Component`, yedekli token, odak, disabled link; güncellendi (2026-11 "Devre dışı link yardımcısı", 2026-12 "Bileşen varsayılanları")
+- 2026-11 "ArnButton uygulaması": attribute `@Component`, yedekli token, odak, disabled link; güncellendi (2026-11 "Devre dışı link yardımcısı", 2026-12 "Bileşen varsayılanları", "Varyant token'ları")
 - 2026-11 "Tek başına duran kod bloğu: yüzey ve kopyala düğmesi": `--arn-muted` yüzey, `docs-copy-button`; geçerli
 - 2026-11 "Bölüm başlığında odak halkası yok": `h2:focus { outline: none }`; geçerli
 - 2026-11 "On this page scrollspy ve tıklayınca kaydırma": `aria-current="location"`, IntersectionObserver, tıklama kilidi; geçerli
 - 2026-11 "Devre dışı link yardımcısı": `ɵdisabledLink` core'da; güncellendi (2026-11 "Core `ɵ` export allowlist'i", 2026-12 "Devre dışı linkte orta tık")
-- 2026-11 "ArnBadge uygulaması": tek sınıf iki yüz, tek boyut, sayaç / dot / loading; güncellendi (2026-12 "Bileşen varsayılanları")
+- 2026-11 "ArnBadge uygulaması": tek sınıf iki yüz, tek boyut, sayaç / dot / loading; güncellendi (2026-12 "Bileşen varsayılanları", "Varyant token'ları")
 - 2026-11 "Badge docs sayfası": bölümler, Size / Color / Motion tabloları; geçerli
 - 2026-11 "Core `ɵ` export allowlist'i": `ɵ` listesi spec'te, tavan 4; güncellendi (2026-12 "Bileşen varsayılanları", "ArnField uygulaması")
 - 2026-11 "Public API daraltma: bileşen mesaj tipleri": yalnız `ArnMessages`, `ArnCommonMessages` export; geçerli
@@ -93,3 +93,4 @@ Karar başına bir satır: `YYYY-MM "Ad": <sonuç>; durum`. Ayrıntı ayın dosy
 - 2026-12 "Devre dışı linkte orta tık": `auxclick` button 1 iptal, sağ tık iptal edilmez; geçerli
 - 2026-12 "CI ve bağımlılık sonuçları": `--with-deps` yok, `main` ruleset'i, `zone.js` kaldırıldı; geçerli
 - 2026-12 "Skill dosyası boyut sınırları": KB sınırları, check-md, ölçüm ve backlog dosyaları, INDEX; geçerli
+- 2026-12 "Varyant token'ları": genel > varyant > kütüphane, dolgulu varyantta durum dolgudan türer, ara katman yok; geçerli

@@ -171,6 +171,7 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
           { id: 'as-a-link', heading: 'As a link' },
           { id: 'badge', heading: 'Badge' },
           { id: 'ripple', heading: 'Ripple' },
+          { id: 'custom-colors', heading: 'Custom colors' },
           { id: 'accessibility', heading: 'Accessibility' },
           { id: 'api', heading: 'API' },
           { id: 'styling', heading: 'Styling' },

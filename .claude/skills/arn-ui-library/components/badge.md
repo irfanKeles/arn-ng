@@ -23,7 +23,7 @@
 
 ## 3. Token'lar
 
-Hiçbiri tanımlanmaz, yedekle okunur ([../rules/styling.md](../rules/styling.md)); seçiciler `@layer arn.components` içinde ve `:where()`'li. Yeni global token yok.
+Hiçbiri tanımlanmaz, yedekle okunur ([../rules/styling.md](../rules/styling.md)); seçiciler `@layer arn.components` içinde ve `:where()`'li. Yeni global token yok. Renkte öncelik: genel > varyant > kütüphane değeri (decisions 2026-12 "Varyant token'ları").
 
 | Ad | Yedek | Not |
 |---|---|---|
@@ -33,18 +33,29 @@ Hiçbiri tanımlanmaz, yedekle okunur ([../rules/styling.md](../rules/styling.md
 | `--arn-badge-icon-size` / `-gap` | `calc(var(--arn-spacing) * 3)` / `var(--arn-spacing)` | Yansıtılan `<svg>` ve spinner |
 | `--arn-badge-radius` | `var(--arn-radius-full)` | |
 | `--arn-badge-dot-size` | `calc(var(--arn-spacing) * 2)` | |
-| `--arn-badge-bg` | default `--arn-primary`; secondary `--arn-secondary`; destructive `light-dark(--arn-destructive, mix(destructive 60%, background))`; outline `transparent`. Dot: secondary `--arn-muted-foreground`, destructive düz `--arn-destructive` | |
-| `--arn-badge-fg` | `--arn-primary-foreground`; `--arn-secondary-foreground`; `--arn-destructive-foreground`; outline `--arn-foreground` | |
-| `--arn-badge-border-color` | `transparent`; outline `--arn-border`; outline dot `--arn-muted-foreground` | |
-| `--arn-badge-bg-hover` | (yalnız `a`) default `mix(primary 85%, background)`; secondary `mix(secondary 85%, foreground)`; destructive `light-dark(mix(destructive 92%, --arn-black), mix(destructive 50%, background))`; outline `--arn-muted` | |
+| `--arn-badge-bg` / `-fg` / `-border-color` / `-bg-hover` | genel, her varyantı (dot dahil) ezer; yedek `--arn-badge-<varyant>-<özellik>` | `bg-hover` yalnız `a` |
+| `--arn-badge-<varyant>-<özellik>` (16: 4 varyant × aynı dört özellik) | kütüphane değeri, aşağıdaki tablo | |
 | `--arn-badge-ring-color` | `--arn-ring`; destructive `--arn-destructive` | Kenarlık da bu renge döner |
 | `--arn-badge-spinner-duration` | `1s`; reduced-motion'da `× 3` | |
+
+Varyant token'larının yedekleri (`FILL` = `var(--arn-badge-bg, var(--arn-badge-<v>-bg, <bg>))`):
+
+| Varyant | bg | fg | border-color | bg-hover (link) | Dot |
+|---|---|---|---|---|---|
+| default | `--arn-primary` | `--arn-primary-foreground` | `transparent` | `mix(FILL 85%, background)` | bg'yi okur |
+| secondary | `--arn-secondary` | `--arn-secondary-foreground` | `transparent` | `mix(FILL 85%, foreground)` | okumaz: `--arn-muted-foreground` |
+| destructive | `light-dark(destructive, mix(destructive 60%, background))` | `--arn-destructive-foreground` | `transparent` | `light-dark(mix(FILL 92%, black), mix(FILL 83.3333%, background))` | bg'yi okur, yedek düz `--arn-destructive` |
+| outline | `transparent` | `--arn-foreground` | `--arn-border` | `--arn-muted` (türemez) | bg ve border-color'ı okumaz: halka `--arn-muted-foreground` |
+
+- Secondary ve outline dot yalnız genel token'ları okur (3:1). Destructive `FILL`'i her temada ayrı yazılır ([button.md](button.md) §3); token yokken piksel main ile aynı.
+- `color-mix()` içinde `light-dark()`: anlamlı renkler üzerinden bütün `color-mix()`'li renklerde var; güncel üç motorda çalışıyor, taban sürümlerde ölçülmedi ([button.md](button.md) §7).
 
 ## 4. Override rehberi
 
 - **Global:** `:root { --arn-badge-radius: …; }` ya da anlamlı token.
+- **Yalnız bir varyant:** `:root { --arn-badge-secondary-bg: …; }`; genel `--arn-badge-bg` onu ezer.
 - **Container:** `.toolbar { --arn-badge-height: 1.25rem; }` (host'ta tanım yok, içteki her rozet izler).
-- **Tek örnek:** tek sınıf (`.brand { --arn-badge-bg: …; }` ya da doğrudan `background`); katmansız olduğu için kazanır (kütüphane `arn.components`'ta).
+- **Tek örnek:** tek sınıf (`.brand { --arn-badge-bg: …; }` ya da doğrudan `background`); katmansız olduğu için kazanır (kütüphane `arn.components`'ta). Dolgulu varyantta link hover'ı verilen dolgudan türer.
 
 ## 5. Davranış ve a11y
 
@@ -60,7 +71,7 @@ Hiçbiri tanımlanmaz, yedekle okunur ([../rules/styling.md](../rules/styling.md
 - **Yüklenme:** `loading` spinner'ı başa koyar, `.arn-badge-spinner + svg` gizlenir (başlangıç ikonu), yazı kalır, `aria-busy="true"`. Dot'ta yok sayılır ve uyarır.
 - **Link:** hover yalnız `@media (hover: hover)`; `:focus-visible` 3px `box-shadow` halka + kenarlık halka rengi + forced-colors için saydam `outline`. `:active` yok, tap highlight açık kalır.
 - **Devre dışı link:** `aria-disabled="true"`, `ɵdisabledLink` (tabindex −1 sakla / geri yükle, capture tıklama ve orta tık (`auxclick` button 1) iptali; sağ tık geçer), opaklık 0.5, hover yok. Sınır: sağ tık menüsündeki "Yeni sekmede aç" engellenemez ([button.md](button.md) §5). `<arn-badge disabled>` etkisiz, `ɵdevWarn`.
-- **Kontrast** (paylaşımlı helper, açık / koyu): normal `--arn-background` üstünde default 17.16/14.22, secondary 16.42/14.48, destructive 4.76/6.94, outline 19.79/18.96 (`--arn-card`'da yalnız outline koyu 17.16). Link hover: default 11.96/9.77, secondary 11.19/9.73, destructive 5.73/8.74, outline 18.15/14.48. Dot zemine: default 17.91/15.72, secondary ve outline 4.73/7.63, destructive 4.76/6.84. Halka ≥3:1. Devre dışı muaf (1.4.3).
+- **Kontrast** (kütüphane renkleri, paylaşımlı helper, açık / koyu): normal `--arn-background` üstünde default 17.16/14.22, secondary 16.42/14.48, destructive 4.76/6.94, outline 19.79/18.96 (`--arn-card`'da yalnız outline koyu 17.16). Link hover: default 11.96/9.77, secondary 11.19/9.73, destructive 5.73/8.74, outline 18.15/14.48. Dot zemine: default 17.91/15.72, secondary ve outline 4.73/7.63, destructive 4.76/6.84. Halka ≥3:1. Devre dışı muaf (1.4.3).
 
 ## 6. Form uyumu
 
@@ -79,6 +90,7 @@ Yok.
 ## 8. Testler
 
 - `badge.spec.ts` (55): seçiciler, varyant renkleri, 22px / 8px / 12px / tam radius, tek hane daire, density etkisiz, token (host'ta tanım yok, container, eleman, tek sınıf), sayaç (0, `showZero`, max, 99+, statik öznitelik, geçersiz → uyarı), dot (8px, `:empty` değil, gizli label, uyarı, köşede uyarı yok), köşe `aria-hidden`, ikon (12px, gap, iki yan, RTL aynalama), loading (spinner, `aria-busy`, başlangıç ikonu, sonda ikon sınırı, reduced-motion 3s CDP `Emulation.setEmulatedMedia`, dot'ta yok sayma), link (hover yalnız `<a>`, outline `--arn-muted`, halka ve kenarlık, Tab elemanı atlar), devre dışı link (aria, tabindex, `(click)`, `RouterLink`, gerçek orta tık izlenmez, hover yok, elemanda uyarı), axe dört mod + devre dışı link iki temada, SSR.
+- `badge.variant-tokens.spec.ts` (52): token yokken 4 varyant × iki tema rozet, link, link hover ve dot kütüphane ifadesine eşit; `:root`'ta tek varyant; genel token varyantı ezer; link hover varyant ve genel bg'den türer, durum token'ı kazanır; outline türemez; dot kuralları; 16 token'ın her biri okunur. 8-bit piksel (`testing/pixel.ts`).
 - `badge.contrast.spec.ts` (39): 4 varyant × 2 tema × (`--arn-background`, `--arn-card`) normal, link hover (CDP gerçek fare), dot ≥3:1, halka ≥3:1, devre dışı muafiyet + opaklık.
 - `button.spec.ts` sonundaki "ArnButton with an ArnBadge in the badge slot" (4): köşe yerleşimi + `aria-hidden` + axe, 0 gizli / dot görünür iki stil sırasında, rozet iconOnly adı sayılmaz, köşe dot'u uyarmaz.
 - `badge.defaults.spec.ts` (7): `defaults.badge.variant` kökte, bölümde, `setDefaults`; bölüm `size`'ı badge'i değiştirmez (kontrol); bölüm varsayılanı `provideArn`'ı yener.

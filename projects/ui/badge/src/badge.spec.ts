@@ -56,6 +56,10 @@ const TOKENS = [
   'radius',
   'dot-size',
   'spinner-duration',
+  // The variant step: --arn-badge-<variant>-<property> (decisions 2026-12, "Varyant token'ları")
+  ...['default', 'secondary', 'destructive', 'outline'].flatMap((variant) =>
+    ['bg', 'fg', 'border-color', 'bg-hover'].map((name) => `${variant}-${name}`),
+  ),
 ].map((name) => `--arn-badge-${name}`);
 
 const ICON = '<svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12" /></svg>';

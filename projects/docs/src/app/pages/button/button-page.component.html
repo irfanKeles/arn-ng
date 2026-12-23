@@ -138,6 +138,21 @@
   </docs-example>
 </docs-section>
 
+<docs-section sectionId="custom-colors" heading="Custom colors">
+  <p>
+    Each color has a token per variant: <code>--arn-button-secondary-bg</code> changes only the
+    secondary buttons, set on <code>:root</code> for the whole app or on a container for a part of
+    it. The general <code>--arn-button-bg</code> changes every variant and wins over the variant
+    tokens; on one button, a single class with it is enough. In <code>default</code>,
+    <code>secondary</code> and <code>destructive</code> the hover and pressed fills follow the fill
+    you give. Check the contrast of your own colors: at least 4.5:1 between text and fill.
+  </p>
+
+  <docs-example [html]="customColors.html" [ts]="customColors.ts" [css]="customColors.css">
+    <docs-button-custom-colors-example />
+  </docs-example>
+</docs-section>
+
 <docs-section sectionId="accessibility" heading="Accessibility">
   <docs-table [view]="keys" />
 
@@ -154,9 +169,10 @@
       an outline in the system color takes its place.
     </li>
     <li>
-      <strong>Contrast.</strong> Text against fill is at least 4.5:1 in every variant and state, in
-      light and dark, measured over <code>--arn-background</code>. A hover or pressed fill is partly
-      transparent, so on another surface the ratio is that surface's.
+      <strong>Contrast.</strong> With the library colors, text against fill is at least 4.5:1 in
+      every variant and state, in light and dark, measured over <code>--arn-background</code>. A
+      hover or pressed fill is partly transparent, so on another surface the ratio is that
+      surface's.
     </li>
     <li>
       <strong>Target size.</strong> The smallest button, <code>xs</code> in compact density, is
@@ -195,8 +211,22 @@
     changes. <code>&lt;size&gt;</code> is the button's size.
   </p>
 
+  <p>
+    A color is read from the general token (the Color table), else from the token of the button's
+    variant (one table per variant; <code>&lt;variant&gt;</code> is its name), else the library
+    value. In <code>default</code>, <code>secondary</code> and <code>destructive</code> the hover
+    and active fills without a token of their own derive from <code>&lt;bg&gt;</code>, the fill in
+    effect: <code>--arn-button-bg</code>, else the variant's <code>bg</code> token, else its library
+    value in the current color scheme. <code>outline</code>, <code>ghost</code> and
+    <code>link</code> keep their hover and active fills: when you change their fill, give
+    <code>bg-hover</code> and <code>bg-active</code> too.
+  </p>
+
   <docs-token-table [rows]="sizeTokens" caption="Size" />
   <docs-token-table [rows]="colorTokens" caption="Color" />
+  @for (table of variantTokens; track table.variant) {
+    <docs-token-table [rows]="table.rows" [caption]="table.variant + ' variant'" />
+  }
 
   <p>
     The library's rules are in the <code>arn.components</code> cascade layer, so a single class of
