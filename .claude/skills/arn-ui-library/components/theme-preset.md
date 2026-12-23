@@ -44,7 +44,7 @@ export const appConfig: ApplicationConfig = {
 1. Referans `{ad}`: önce semantic (`{primary}` → `var(--arn-primary)`), sonra extend yaprağı (`{sidebar}`, `{brand.accent}` → `var(--app-…)`). Bilinmeyen referans: token düşer. Extend'in üst adı semantic adıyla aynıysa uyarı (referansta semantic kazanır).
 2. Çözümden SONRA reddedilir: `;` `{` `}` `<` `>` `!` `\` `/*`, satır sonu, kapanmamış `'` / `"`, dengesiz `(` / `[` (tırnak içi sayılmaz), boş değer. zIndex tam sayı, extend sayısı sonlu olmalı. Extend adı segmenti `/^[A-Za-z][A-Za-z0-9-]*$/`, sonda `-` yok.
 3. Bağımlılık grafiği: `{…}` ve düz `var(--…)` (yedekli biçim dahil) kenardır, yalnız hedef bu preset'in yazdığı bir token'sa; preset'te olmayan ad (`var(--my-brand)`) serbesttir.
-4. Döngü (Tarjan SCC; kendine başvuru dahil, renk ya da değil): üyelerin hiçbiri yazılmaz, uyarı zinciri gösterir (`--arn-primary → --arn-ring → --arn-primary`). Kütüphane değeri kalır.
+4. Döngü (Tarjan SCC; kendine başvuru dahil, renk ya da değil): üyelerin hiçbiri yazılmaz, uyarı zinciri gösterir (`--arn-primary → --arn-ring → --arn-primary`). Kütüphane değeri kalır. theme.css'in türeyen token'ları da düğümdür (`LIBRARY_DERIVED`, `preset.tokens.ts`: `--arn-radius-*` → `--arn-radius`; `VAR()` de kenardır), bu yüzden `semantic.radius: 'var(--arn-radius-lg)'` döngüdür ve yalnız preset'in token'ı düşer; `button.radius: 'var(--arn-radius-lg)'` geçerlidir.
 5. Düşen `--app-*` token'ına başvuran da düşer (geçişli). Düşen `--arn-*`'e başvuran kalır: kütüphane değeri var.
 6. Her ret yalnız kendi token'ını düşürür; uyarı `ɵdevWarn` ile (geliştirmede), atma her modda.
 

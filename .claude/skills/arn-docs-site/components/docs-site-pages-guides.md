@@ -55,7 +55,8 @@ Bölümler: `precedence`, `global`, `sections`, `runtime`, `component-defaults`,
 | Dil örneği | `locale.example`: `injectArnConfig()` → `locale()`, `messages().common` (ok, cancel, confirm), `datePicker.monthNames` / `dayNamesShort`. Başlıktaki Language Türkçe'ye geçince anında değişir (docs-site.md §7'deki boşluk kapandı) |
 | Bölüm örneği | `sections.example` önceki örneğin bileşenini üç yerde kullanır (bölümün içinde okumak için bileşen gerekir; TS sekmesi bunu söyler): uygulama, yalnız `locale="de-DE"` (adlar Almanca, metinler UYGULAMANINKİ), `locale="tr-TR"` + `ARN_MESSAGES_TR` (her zaman Türkçe) |
 | Bileşen varsayılanları | `component-defaults`: öncelik tablosu `DEFAULTS_PRECEDENCE`; `defaults.example` ("Without defaults" / bölüm `[defaults]`), kök kodu `DEFAULTS_CODE` örneğin `EXAMPLE_DEFAULTS` sabitinden üretilir (tek kaynak); iç içe risk, input-group, geri alma yok, kapsam dışı girdiler paragrafları. `round` yerine token: canlı örnek yalnız container'da (`pill.example`, `.pills { --arn-button-radius: var(--arn-radius-full) }`); `:root` tarifi yalnız kod bloğu (`PILL_ROOT_CODE`), spec `:root`'a token yazılmadığını ve kabuk düğmelerinin yarıçapının değişmediğini sınar |
-| Bağlantılar | `/installation`, `/ripple`, `/theming`; `/accessibility`'ye bağlantı yok (sayfa sonradan geldi, eklenmedi) |
+| Tema | `provideArnTheme` burada anlatılmaz, `/theming#preset`'e bağlanır: Precedence'ta "CSS ya da TypeScript" cümlesi; `global`'da `.docs-config-theme` paragrafı + `THEME_CODE` (`provideArn` davranış, `provideArnTheme` görünüm, yan yana); "Round buttons" yanında `PILL_PRESET` kodu, spec preset'i uygulayıp `--arn-button-radius` = `--arn-radius-full`'u ve kaldırılınca boşalmasını sınar |
+| Bağlantılar | `/installation`, `/ripple`, `/theming`, `/theming#preset`; `/accessibility`'ye bağlantı yok (sayfa sonradan geldi, eklenmedi) |
 
 ### Theming (`/theming`)
 
