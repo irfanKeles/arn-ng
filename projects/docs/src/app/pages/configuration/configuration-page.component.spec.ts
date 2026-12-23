@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { ArnConfigDirective, ArnConfigService, provideArn, type ArnConfig } from '@arn-ng/ui/core';
+import { defineArnPreset, provideArnTheme } from '@arn-ng/ui/theme';
 import { expectNoA11yViolations } from '../../../../../ui/testing/a11y';
 import { apiMismatches } from '../../api/testing/expect-api';
 import { query, resetDocument, text } from '../../testing/dom';
@@ -13,7 +14,11 @@ import { AppComponent } from '../../app.component';
 import { routes } from '../../app.routes';
 import { DOCS_STORAGE } from '../../settings/docs-storage';
 import { DOCS_NARROW_VIEWPORT, DOCS_TOC_VIEWPORT } from '../../shell/viewport';
-import { ConfigurationPageComponent } from './configuration-page.component';
+import {
+  ConfigurationPageComponent,
+  PILL_PRESET,
+  THEME_CODE,
+} from './configuration-page.component';
 import { CONFIG_PROPERTIES, CONFIG_SERVICE_METHODS } from './configuration.api';
 import { EXAMPLE_DEFAULTS } from './examples/defaults.example';
 
@@ -102,6 +107,56 @@ describe('ConfigurationPageComponent', () => {
         'Density, color scheme and direction work through CSS.',
       );
       expect(text(section(element, 'direction'))).toContain('alone changes only the setting');
+    });
+  });
+
+  describe('the theme: provideArnTheme', () => {
+    it('precedence: tokens are written in CSS or with provideArnTheme(), linked to the preset section', async () => {
+      const element = section((await render()).element, 'precedence');
+
+      expect(text(element)).toContain(
+        'written in CSS or in TypeScript with provideArnTheme() (TypeScript preset)',
+      );
+      expect(element.querySelector('a[href="/theming#preset"]')).not.toBeNull();
+    });
+
+    it('the application section puts provideArn and provideArnTheme side by side in app.config.ts', async () => {
+      const element = section((await render()).element, 'global');
+      const blocks = Array.from(element.querySelectorAll('pre')).map((pre) => text(pre));
+
+      expect(text(query(element, '.docs-config-theme'))).toContain(
+        'provideArn() decides how the components behave; provideArnTheme() from @arn-ng/ui/theme decides how they look.',
+      );
+      expect(query(element, '.docs-config-theme a[href="/theming#preset"]')).toBeTruthy();
+      expect(THEME_CODE).toContain("from '@arn-ng/ui/theme'");
+      expect(
+        blocks.some((code) => code.includes('provideArn({') && code.includes('provideArnTheme(')),
+      ).toBe(true);
+    });
+
+    it('round buttons as a preset: the code shows button.radius, and the preset makes every button a pill', async () => {
+      const element = section((await render()).element, 'component-defaults');
+      const blocks = Array.from(element.querySelectorAll('pre')).map((pre) => text(pre));
+
+      expect(blocks.some((code) => code.includes("radius: 'var(--arn-radius-full)'"))).toBe(true);
+
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [provideArnTheme(defineArnPreset(PILL_PRESET))],
+      });
+      TestBed.inject(Router);
+
+      const root = getComputedStyle(document.documentElement);
+
+      expect(root.getPropertyValue('--arn-button-radius').trim()).toBe(
+        root.getPropertyValue('--arn-radius-full').trim(),
+      );
+
+      TestBed.resetTestingModule();
+
+      expect(
+        getComputedStyle(document.documentElement).getPropertyValue('--arn-button-radius'),
+      ).toBe('');
     });
   });
 

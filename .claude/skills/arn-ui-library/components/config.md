@@ -28,7 +28,7 @@ Dışa açılan tipler: `ArnConfig`, `ArnRootConfig`, `ArnResolvedConfig`, `ArnC
 | `forms` | `{ showErrorsOn?: 'touched' \| 'dirty' }` | `touched` |
 | `defaults` | `ArnComponentDefaults` (button size / variant, badge variant, input size) | yok; boyut global `size`'dan, variant `'default'` ([config-defaults.md](config-defaults.md)) |
 
-`ArnRootConfig` = `ArnConfig` + `applyToDocument?: boolean` (yalnızca `provideArn`). Görsel ayar (renk, font, kenarlık) buraya girmez, CSS token'ıdır.
+`ArnRootConfig` = `ArnConfig` + `applyToDocument?: boolean` (yalnızca `provideArn`). Görsel ayar (renk, font, kenarlık) buraya girmez, CSS token'ıdır; TS'den yazmak için `provideArnTheme` ([theme-preset.md](theme-preset.md)).
 
 ## 2. Mimari ve CDK
 

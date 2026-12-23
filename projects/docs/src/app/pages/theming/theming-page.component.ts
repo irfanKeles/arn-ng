@@ -17,6 +17,10 @@ import { ThemingOverrideExampleComponent } from './examples/override.example';
 import overrideCss from './examples/override.example.css?source' with { loader: 'text' };
 import overrideHtml from './examples/override.example.html?source' with { loader: 'text' };
 import overrideTs from './examples/override.example.ts?source' with { loader: 'text' };
+import { ThemingPresetExampleComponent } from './examples/preset.example';
+import presetCss from './examples/preset.example.css?source' with { loader: 'text' };
+import presetHtml from './examples/preset.example.html?source' with { loader: 'text' };
+import presetTs from './examples/preset.example.ts?source' with { loader: 'text' };
 import { ThemingSizesExampleComponent } from './examples/sizes.example';
 import sizesCss from './examples/sizes.example.css?source' with { loader: 'text' };
 import sizesHtml from './examples/sizes.example.html?source' with { loader: 'text' };
@@ -71,6 +75,24 @@ const OVERRIDE_CODE = `/* Outside any layer: wins over the theme's @layer arn.th
   --arn-ring: var(--arn-neutral-400);
 }`;
 
+export const PRESET_CODE = `import type { ApplicationConfig } from '@angular/core';
+import { defineArnPreset, provideArnTheme } from '@arn-ng/ui/theme';
+
+const brand = defineArnPreset(
+  {
+    semantic: {
+      primary: { light: 'oklch(48% 0.2 265deg)', dark: 'oklch(75% 0.14 265deg)' },
+      ring: '{primary}',
+    },
+  },
+  { extend: { brand: { accent: 'oklch(50% 0.17 40deg)' } } }, // --app-brand-accent
+  { zIndex: { overlay: 1200 } }, // the overlays above a fixed header at 1100
+);
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideArnTheme(brand)],
+};`;
+
 @Component({
   selector: 'docs-theming-page',
   imports: [
@@ -81,6 +103,7 @@ const OVERRIDE_CODE = `/* Outside any layer: wins over the theme's @layer arn.th
     ThemingDarkModeExampleComponent,
     ThemingDensityExampleComponent,
     ThemingOverrideExampleComponent,
+    ThemingPresetExampleComponent,
     ThemingSizesExampleComponent,
     TokenTableComponent,
   ],
@@ -93,6 +116,7 @@ export class ThemingPageComponent {
   protected readonly schemeCode = SCHEME_CODE;
   protected readonly hostCode = HOST_CODE;
   protected readonly overrideCode = OVERRIDE_CODE;
+  protected readonly presetCode = PRESET_CODE;
   protected readonly layersCode = LAYERS_CODE;
   protected readonly hooksCode = HOOKS_CODE;
 
@@ -100,6 +124,7 @@ export class ThemingPageComponent {
   protected readonly sizes = { html: sizesHtml, ts: sizesTs, css: sizesCss };
   protected readonly density = { html: densityHtml, ts: densityTs, css: densityCss };
   protected readonly override = { html: overrideHtml, ts: overrideTs, css: overrideCss };
+  protected readonly preset = { html: presetHtml, ts: presetTs, css: presetCss };
 
   protected readonly paletteTokens = PALETTE_TOKENS;
   protected readonly colorTokens = COLOR_TOKENS;

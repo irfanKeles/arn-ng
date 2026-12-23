@@ -104,7 +104,7 @@ describe('projects/ui/README.md', () => {
       (match) => match[1],
     );
 
-    expect(imported.length).toBe(9);
+    expect(imported.length).toBe(10);
     expect(listed.sort()).toEqual([...imported, '@arn-ng/ui/theme.css'].sort());
   });
 

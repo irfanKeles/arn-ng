@@ -99,16 +99,18 @@ export const ANGULAR_JSON_AFTER = `// angular.json: only styles.css, which impor
 
 /** The library's own order statement and what stays outside it (Theming). */
 export const LAYERS_CODE = `/* theme.css */
-@layer arn.theme, arn.components;
+@layer arn.theme, arn.preset, arn.components;
 
 @layer arn.theme { :root { color-scheme: light dark; --arn-…: …; } }
+/* arn.preset: empty here; provideArnTheme() writes a TypeScript preset into it */
 @layer arn.components { /* every rule that styles an element */ }
 
 /* Outside the layers */
 .dark { color-scheme: dark; }
 .light { color-scheme: light; }
 [data-density='compact'] { --arn-density: 0.875; }
-.arn-overlay-host.arn-overlay-host-modal { z-index: var(--arn-z-modal); }`;
+.arn-overlay-host.arn-overlay-host-modal { z-index: var(--arn-z-modal); }
+:where(.cdk-overlay-container) { z-index: var(--arn-z-overlay); }`;
 
 /** Panel classes on the CDK pane: what a layered utility cannot change. */
 export const PANE_CODE = `// The pane's display, position, box-sizing, pointer-events, max-width and

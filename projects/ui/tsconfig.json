@@ -3,6 +3,7 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     // TypeScript 6 no longer loads every @types package by default; specs need Vitest's globals
+    "module": "esnext",
     "types": ["vitest/globals"],
     // No baseUrl (deprecated in TypeScript 6): paths resolve against this file's folder
     "paths": {

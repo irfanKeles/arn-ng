@@ -15,6 +15,8 @@ const NOT_ON_A_PAGE: Readonly<Record<string, string>> = {
   '--arn-z-modal': 'Overlay page (not written yet); components/tokens.md §3',
   '--arn-z-toast': 'Overlay page (not written yet); components/tokens.md §3',
   '--arn-z-tooltip': 'Overlay page (not written yet); components/tokens.md §3',
+  '--arn-z-overlay':
+    'Overlay page (not written yet); Theming "TypeScript preset"; components/tokens.md §3',
 };
 
 /** Every Styling table of the site, by page. Add a page's tables here when it gets them. */

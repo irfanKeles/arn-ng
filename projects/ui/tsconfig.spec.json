@@ -4,6 +4,8 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "../../out-tsc/spec",
+    // Import attributes: testing/sources.ts imports the stylesheets as text, as docs does
+    "module": "esnext",
     "types": ["vitest/globals"]
   },
   "files": ["testing/test-setup.ts"],

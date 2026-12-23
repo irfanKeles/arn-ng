@@ -71,11 +71,12 @@
   </p>
 
   <p>
-    The first line sets the order of the cascade layers. The library's styles are in two of them,
-    <code>arn.theme</code> for the tokens and <code>arn.components</code> for every rule that styles
-    an element. <code>cdk-overlay</code> is in the line because Angular CDK adds its overlay styles
-    in that layer when the first overlay opens, after your stylesheet: named first, it stays below
-    your own layers.
+    The first line sets the order of the cascade layers. The library's styles are in three of them,
+    <code>arn.theme</code> for the tokens, <code>arn.preset</code> for a theme written in TypeScript
+    and <code>arn.components</code> for every rule that styles an element.
+    <code>cdk-overlay</code> is in the line because Angular CDK adds its overlay styles in that
+    layer when the first overlay opens, after your stylesheet: named first, it stays below your own
+    layers.
   </p>
 
   <p>
@@ -218,6 +219,15 @@
     Every field, sections and runtime changes:
     <a routerLink="/configuration">Configuration</a>.
   </p>
+
+  <p>
+    <strong>Content Security Policy.</strong> A theme written in TypeScript
+    (<code>provideArnTheme()</code>, <a routerLink="/theming" fragment="preset">Theming</a>) adds
+    one <code>&lt;style&gt;</code> element to <code>&lt;head&gt;</code>. If your policy allows
+    styles by nonce, give Angular the nonce as its own component styles need it, with the
+    <code>CSP_NONCE</code> provider or the <code>ngCspNonce</code> attribute on the root element:
+    the element takes it, on the server too. The CSS file needs nothing.
+  </p>
 </docs-section>
 
 <docs-section sectionId="imports" heading="Import what you use">
@@ -238,6 +248,7 @@
     <li><code>&#64;arn-ng/ui/field</code>: a label, hints and errors linked to an input</li>
     <li><code>&#64;arn-ng/ui/checkbox</code>: the checkbox</li>
     <li><code>&#64;arn-ng/ui/ripple</code>: the ripple directive</li>
+    <li><code>&#64;arn-ng/ui/theme</code>: a theme written in TypeScript</li>
     <li><code>&#64;arn-ng/ui/locales/tr</code>: Turkish texts</li>
     <li><code>&#64;arn-ng/ui/theme.css</code>: the theme (a stylesheet, not a script)</li>
   </ul>

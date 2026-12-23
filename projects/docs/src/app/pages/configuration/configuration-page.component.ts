@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import type { ArnPreset } from '@arn-ng/ui/theme';
 import { ApiTableComponent } from '../../api/api-table.component';
 import type { DocsApiTable } from '../../api/docs-api';
 import { CodeBlockComponent } from '../../code/code-block.component';
@@ -87,6 +88,28 @@ const PILL_ROOT_CODE = `/* Your global stylesheet: every button is a pill */
   --arn-button-radius: var(--arn-radius-full);
 }`;
 
+/** The preset of the pill code: shown on the page, applied by the spec. */
+export const PILL_PRESET = {
+  components: { button: { radius: 'var(--arn-radius-full)' } },
+} as const satisfies ArnPreset;
+
+const PILL_PRESET_CODE = `// app.config.ts: every button is a pill
+provideArnTheme(defineArnPreset({
+  components: { button: { radius: '${PILL_PRESET.components.button.radius}' } },
+}))`;
+
+export const THEME_CODE = `// src/app/app.config.ts
+import { ApplicationConfig } from '@angular/core';
+import { provideArn } from '@arn-ng/ui/core';
+import { defineArnPreset, provideArnTheme } from '@arn-ng/ui/theme';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideArn({ size: 'sm' }), // how the components behave
+    provideArnTheme(defineArnPreset({ semantic: { radius: '0.5rem' } })), // how they look
+  ],
+};`;
+
 const OWN_CODE = `import { Component, input } from '@angular/core';
 import { injectArnConfig, type ArnSize } from '@arn-ng/ui/core';
 
@@ -142,6 +165,8 @@ export class ConfigurationPageComponent {
   protected readonly directionCode = DIRECTION_CODE;
   protected readonly defaultsCode = DEFAULTS_CODE;
   protected readonly pillRootCode = PILL_ROOT_CODE;
+  protected readonly pillPresetCode = PILL_PRESET_CODE;
+  protected readonly themeCode = THEME_CODE;
   protected readonly defaultsPrecedence = DEFAULTS_PRECEDENCE;
 
   protected readonly defaultsExample = { html: defaultsHtml, ts: defaultsTs, css: defaultsCss };

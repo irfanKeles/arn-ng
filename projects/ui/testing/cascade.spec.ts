@@ -353,7 +353,7 @@ describe('cascade layers', () => {
         });
       }
 
-      it('S2: theme.css declares the order, layers the tokens and leaves the forcing and overlay rules out', () => {
+      it('S2: theme.css declares the order (with arn.preset), layers the tokens and leaves the forcing and overlay rules out', () => {
         const rules = Array.from(themeSheet().cssRules);
         const first = rules[0];
         const block = (name: string): CSSRuleList | undefined =>
@@ -368,6 +368,7 @@ describe('cascade layers', () => {
 
         expect(first instanceof CSSLayerStatementRule ? [...first.nameList] : []).toEqual([
           'arn.theme',
+          'arn.preset',
           'arn.components',
         ]);
         expect(styleSelectors(themeBlock)).toEqual([':root']);
@@ -390,7 +391,10 @@ describe('cascade layers', () => {
           '.arn-overlay-host.arn-overlay-host-modal, .arn-overlay-backdrop.arn-overlay-backdrop-modal',
           '.arn-overlay-host.arn-overlay-host-toast, .arn-overlay-backdrop.arn-overlay-backdrop-toast',
           '.arn-overlay-host.arn-overlay-host-tooltip, .arn-overlay-backdrop.arn-overlay-backdrop-tooltip',
+          ':where(.cdk-overlay-container)',
         ]);
+        // The preset layer has no rule in theme.css; provideArnTheme writes it
+        expect(block('arn.preset')).toBeUndefined();
       });
     });
 

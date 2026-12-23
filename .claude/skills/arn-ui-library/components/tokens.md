@@ -81,7 +81,8 @@ shadcn karşılığı: aynı ad, `--arn-` öneksiz (`--arn-primary` ↔ `--prima
 
 | Ad | Varsayılan | Not |
 |---|---|---|
-| `--arn-z-dropdown` / `-popover` / `-modal` / `-toast` / `-tooltip` | 1000 / 1100 / 1200 / 1300 / 1400 | Sabit tamsayı. Overlay'lerin kendi aralarındaki sıra; `ArnOverlayService` katman sınıfını host ve backdrop'a yazar ([overlay.md](overlay.md)). Sayfaya göre yüksekliği `.cdk-overlay-container` (CDK: 1000) belirler |
+| `--arn-z-dropdown` / `-popover` / `-modal` / `-toast` / `-tooltip` | 1000 / 1100 / 1200 / 1300 / 1400 | Sabit tamsayı. Overlay'lerin kendi aralarındaki sıra; `ArnOverlayService` katman sınıfını host ve backdrop'a yazar ([overlay.md](overlay.md)) |
+| `--arn-z-overlay` | 1000 | Overlay container'ın sayfaya göre z-index'i (CDK değeri); katmansız `:where(.cdk-overlay-container)` okur, tüketicinin katmansız kuralı onu yener (decisions 2026-12 "Overlay container z-index") |
 
 ### Ripple
 
@@ -103,6 +104,7 @@ Tüketicinin kuralı `theme.css` import'undan SONRA gelmelidir (aynı özgüllü
 - **Yalnızca koyu:** `.dark { --arn-primary: oklch(…); }` Bu yalnızca sınıfla zorlanan koyuyu etkiler; sistem tercihiyle gelen koyuyu da kapsamak için `light-dark()` kullan.
 - **Container:** `.panel { --arn-primary: …; }` anlamlı token'ı o alt ağaçta değiştirir.
 - **Tek örnek:** bileşen token'ı ile (bileşenin referans dosyasına bak).
+- **TypeScript'ten:** `provideArnTheme(defineArnPreset(…))` (`@arn-ng/ui/theme`) aynı token'ları `@layer arn.preset`'te `:root`'a yazar: `arn.theme`'i yener, katmansız CSS'e yenilir ([theme-preset.md](theme-preset.md)).
 - **Sayfayı boyamak:** `body { background: var(--arn-background); color: var(--arn-foreground); font-family: var(--arn-font-sans); }` (örnek: `projects/docs/src/styles.css`).
 
 **Tuzak (türetilmiş token'lar):** `var()` tanımlandığı elemanda (`:root`) çözülür. Bu yüzden bir container'da `--arn-radius` veya `--arn-neutral-900` değiştirmek, ondan türeyen `--arn-radius-sm` veya `--arn-primary`'yi DEĞİŞTİRMEZ. Tabanı `:root`'ta değiştir ya da container'da türetilmiş token'ı doğrudan yaz. (`light-dark()` bu kuralın dışındadır; kullanıldığı elemanda çözülür.) Spec bu davranışı sabitler. Bileşenler bu tuzağa düşmez: bileşen token'ını tanımlamaz, özellik onu tabandan kurulan bir yedekle okur (`border-radius: var(--arn-button-radius, calc(var(--arn-radius) * 0.8))`) ve yedek bileşenin host'unda çözülür ([../rules/styling.md](../rules/styling.md), örüntü: [tokens-sizes.md](tokens-sizes.md) §2, [karar](../decisions/2026-11.md) "ArnButton uygulaması" (2)); container'da `--arn-radius` değiştirmek bileşenleri etkiler.
@@ -127,7 +129,7 @@ Yok.
 
 ## 8. Testler
 
-`projects/ui/testing/theme.spec.ts`: tüm anlamlı token'lar tanımlı; `--arn-black`, `--arn-destructive-foreground` iki temada white, `--arn-radius-full` tabanı izlemez, `--arn-shadow-xs`; overlay katman token'ları artan tamsayı ve katman sınıfı tek başına etkisiz; ripple token'ları ve iki ripple sınıfı; sınıfsız durumda sistem tercihi; `.dark` / `.light` zorlaması; odak halkası iki temada neutral-500 ve arka plana karşı ≥3:1; iç içe sınıflar; radius ölçeği ve türetilmiş token tuzağı; boyut ve density testleri [tokens-sizes.md](tokens-sizes.md) §8'de. Paketlenmiş hali `local-package-test.md` akışıyla sınandı (2026-10: tüketici `@import` + `ng build`). Boşluk: gerçek tarayıcıda otomatik görsel karşılaştırma yok (`/theming` sayfası elle bakmaya yarar: [docs-site-pages-guides.md](../../arn-docs-site/components/docs-site-pages-guides.md)).
+`projects/ui/testing/theme.spec.ts`: tüm anlamlı token'lar tanımlı; `--arn-black`, `--arn-destructive-foreground` iki temada white, `--arn-radius-full` tabanı izlemez, `--arn-shadow-xs`; overlay katman token'ları artan tamsayı ve katman sınıfı tek başına etkisiz; `--arn-z-overlay` 1000 ve sağlayıcısız durumda preset elemanı yok; ripple token'ları ve iki ripple sınıfı; sınıfsız durumda sistem tercihi; `.dark` / `.light` zorlaması; odak halkası iki temada neutral-500 ve arka plana karşı ≥3:1; iç içe sınıflar; radius ölçeği ve türetilmiş token tuzağı; boyut ve density testleri [tokens-sizes.md](tokens-sizes.md) §8'de. Paketlenmiş hali `local-package-test.md` akışıyla sınandı (2026-10: tüketici `@import` + `ng build`). Boşluk: gerçek tarayıcıda otomatik görsel karşılaştırma yok (`/theming` sayfası elle bakmaya yarar: [docs-site-pages-guides.md](../../arn-docs-site/components/docs-site-pages-guides.md)).
 
 ## 9. Bağlantılar
 

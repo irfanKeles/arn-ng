@@ -10,14 +10,17 @@
  *
  * Cascade layers (decisions 2026-12, "Cascade katmanları"): the tokens and the :root color-scheme
  * are in @layer arn.theme, every rule that styles an element (here: ripple, .arn-rtl-mirror; and
- * the component stylesheets) in @layer arn.components. Any unlayered rule of the consumer wins over
+ * the component stylesheets) in @layer arn.components. @layer arn.preset, between them, has no rule
+ * here: provideArnTheme (@arn-ng/ui/theme) writes a preset's tokens into it. Any unlayered rule of the consumer wins over
  * them, whatever its specificity or load order. Three groups stay unlayered on purpose: .dark /
  * .light and [data-density] (a class or attribute that forces a mode must win over an element rule
  * such as html { color-scheme: light }), and the overlay z-index rules (CDK adds its own in
  * @layer cdk-overlay at the first open, which would come after and win over a layered rule).
+ * Neither layering nor the browser top layer decides how the overlays stack against the page: the
+ * container's z-index does (--arn-z-overlay), and the consumer can change it.
  */
 
-@layer arn.theme, arn.components;
+@layer arn.theme, arn.preset, arn.components;
 
 @layer arn.theme {
   :root {
@@ -163,8 +166,10 @@
 
     /*
      * Overlay layers: the order of overlays among themselves, lowest to highest. They all live in
-     * the CDK overlay container, whose own z-index (1000) decides how they stack against the page.
+     * the CDK overlay container; --arn-z-overlay is its z-index, how they stack against the page
+     * (1000, the CDK value).
      */
+    --arn-z-overlay: 1000;
     --arn-z-dropdown: 1000;
     --arn-z-popover: 1100;
     --arn-z-modal: 1200;
@@ -234,6 +239,15 @@
 .arn-overlay-host.arn-overlay-host-tooltip,
 .arn-overlay-backdrop.arn-overlay-backdrop-tooltip {
   z-index: var(--arn-z-tooltip);
+}
+
+/*
+ * The overlay container against the page. Unlayered, so it wins over CDK's layered z-index; zero
+ * specificity, so any unlayered .cdk-overlay-container rule of the consumer wins over it (and so
+ * does overlay-prebuilt.css, which the library does not need: the token then has no effect).
+ */
+:where(.cdk-overlay-container) {
+  z-index: var(--arn-z-overlay);
 }
 
 @layer arn.components {

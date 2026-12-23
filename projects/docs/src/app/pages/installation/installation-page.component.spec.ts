@@ -15,6 +15,7 @@ import { CodeBlockComponent } from '../../code/code-block.component';
 import { query, resetDocument, text } from '../../testing/dom';
 import { unknownInternalLinks } from '../../testing/links';
 import { expectNoPageOverflow } from '../../testing/page-overflow';
+import { defineArnPreset, provideArnTheme } from '@arn-ng/ui/theme';
 import { DocsTocService } from '../../toc/docs-toc.service';
 import { A11Y_MODES } from '../../testing/render-example';
 import { InstallationPageComponent } from './installation-page.component';
@@ -231,6 +232,7 @@ describe('InstallationPageComponent', () => {
       expect(ArnInputGroup).toBeDefined();
       expect([ArnField, ArnFieldLabel, ArnFieldHint, ArnFieldError].every(Boolean)).toBe(true);
       expect(ArnCheckbox).toBeTruthy();
+      expect([defineArnPreset, provideArnTheme].every((fn) => typeof fn === 'function')).toBe(true);
       expect(ARN_MESSAGES_TR.common?.cancel).toBe('Vazgeç');
     });
   });
@@ -280,6 +282,13 @@ describe('InstallationPageComponent', () => {
       expect(text(section)).toContain(
         'The ng new start page has its own light colors: with a dark system theme, put class="light" on <html> or replace the start page.',
       );
+    });
+
+    it('says the preset element takes the CSP nonce, with a link to the preset section', async () => {
+      const section = query((await render()).element, 'docs-section:has(#configuration)');
+
+      expect(text(section)).toContain('the CSP_NONCE provider or the ngCspNonce attribute');
+      expect(section.querySelector('a[href="/theming#preset"]')).not.toBeNull();
     });
 
     it('says provideArn() is not needed and links to the component defaults', async () => {
