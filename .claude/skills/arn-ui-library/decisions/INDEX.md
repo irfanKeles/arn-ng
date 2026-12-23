@@ -90,7 +90,8 @@ Karar başına bir satır: `YYYY-MM "Ad": <sonuç>; durum`. Ayrıntı ayın dosy
 - 2026-12 "Angular 22.3 ve peer ^22.3.0": peer `^22.3.0`, #70723 ile doğrulama tablosu; geçerli
 - 2026-12 "ArnCheckbox uygulaması": yalnız FCC, touch sözleşmesi, tek boyut; güncellendi (2026-12 "Field'da satır içi kontrol")
 - 2026-12 "Field'da satır içi kontrol": `data-orientation`, yalnız `grid-column` istisnası; geçerli
-- 2026-12 "Devre dışı linkte orta tık": `auxclick` button 1 iptal, sağ tık iptal edilmez; geçerli
+- 2026-12 "Devre dışı linkte orta tık": `auxclick` button 1 iptal, sağ tık iptal edilmez; güncellendi (2026-12 "Ölçüme bağlı skip yok")
 - 2026-12 "CI ve bağımlılık sonuçları": `--with-deps` yok, `main` ruleset'i, `zone.js` kaldırıldı; geçerli
 - 2026-12 "Skill dosyası boyut sınırları": KB sınırları, check-md, ölçüm ve backlog dosyaları, INDEX; geçerli
 - 2026-12 "Varyant token'ları": genel > varyant > kütüphane, dolgulu varyantta durum dolgudan türer, ara katman yok; geçerli
+- 2026-12 "Ölçüme bağlı skip yok": ölçülmüş davranış ölçülemedi diye skip edilmez, test düşer; motor koşullu skip serbest; geçerli
