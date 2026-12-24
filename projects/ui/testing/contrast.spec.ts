@@ -21,10 +21,41 @@ describe('contrast test helper', () => {
       expect(parseOklch('oklch(1 0 none / 0.4)')).toEqual({ l: 1, c: 0, h: 0, alpha: 0.4 });
     });
 
-    it('throws on anything that is not an oklch color in range', () => {
-      for (const color of ['rgb(0, 0, 0)', '#fff', 'oklch(0.5 0 0', 'oklch(0.5 0)', '']) {
-        expect(() => parseOklch(color)).toThrow(/Not an oklch color/);
+    it('reads oklab() as color-mix(in oklab, …) returns it, as the same color in oklch', () => {
+      const red = parseOklch('oklab(0.577 0.2177 0.1126)');
+
+      expect(red.l).toBe(0.577);
+      expect(red.c).toBeCloseTo(0.245, 3);
+      expect(red.h).toBeCloseTo(27.35, 1);
+      expect(red.alpha).toBe(1);
+      // Negative a and b: the hue is in the third quadrant, given in 0–360
+      expect(parseOklch('oklab(0.5 -0.1 -0.1)').h).toBeCloseTo(225, 6);
+      expect(parseOklch('oklab(50% 25% -25% / 40%)')).toEqual(
+        expect.objectContaining({ l: 0.5, alpha: 0.4 }),
+      );
+      expect(parseOklch('oklab(50% 25% -25%)').c).toBeCloseTo(Math.hypot(0.1, 0.1), 6);
+      expect(parseOklch('oklab(1 0 0)')).toEqual({ l: 1, c: 0, h: 0, alpha: 1 });
+    });
+
+    it('an oklab color has the luminance of the same color written in oklch', () => {
+      const hue = (27.325 * Math.PI) / 180;
+      const oklab = `oklab(0.577 ${String(0.245 * Math.cos(hue))} ${String(0.245 * Math.sin(hue))})`;
+
+      expect(luminance(oklab)).toBeCloseTo(luminance('oklch(0.577 0.245 27.325)'), 6);
+    });
+
+    it('throws on anything that is not an oklch or oklab color in range', () => {
+      for (const color of [
+        'rgb(0, 0, 0)',
+        '#fff',
+        'oklch(0.5 0 0',
+        'oklch(0.5 0)',
+        'lab(50 0 0)',
+        '',
+      ]) {
+        expect(() => parseOklch(color)).toThrow(/Not an oklch or oklab color/);
       }
+      expect(() => parseOklch('oklab(1.5 0 0)')).toThrow(/out of range/);
       for (const color of ['oklch(1.5 0 0)', 'oklch(0.5 -0.1 0)', 'oklch(0.5 0 0 / 2)']) {
         expect(() => parseOklch(color)).toThrow(/out of range/);
       }
@@ -135,9 +166,9 @@ describe('contrast test helper', () => {
       expect(contrastRatio('oklch(0.577 0.245 27.325)', white)).toBeCloseTo(4.7647, 4);
     });
 
-    it('throws for a translucent backdrop or an input that is not oklch', () => {
+    it('throws for a translucent backdrop or an input that is not oklch or oklab', () => {
       expect(() => contrastRatio(white, 'oklch(0 0 0 / 0.5)')).toThrow(/must be opaque/);
-      expect(() => contrastRatio('rgb(0, 0, 0)', white)).toThrow(/Not an oklch color/);
+      expect(() => contrastRatio('rgb(0, 0, 0)', white)).toThrow(/Not an oklch or oklab color/);
     });
   });
 });

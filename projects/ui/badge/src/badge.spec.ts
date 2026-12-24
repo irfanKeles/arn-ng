@@ -11,6 +11,7 @@ import { provideRouter, Router, RouterLink } from '@angular/router';
 import { ArnConfigDirective, type ArnDirection } from '@arn-ng/ui/core';
 import { cdp, commands, page, userEvent } from 'vitest/browser';
 import { a11yViolations, expectNoA11yViolations } from '../../testing/a11y';
+import { parseOklch } from '../../testing/contrast';
 import { emulateReducedMotion, isChromium, tabFocusesLinks } from '../../testing/browser';
 import {
   BLOCKED_WINDOW,
@@ -46,7 +47,18 @@ class Host {
   }
 }
 
-const VARIANTS: readonly ArnBadgeVariant[] = ['default', 'secondary', 'destructive', 'outline'];
+const VARIANTS: readonly ArnBadgeVariant[] = [
+  'default',
+  'secondary',
+  'destructive',
+  'success',
+  'warning',
+  'info',
+  'outline',
+];
+
+/** destructive and the status colors: the same pattern (decisions 2026-12, "Durum renkleri"). */
+const TONED = ['destructive', 'success', 'warning', 'info'] as const;
 
 const TOKENS = [
   'bg',
@@ -63,7 +75,7 @@ const TOKENS = [
   'dot-size',
   'spinner-duration',
   // The variant step: --arn-badge-<variant>-<property> (decisions 2026-12, "Varyant token'ları")
-  ...['default', 'secondary', 'destructive', 'outline'].flatMap((variant) =>
+  ...VARIANTS.flatMap((variant) =>
     ['bg', 'fg', 'border-color', 'bg-hover'].map((name) => `${variant}-${name}`),
   ),
 ].map((name) => `--arn-badge-${name}`);
@@ -200,6 +212,9 @@ describe('ArnBadge', () => {
         default: ['var(--arn-primary)', 'var(--arn-primary-foreground)'],
         secondary: ['var(--arn-secondary)', 'var(--arn-secondary-foreground)'],
         destructive: ['var(--arn-destructive)', 'var(--arn-destructive-foreground)'],
+        success: ['var(--arn-success)', 'var(--arn-success-foreground)'],
+        warning: ['var(--arn-warning)', 'var(--arn-warning-foreground)'],
+        info: ['var(--arn-info)', 'var(--arn-info-foreground)'],
         outline: ['transparent', 'var(--arn-foreground)'],
       };
 
@@ -215,18 +230,22 @@ describe('ArnBadge', () => {
       }
     });
 
-    it('darkens the destructive fill toward the background in dark mode', async () => {
-      const { root } = await render(
-        '<div class="dark"><arn-badge variant="destructive">B</arn-badge></div>',
-      );
+    for (const color of TONED) {
+      it(`darkens the ${color} fill toward the background in dark mode, keeping its hue`, async () => {
+        const { root } = await render(
+          `<div class="dark"><arn-badge variant="${color}">B</arn-badge></div>`,
+        );
+        const fill = getComputedStyle(el(root)).backgroundColor;
+        const hue = (color: string): number => parseOklch(color).h;
+        const distance = Math.abs(hue(fill) - hue(resolved(el(root), `var(--arn-${color})`)));
 
-      expect(getComputedStyle(el(root)).backgroundColor).toBe(
-        resolved(
-          el(root),
-          'color-mix(in oklch, var(--arn-destructive) 60%, var(--arn-background))',
-        ),
-      );
-    });
+        expect(fill).toBe(
+          resolved(el(root), `color-mix(in oklab, var(--arn-${color}) 60%, var(--arn-background))`),
+        );
+        // oklab: the 0deg hue of the neutral background does not pull the hue (decisions 2026-12)
+        expect(Math.min(distance, 360 - distance)).toBeLessThan(1);
+      });
+    }
 
     it('outline has an --arn-border border; the others a transparent one, all as tall', async () => {
       const { root } = await render(
@@ -683,19 +702,22 @@ describe('ArnBadge', () => {
       ]);
     });
 
-    it('uses --arn-destructive for the destructive ring', async ({ skip }) => {
-      skip(!(await tabFocusesLinks(document)), 'engine does not Tab-focus links');
+    for (const color of TONED) {
+      it(`uses --arn-${color} for the ${color} ring`, async ({ skip }) => {
+        skip(!(await tabFocusesLinks(document)), 'engine does not Tab-focus links');
 
-      const { root } = await render('<a arnBadge href="/x" variant="destructive">Link</a>');
+        const { root } = await render(`<a arnBadge href="/x" variant="${color}">Link</a>`);
 
-      window.focus(); // the test frame, so Tab moves inside it
-      document.body.focus();
-      await userEvent.tab();
+        window.focus(); // the test frame, so Tab moves inside it
+        document.body.focus();
+        await userEvent.tab();
 
-      expect(getComputedStyle(el(root)).boxShadow).toContain(
-        `${resolved(root, 'var(--arn-destructive)')} 0px 0px 0px 3px`,
-      );
-    });
+        const ring = resolved(root, `var(--arn-${color})`);
+
+        expect(getComputedStyle(el(root)).boxShadow).toContain(`${ring} 0px 0px 0px 3px`);
+        expect(getComputedStyle(el(root)).borderTopColor).toBe(ring);
+      });
+    }
 
     it('Tab skips <arn-badge>', async ({ skip }) => {
       skip(!(await tabFocusesLinks(document)), 'engine does not Tab-focus links');

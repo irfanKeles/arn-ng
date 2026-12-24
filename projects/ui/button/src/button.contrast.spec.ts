@@ -26,14 +26,14 @@ type Pair = readonly [light: number, dark: number];
  * uygulaması"). Values the decision fixed: default, secondary (normal), destructive, outline and
  * link (normal). The rest are what the chosen formulas give, locked here.
  *
- * Destructive: the decision is the painted value. Chromium interpolates the hue of the neutral end
- * (`oklch(… 0 0deg)`: --arn-black, neutral-950) as 0deg, not as missing, so the mix drifts a
- * little toward 0deg; computing with the hue as missing gives 0.02-0.03 more except light normal.
+ * Destructive: the decision is the painted value. Every mix is in oklab (decisions 2026-12, "Renk
+ * karışımı oklab"), so the hue of the red does not drift toward the 0deg of the neutral end; in
+ * oklch it did, and the dark normal was 6.94 instead of 6.92.
  */
 const EXPECTED: Readonly<Record<ArnButtonVariant, Record<'normal' | 'hover' | 'active', Pair>>> = {
   default: { normal: [17.16, 14.22], hover: [12.96, 11.51], active: [9.12, 9.15] },
   secondary: { normal: [16.42, 14.48], hover: [16.72, 15.52], active: [13.02, 11.23] },
-  destructive: { normal: [4.76, 6.94], hover: [5.73, 8.74], active: [6.92, 10.91] },
+  destructive: { normal: [4.76, 6.92], hover: [5.75, 8.71], active: [6.95, 10.88] },
   outline: { normal: [19.79, 18.96], hover: [16.42, 14.48], active: [13.02, 11.23] },
   ghost: { normal: [19.79, 18.96], hover: [16.42, 14.48], active: [13.02, 11.23] },
   link: { normal: [17.91, 15.72], hover: [17.91, 15.72], active: [17.91, 15.72] },

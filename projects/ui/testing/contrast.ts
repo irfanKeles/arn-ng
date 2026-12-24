@@ -1,8 +1,9 @@
 // Used in tests only; not exported from any entry point. The ui and docs specs both import it by
 // relative path, like a11y.ts.
 //
-// Works on oklch colors as getComputedStyle returns them (light-dark() and var() are resolved by
-// the browser: read the color on an element inside `.light` or `.dark`).
+// Works on oklch and oklab colors as getComputedStyle returns them (light-dark() and var() are
+// resolved by the browser: read the color on an element inside `.light` or `.dark`; a
+// color-mix(in oklab, …) comes back as oklab()).
 
 /** An oklch color: lightness 0–1, chroma, hue in degrees, alpha 0–1. */
 export interface Oklch {
@@ -22,22 +23,57 @@ const OKLCH = new RegExp(
   'i',
 );
 
-/** Reads `oklch(L C H)` or `oklch(L C H / a)`; anything else throws. */
-export function parseOklch(color: string): Oklch {
-  const match = OKLCH.exec(color.trim());
+const OKLAB = new RegExp(
+  String.raw`^oklab\(\s*(${NUMBER})(%?)\s+(${NUMBER})(%?)\s+(${NUMBER})(%?)` +
+    String.raw`(?:\s*\/\s*(${NUMBER})(%?))?\s*\)$`,
+  'i',
+);
 
-  if (!match) {
-    throw new Error(`Not an oklch color: ${color}`);
-  }
+/** CSS Color 4: C (and oklab a, b) 100% = 0.4. */
+const chroma = (value: string, percent: string | undefined): number =>
+  percent ? (Number(value) / 100) * 0.4 : Number(value);
 
+const alphaOf = (value: string | undefined, percent: string | undefined): number =>
+  value === undefined ? 1 : Number(value) / (percent ? 100 : 1);
+
+/** Reads `oklab(L a b)` (color-mix in oklab returns it) as the same color in oklch. */
+function parseOklab(match: RegExpExecArray): Oklch {
+  const [, l = '', lPercent, a = '', aPercent, b = '', bPercent, alpha, alphaPercent] = match;
+  const x = chroma(a, aPercent);
+  const y = chroma(b, bPercent);
+  const c = Math.hypot(x, y);
+  const h = c === 0 ? 0 : ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+
+  return { l: Number(l) / (lPercent ? 100 : 1), c, h, alpha: alphaOf(alpha, alphaPercent) };
+}
+
+/** Reads `oklch(L C H)` the way theme.css and getComputedStyle write it. */
+function parseOklchMatch(match: RegExpExecArray): Oklch {
   const [, l = '', lPercent, c = '', cPercent, h = '', , alpha, alphaPercent] = match;
+
   // CSS Color 4: L 100% = 1, C 100% = 0.4, alpha 100% = 1
-  const parsed: Oklch = {
+  return {
     l: Number(l) / (lPercent ? 100 : 1),
-    c: cPercent ? (Number(c) / 100) * 0.4 : Number(c),
+    c: chroma(c, cPercent),
     h: h.toLowerCase() === 'none' ? 0 : Number(h),
-    alpha: alpha === undefined ? 1 : Number(alpha) / (alphaPercent ? 100 : 1),
+    alpha: alphaOf(alpha, alphaPercent),
   };
+}
+
+/** Reads `oklch(L C H / a)` or `oklab(L a b / a)` (as oklch); anything else throws. */
+export function parseOklch(color: string): Oklch {
+  const trimmed = color.trim();
+  const lch = OKLCH.exec(trimmed);
+  const lab = OKLAB.exec(trimmed);
+  let parsed: Oklch;
+
+  if (lch) {
+    parsed = parseOklchMatch(lch);
+  } else if (lab) {
+    parsed = parseOklab(lab);
+  } else {
+    throw new Error(`Not an oklch or oklab color: ${color}`);
+  }
 
   if (parsed.l < 0 || parsed.l > 1 || parsed.c < 0 || parsed.alpha < 0 || parsed.alpha > 1) {
     throw new Error(`oklch value out of range: ${color}`);

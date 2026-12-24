@@ -219,6 +219,18 @@ describe('sanitizeConfig', () => {
       expect(warnings.length).toBe(1);
     });
 
+    it('the status variants are badge variants, not button variants', () => {
+      for (const variant of ['success', 'warning', 'info']) {
+        const badge = sanitize({ defaults: { badge: { variant } } });
+        const button = sanitize({ defaults: { button: { variant } } });
+
+        expect(badge.result).toEqual({ defaults: { badge: { variant } } });
+        expect(badge.warnings).toEqual([]);
+        expect(button.result).toEqual({ defaults: { button: {} } });
+        expect(button.warnings.length).toBe(1);
+      }
+    });
+
     // A key from Object.prototype must not reach a validator table at any level
     for (const key of ['constructor', 'toString', '__proto__']) {
       it(`"${key}" is unknown as a top-level key, a component and a field`, () => {

@@ -1,5 +1,5 @@
 // theme.css is loaded through the `styles` option of the ui test target in angular.json.
-import { contrastRatio } from './contrast';
+import { contrastRatio, parseOklch } from './contrast';
 
 const semanticColorTokens = [
   'background',
@@ -18,6 +18,12 @@ const semanticColorTokens = [
   'accent-foreground',
   'destructive',
   'destructive-foreground',
+  'success',
+  'success-foreground',
+  'warning',
+  'warning-foreground',
+  'info',
+  'info-foreground',
   'border',
   'input',
   'ring',
@@ -317,14 +323,78 @@ describe('theme.css', () => {
     expect(resolved('black')).toBe(backgroundOf(box(host, '', 'oklch(0% 0 0deg)')));
   });
 
-  describe('destructive foreground', () => {
-    for (const scheme of ['light', 'dark'] as const) {
-      it(`is white in ${scheme} mode`, () => {
-        expect(backgroundOf(box(host, scheme, 'var(--arn-destructive-foreground)'))).toBe(
-          resolved('white'),
-        );
+  describe('foreground of the destructive and status colors', () => {
+    for (const color of ['destructive', 'success', 'warning', 'info'] as const) {
+      for (const scheme of ['light', 'dark'] as const) {
+        it(`--arn-${color}-foreground is white in ${scheme} mode`, () => {
+          expect(backgroundOf(box(host, scheme, `var(--arn-${color}-foreground)`))).toBe(
+            resolved('white'),
+          );
+        });
+      }
+    }
+  });
+
+  describe('status colors', () => {
+    const palette = {
+      success: ['green-700', 'green-400'],
+      warning: ['amber-700', 'amber-400'],
+      info: ['blue-600', 'blue-400'],
+    } as const;
+
+    for (const [color, [light, dark]] of Object.entries(palette)) {
+      it(`--arn-${color} is ${light} in light mode and ${dark} in dark mode`, () => {
+        expect(backgroundOf(box(host, 'light', `var(--arn-${color})`))).toBe(resolved(light));
+        expect(backgroundOf(box(host, 'dark', `var(--arn-${color})`))).toBe(resolved(dark));
       });
     }
+  });
+
+  /*
+   * Why every color-mix() of the library is in oklab (decisions 2026-12, "Renk karışımı oklab"):
+   * the neutrals are written with a 0deg hue, and in oklch that hue is mixed as a real one, so a
+   * chromatic color mixed with a neutral turns toward 0deg (green toward brown, blue toward purple).
+   * oklab has no hue: the mix keeps the hue of the chromatic color.
+   */
+  describe('color-mix with a neutral', () => {
+    const hueOf = (color: string): number => parseOklch(color).h;
+    /** Smallest distance between two hues, in degrees. */
+    const hueDistance = (a: number, b: number): number => {
+      const d = Math.abs(a - b) % 360;
+      return Math.min(d, 360 - d);
+    };
+
+    const colors = ['destructive', 'success', 'warning', 'info', 'primary'] as const;
+
+    for (const color of colors) {
+      for (const amount of ['60%', '83.3333%', '92%'] as const) {
+        it(`in oklab keeps the hue of --arn-${color} (${amount} with --arn-background, dark)`, () => {
+          const dark = box(host, 'dark', 'none');
+          // A chromatic primary, as a consumer gives it; the library one is a neutral
+          dark.style.setProperty('--arn-primary', 'oklch(60% 0.2 150deg)');
+          const own = backgroundOf(box(dark, '', `var(--arn-${color})`));
+          const mixed = backgroundOf(
+            box(
+              dark,
+              '',
+              `color-mix(in oklab, var(--arn-${color}) ${amount}, var(--arn-background))`,
+            ),
+          );
+
+          expect(hueDistance(hueOf(mixed), hueOf(own))).toBeLessThan(1);
+        });
+      }
+    }
+
+    it('in oklch the hue of a green turns toward 0deg (the reason for oklab)', () => {
+      const dark = box(host, 'dark', 'none');
+      const own = backgroundOf(box(dark, '', 'var(--arn-success)'));
+      const mixed = backgroundOf(
+        box(dark, '', 'color-mix(in oklch, var(--arn-success) 60%, var(--arn-background))'),
+      );
+
+      expect(hueDistance(hueOf(mixed), hueOf(own))).toBeGreaterThan(30);
+    });
   });
 
   it('--arn-radius-full is fixed and does not follow --arn-radius', () => {

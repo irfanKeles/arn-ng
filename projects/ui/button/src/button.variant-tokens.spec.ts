@@ -46,7 +46,7 @@ const BUTTON_VARIANT_TOKEN_NAMES: readonly string[] = VARIANTS.flatMap((variant)
   PROPERTIES.map((property) => `--arn-button-${variant}-${property}`),
 );
 
-const ACCENT_ACTIVE = 'color-mix(in oklch, var(--arn-accent), var(--arn-accent-foreground) 10%)';
+const ACCENT_ACTIVE = 'color-mix(in oklab, var(--arn-accent), var(--arn-accent-foreground) 10%)';
 
 /** The library value of every variant, state and part, without any token (decisions 2026-11). */
 const LIBRARY: Readonly<Record<ArnButtonVariant, Record<State, Record<Part, string>>>> = {
@@ -57,12 +57,12 @@ const LIBRARY: Readonly<Record<ArnButtonVariant, Record<State, Record<Part, stri
       border: 'transparent',
     },
     hover: {
-      bg: 'color-mix(in oklch, var(--arn-primary) 90%, transparent)',
+      bg: 'color-mix(in oklab, var(--arn-primary) 90%, transparent)',
       fg: 'var(--arn-primary-foreground)',
       border: 'transparent',
     },
     active: {
-      bg: 'color-mix(in oklch, var(--arn-primary) 80%, transparent)',
+      bg: 'color-mix(in oklab, var(--arn-primary) 80%, transparent)',
       fg: 'var(--arn-primary-foreground)',
       border: 'transparent',
     },
@@ -74,29 +74,29 @@ const LIBRARY: Readonly<Record<ArnButtonVariant, Record<State, Record<Part, stri
       border: 'transparent',
     },
     hover: {
-      bg: 'color-mix(in oklch, var(--arn-secondary) 80%, transparent)',
+      bg: 'color-mix(in oklab, var(--arn-secondary) 80%, transparent)',
       fg: 'var(--arn-secondary-foreground)',
       border: 'transparent',
     },
     active: {
-      bg: 'color-mix(in oklch, var(--arn-secondary), var(--arn-secondary-foreground) 10%)',
+      bg: 'color-mix(in oklab, var(--arn-secondary), var(--arn-secondary-foreground) 10%)',
       fg: 'var(--arn-secondary-foreground)',
       border: 'transparent',
     },
   },
   destructive: {
     normal: {
-      bg: 'light-dark(var(--arn-destructive), color-mix(in oklch, var(--arn-destructive) 60%, var(--arn-background)))',
+      bg: 'light-dark(var(--arn-destructive), color-mix(in oklab, var(--arn-destructive) 60%, var(--arn-background)))',
       fg: 'var(--arn-destructive-foreground)',
       border: 'transparent',
     },
     hover: {
-      bg: 'light-dark(color-mix(in oklch, var(--arn-destructive) 92%, var(--arn-black)), color-mix(in oklch, var(--arn-destructive) 50%, var(--arn-background)))',
+      bg: 'light-dark(color-mix(in oklab, var(--arn-destructive) 92%, var(--arn-black)), color-mix(in oklab, var(--arn-destructive) 50%, var(--arn-background)))',
       fg: 'var(--arn-destructive-foreground)',
       border: 'transparent',
     },
     active: {
-      bg: 'light-dark(color-mix(in oklch, var(--arn-destructive) 84%, var(--arn-black)), color-mix(in oklch, var(--arn-destructive) 40%, var(--arn-background)))',
+      bg: 'light-dark(color-mix(in oklab, var(--arn-destructive) 84%, var(--arn-black)), color-mix(in oklab, var(--arn-destructive) 40%, var(--arn-background)))',
       fg: 'var(--arn-destructive-foreground)',
       border: 'transparent',
     },
@@ -129,16 +129,16 @@ const LIBRARY: Readonly<Record<ArnButtonVariant, Record<State, Record<Part, stri
 /** The hover and active fills a filled variant derives from a given fill `fill`. */
 const DERIVED: Readonly<Record<string, (fill: string) => { hover: string; active: string }>> = {
   default: (fill) => ({
-    hover: `color-mix(in oklch, ${fill} 90%, transparent)`,
-    active: `color-mix(in oklch, ${fill} 80%, transparent)`,
+    hover: `color-mix(in oklab, ${fill} 90%, transparent)`,
+    active: `color-mix(in oklab, ${fill} 80%, transparent)`,
   }),
   secondary: (fill) => ({
-    hover: `color-mix(in oklch, ${fill} 80%, transparent)`,
-    active: `color-mix(in oklch, ${fill}, var(--arn-secondary-foreground) 10%)`,
+    hover: `color-mix(in oklab, ${fill} 80%, transparent)`,
+    active: `color-mix(in oklab, ${fill}, var(--arn-secondary-foreground) 10%)`,
   }),
   destructive: (fill) => ({
-    hover: `light-dark(color-mix(in oklch, ${fill} 92%, var(--arn-black)), color-mix(in oklch, ${fill} 83.3333%, var(--arn-background)))`,
-    active: `light-dark(color-mix(in oklch, ${fill} 84%, var(--arn-black)), color-mix(in oklch, ${fill} 66.6667%, var(--arn-background)))`,
+    hover: `light-dark(color-mix(in oklab, ${fill} 92%, var(--arn-black)), color-mix(in oklab, ${fill} 83.3333%, var(--arn-background)))`,
+    active: `light-dark(color-mix(in oklab, ${fill} 84%, var(--arn-black)), color-mix(in oklab, ${fill} 66.6667%, var(--arn-background)))`,
   }),
 };
 

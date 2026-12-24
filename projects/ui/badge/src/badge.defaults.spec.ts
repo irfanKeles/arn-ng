@@ -94,6 +94,13 @@ describe('ArnBadge component defaults', () => {
     expect(getComputedStyle(el(root, '.at-root')).backgroundColor).not.toBe(controlBackground);
   });
 
+  it('a status variant can be the component default', async () => {
+    const { root } = await render([provideArn({ defaults: { badge: { variant: 'success' } } })]);
+
+    expect(variantOf(root, '.at-root')).toBe('success');
+    expect(variantOf(root, '.link')).toBe('success');
+  });
+
   it('the input wins over the component default, and not given falls back to it', async () => {
     const { host, root } = await render([
       provideArn({ defaults: { badge: { variant: 'outline' } } }),

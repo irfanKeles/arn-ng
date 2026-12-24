@@ -28,6 +28,12 @@ export const SEMANTIC_COLORS = {
   accentForeground: 'color',
   destructive: 'color',
   destructiveForeground: 'color',
+  success: 'color',
+  successForeground: 'color',
+  warning: 'color',
+  warningForeground: 'color',
+  info: 'color',
+  infoForeground: 'color',
   border: 'color',
   input: 'color',
   ring: 'color',
@@ -71,6 +77,9 @@ const BADGE_VARIANT_SET = {
   default: true,
   secondary: true,
   destructive: true,
+  success: true,
+  warning: true,
+  info: true,
   outline: true,
 } as const satisfies Record<ArnBadgeVariant, true>;
 

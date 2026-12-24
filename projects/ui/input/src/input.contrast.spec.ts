@@ -22,8 +22,16 @@ class Host {
 
 type Scheme = 'light' | 'dark';
 
-/** Whether the helper reads the color (it reads oklch only). */
+/**
+ * Whether the color is measured with the helper: oklch only. The helper reads oklab() too, but the
+ * oklab colors here (color-mix in oklab) were fixed as 8-bit canvas pixels, so they stay on that
+ * path (decisions 2026-12, "Renk karışımı oklab").
+ */
 function isOklch(color: string): boolean {
+  if (!/^\s*oklch\(/i.test(color)) {
+    return false;
+  }
+
   try {
     parseOklch(color);
 
@@ -35,8 +43,8 @@ function isOklch(color: string): boolean {
 
 /**
  * The WCAG luminance of `color` painted over the opaque `backdrop` on an sRGB canvas, read back as
- * 8-bit pixels. Used for the colors the shared helper does not read (color-mix in oklab gives an
- * oklab() value).
+ * 8-bit pixels. Used for the colors that are not oklch (color-mix in oklab gives an oklab()
+ * value).
  */
 function paintedLuminance(color: string, backdrop: string): number {
   const canvas = document.createElement('canvas');
