@@ -79,16 +79,16 @@ Pane'deki sözleşme öznitelikleri (bileşen animasyonu bunlara asılır): `dat
 | Konum | viewport ortası | origin'e bağlı | bağlı | bağlı |
 | side / align | — | bottom / center | bottom / start | top / center |
 | Scroll | `block` | izler | izler | izler |
-| Origin görünmez olunca | — | kapanır (odak içerideyse kalır) | kapanır (metin alanı istisnası) | kapanır |
+| Origin görünmez olunca | — | kapanır (değer değiştiyse kalır) | kapanır (metin alanı istisnası) | kapanır |
 | Backdrop | var | yok | yok | yok |
 | Esc | kapatır | kapatır | kapatır | abone değil |
-| Dışa tıklama | backdrop tıklaması | kapatır (origin hariç) | kapatır (origin hariç) | abone değil |
+| Dışa tıklama | backdrop tıklaması | kapatır (origin ve panelden açılanlar hariç) | popover gibi | abone değil |
 | Odak | tuzak + ilk odak | içeri taşır, tuzak yok | taşımaz | dokunmaz |
 | Odağı geri verme | var | var | var | yok |
 
 - Konum listesi: istenen, karşı taraf, sonra hizası çevrilmişler; `withPush(true)`, `withFlexibleDimensions(false)`, viewport payı 8 px. `start` / `end` mantıksaldır (CDK RTL'de aynalar); `offsetX` işaretini CDK çevirmez, biz çeviririz.
-- Esc en üstteki ABONE overlay'e gider (CDK dispatcher); tooltip abone olmadığı için alttakinin Esc'ini yutmaz. Değiştirici tuşlu Esc yok sayılır.
-- Odak geri yalnız kaybolacaksa verilir (odak pane içinde ya da `body`'de); kullanıcı başka yere geçtiyse dokunulmaz. İçerikte odaklanabilir yoksa pane (`tabindex="-1"`) odaklanır.
+- Esc en üstteki ABONE overlay'e gider (CDK dispatcher). Tooltip dışında hepsi abonedir; `closeOnEscape: false` olan yutar. Değiştirici tuşlu Esc yok sayılır. İç içe kurallar: [overlay-close.md](overlay-close.md) §2.
+- Odak geri yalnız kaybolacaksa verilir (odak pane'de, ondan açılmış overlay'de ya da `body`'de); kullanıcı başka yere geçtiyse dokunulmaz. İçerikte odaklanabilir yoksa pane (`tabindex="-1"`) odaklanır.
 - Servis `role` / `aria-*` YAZMAZ: dialog `role="dialog"` + `aria-modal` + etiketi, tooltip `role="tooltip"` + tetikleyicide `aria-describedby` ve Esc'i kendi koyar (Faz 4). Tooltip pane'i işaretçi olaylarını alır (WCAG 1.4.13).
 
 ## 6. Form uyumu
@@ -128,7 +128,7 @@ Yok.
 | `overlay.close.spec.ts` | Animasyonsuz senkron; animasyon, transition ve alt eleman animasyonu beklenir; reduced-motion; sonsuz animasyon |
 | `overlay.reason.spec.ts`, `overlay.types.spec.ts` | Her neden, ilk gelen kazanır, `Location` aboneliğinin bırakılması, tip kilidi ([overlay-close.md](overlay-close.md) §Testler) |
 | `overlay.page.spec.ts` | Sayfaya göre: z-index 1100 sabit başlık varsayılanda modalın üstünde, `zIndex.overlay: 1200` preset'iyle altında; modal içi dropdown yükseltmesi preset'le de korunur; container kuralı CDK katmanını yener, tüketicinin katmansız kuralına ve prebuilt'e yenilir |
-| `overlay.scroll.spec.ts`, `overlay.top-layer.spec.ts` | [overlay-scroll.md](overlay-scroll.md) §6, [overlay-top-layer.md](overlay-top-layer.md) §5 |
+| `overlay.scroll.spec.ts`, `overlay.nested.spec.ts`, `overlay.top-layer.spec.ts` | [overlay-scroll.md](overlay-scroll.md) §6, [overlay-close.md](overlay-close.md) §3, [overlay-top-layer.md](overlay-top-layer.md) §5 |
 | `testing/theme.spec.ts` | Token değerleri; tek sınıf etkisiz |
 
 Boşluklar: SSR'da çalıştırma yok; gerçek bileşenle sınama Faz 4.

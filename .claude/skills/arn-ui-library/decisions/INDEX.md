@@ -25,7 +25,7 @@ Karar başına bir satır: `YYYY-MM "Ad": <sonuç>; durum`. Ayrıntı ayın dosy
 - 2026-10 #19: Kaynak kod dili İngilizce…: `projects/ui` JSDoc ve yorumları; güncellendi (2026-11 "İngilizce yorum kuralının kapsamı")
 - 2026-10 #20: Çeviri paketleri ve RTL…: `locales/<dil>`, `<html lang>` yazılmaz, `Directionality`; güncellendi (2026-11 "Kararlılık kuralı", 2026-12 "Directionality valueSignal")
 - 2026-10 #21: Peer aralıkları daraltıldı…: üstten açık aralık yok; güncellendi (2026-11 "Platform yükseltmesi")
-- 2026-10 #22: Overlay altyapısı…: `ArnOverlayService`, z-index token'ları, `closed` Promise; güncellendi (2026-11 "Overlay ve top layer", 2026-12 "Overlay kapanış nedeni", "Overlay container z-index", "Overlay iç kaydırma")
+- 2026-10 #22: Overlay altyapısı…: `ArnOverlayService`, z-index token'ları, `closed` Promise; güncellendi (2026-11 "Overlay ve top layer", 2026-12 "Overlay kapanış nedeni", "Overlay container z-index", "Overlay iç kaydırma", "İç içe overlay")
 - 2026-10 #23: Ripple…: `@arn-ng/ui/ripple`, klavyede yok, en fazla 5 dalga; güncellendi (2026-11 "Kararlılık kuralı", "Platform yükseltmesi")
 - 2026-10 #24: Doküman sitesi kabuğu…: özel Angular uygulaması, `docs-` öneki, `docs-nav.ts`; güncellendi (2026-11 "Zoneless provider")
 - 2026-10 #25: Kod renklendirme: Shiki…: yalnız docs, tembel parça, JS regex motoru; geçerli
@@ -107,5 +107,7 @@ Karar başına bir satır: `YYYY-MM "Ad": <sonuç>; durum`. Ayrıntı ayın dosy
 - 2026-12 "Badge indicator": metnin başında `::before` nokta, `dot` / `count` ile yok sayılır; geçerli
 - 2026-12 "Select tabanı: CDK": `@angular/aria` kullanılmaz, kod kısalmadı (407 / 393 satır); select'ten önce Material dialog işi; geçerli
 - 2026-12 "Directionality valueSignal": CDK tipiyle uyumlu `WritableSignal`, dışarıdan yazma yok sayılır ve uyarır; geçerli
-- 2026-12 "Overlay iç kaydırma": panel her kapta origin'i izler, görünmez olunca `origin-hidden`; odak istisnaları; geçerli
+- 2026-12 "Overlay iç kaydırma": panel her kapta origin'i izler, görünmez olunca `origin-hidden`; güncellendi (2026-12 "Popover kaydırmada: değişiklik")
 - 2026-12 "Overlay top layer koşullu": yalnız açan top layer'daysa; native `<dialog>` destekli; `appendTo` yok; geçerli
+- 2026-12 "Popover kaydırmada: değişiklik": odak değil, `input` / `change` popover'ı açık tutar; açık kalan panel yerinde donar; geçerli
+- 2026-12 "İç içe overlay": üstteki içeride sayılır, Escape yalnız en üste, ortak kaydırma kilidi, odak zinciri; geçerli

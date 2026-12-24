@@ -81,18 +81,13 @@ number, Katman 2: `arn-number-input` (önce spike): `type="text"` + `inputmode="
 
 Docs: Forms rehber sayfası (0.1.0 ÖNCESİ ZORUNLU, input PR'ıyla birlikte). Kapsar: formsuz `[(value)]` kullanımı; özel kontrolde (select, checkbox vb., FVC): Angular 22.3'ten beri (peer alt sınırı) `Validators.required` ve şablon `required` / `[required]` üç klasik yolda (`ngModel`, `formControl`, `formControlName`; ölçüldü) doğrulama üretir, `[formField]`'da kaynak şemadır (örnekli tablo, `rules/forms-a11y.md`); checkbox'ta şablon `required` `false`'u geçerli sayar, zorunlu kutu `requiredTrue` ister; yerel `arnInput`'ta: statik `required` doğrulama üretir, `Validators.required` DOM'a yazmaz; `[formField]` şema yolu ve `NG8022`; reset `null` davranışı; `min` / `max` yalnız number / date; `name` / `readonly` / `hidden` / `pattern` klasik yolda otomatik gelmez; checkbox `required` farkı; `@angular/forms` peer; yerel elemanda (`arnInput`) doğrulama için `required` özniteliği önerilir (`Validators.required` DOM'a yazmaz)
 
-## Not: Popover içinden açılan modala tıklama
-
-Ölçüldü (2026-12-24, `main` kodu, Chromium / Firefox / WebKit, gerçek fare): `popover` içinden açılan `modal`'ın ya da `tooltip`'in içine tıklamak popover'ı `outside` ile kapatıyor. Popover'ın içeriği yok olduğu için üstteki overlay de kapanıyor. Alttaki `modal` ise ya da üstteki `dropdown` ise sorun yok.
-
-- Neden: CDK `OverlayOutsideClickDispatcher`, `outsidePointerEvents()` abonesi olmayan overlay'i atlar (`continue`) ve tıklamayı bir alttakine "dışarı" diye verir. `modal` (backdrop'lu) ve `tooltip` abone olmuyor.
-- Düzeltilmedi (kullanıcı kararı: ölç, bildir). Olası yol: dışarı tıklamada, panelden açılmış overlay'lerin içini "içeride" saymak (`overlay.focus.ts` açan zincirini zaten tutuyor).
-
 ## Not: select
 
 select. Gereksinim notu (docs yerleşiminden): grup başlığı, ayırıcı, seçili işareti, uzun listede kaydırma ve ok göstergesi; Edge / Chrome / Firefox'ta aynı görünüm. Docs ayar select'leri (tema, density, dil, yön) bu bileşenle yeniden değerlendirilir; arama modalı dialog'dan sonra. Not: FVC kullanacak ilk özel kontrol; şunlar burada geçerli (`rules/forms-a11y.md`, decisions 2026-11 "Forms spike sonuçları"): ölçülmüş köprü sınırları (klasik yolda `readonly` / `hidden` / `name` / `min` / `max` / `minLength` / `maxLength` / `pattern` / `disabledReasons` ulaşmaz; blur'da `touch`) testle kilitlenir. PR'a dahil: `value` `null` normalizasyonu + statik validator kilit testi (22.3.3 probe'unda ölçüldü, gerçek bileşenle kilitlenecek: statik `required`, `[required]`, `ngModel` + `required` ve `Validators.required` + statik `required` doğrulama üretir, `required` input'u `true`; `rules/forms-a11y.md` tablosu). `minlength` / `maxlength` / `pattern` direktiflerinin özel kontroldeki doğrulaması (#70723) ölçülmedi
 
 Taban CDK (decisions 2026-12 "Select tabanı: CDK"). Lab: repo dışında, `../arn-aria-lab` (git'te değil, SİLİNMEZ; sonuçlar `REPORT.md`, aday `src/select/cdk-select.ts`, ortak taban `src/select/select-base.ts`).
+
+**Popover içinde:** değer değişince select `input` / `change` olayı üretmeli; üretmezse kaydırmada popover "değiştirilmemiş" sayılıp kapanır (`components/overlay-scroll.md` §5).
 
 **Tablo hücresi:** select tablo hücresinde de test edilecek (iç kaydırma, sticky başlık ve sütun; `components/overlay-scroll.md`).
 

@@ -68,7 +68,7 @@ Her karar, yanında yazan bileşenlere başlamadan ÖNCE verilir. button bu kara
 - [x] Select tabanı ölçümü (Angular Aria ve CDK): decisions 2026-12 "Select tabanı: CDK"
 - [x] select'ten önce, Material dialog ve native `<dialog>` içinde arn overlay: decisions 2026-12 "Overlay top layer koşullu"
 - [x] select'ten önce, iç kaydırmada (tablo, kart, dialog gövdesi) panel origin'i izler: decisions 2026-12 "Overlay iç kaydırma"
-- [ ] dialog bileşeninden ÖNCE zorunlu: popover içinden açılan modal / tooltip'e tıklamak popover'ı kapatıyor ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-popover-içinden-açılan-modala-tıklama))
+- [x] dialog bileşeninden önce, popover içinden açılan modal / tooltip'e tıklamak popover'ı kapatmaz: decisions 2026-12 "İç içe overlay"
 - [ ] select ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-select))
 - [ ] dialog ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-dialog))
 - [ ] tooltip. Not: Esc ile kapanma, üzerine gelince içerik hover'da kalabilmeli (WCAG 1.4.13), `role="tooltip"` ve tetikleyicide `aria-describedby`. Overlay katmanı bunları bilerek yapmaz, bileşenin işidir
