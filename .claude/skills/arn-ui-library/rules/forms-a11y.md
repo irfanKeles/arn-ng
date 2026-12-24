@@ -9,6 +9,8 @@
 - Hata görünümü bileşenin `invalid` / `touched` / `dirty` input'larından bileşenin kendisinde hesaplanır. `ng-*` sınıflarına (`ng-invalid` vb.) bağımlı olunmaz (Signal Forms onları varsayılan olarak uygulamaz); `errors` yalnız `kind` alanından okunur, başka yapısal alan okunmaz.
 - Hata, kontrol `invalid` iken `forms.showErrorsOn`'un (`ArnConfig`'ten) seçtiği durum gerçekleşince görünür; `invalid` input'u elle (formsuz) verilerek de tetiklenebilir.
 - `arn-field` `[invalid]` verilmezse kontrolün form direktifinden türetir ve `showErrorsOn`'u okur (`touched` / `dirty`); verilen `[invalid]` kazanır (decisions 2026-12 "ArnField form durumu", `components/field.md` §6).
+- Alan görünümü tektir: metin alanı gibi duran her kontrol (select tetikleyicisi, autocomplete dahil) input'la aynı `variant`'ı alır: `ArnInputVariant` (`outline` varsayılan, `filled`), `data-variant`, aynı renkler ve `filled` + `readonly`'de kesikli kenarlık. Yeni ad ya da ikinci tip açılmaz ([components/input.md](../components/input.md) §5).
+- Kutuyu saran parça çiziyorsa (`arn-input-group`) görünüme onun `variant`'ı karar verir, içteki input'unki değil.
 - `disabled` doğru uygulanır: FVC'de `setDisabledState` yok, formdan gelen disabled `disabled` input'una bağlanır; formdan ve input'tan gelen iki yol da test edilir.
 - `forms.showErrorsOn` değerleri: `touched` (varsayılan) ve `dirty`. `submitted` kaldırıldı (Signal Forms'ta karşılıksız, `FieldState`'te `submitted` yok): tipte derleme hatası, runtime'da `sanitizeConfig` `forms`'u atar ve dev modda uyarır.
 - Klasik yolda (`ngModel`, `formControl`, `formControlName`) `readonly`, `hidden`, `name`, `min`, `max`, `minLength`, `maxLength`, `pattern`, `disabledReasons` kontrole ulaşmaz; input'ta testle kilitlenir.

@@ -17,9 +17,9 @@ Her bileşen, directive, servis veya ortak yapının "nasıl yapıldı ve neden"
 | theme-preset (`defineArnPreset`, `provideArnTheme`, `ArnPreset*` tipleri, `@layer arn.preset`, denetim, döngü, SSR ve nonce) | ortak yapı | `@arn-ng/ui/theme` | [theme-preset.md](theme-preset.md) |
 | ripple (`arnRipple`, `ArnRippleDirective`, ripple token'ları) | directive | `@arn-ng/ui/ripple`, `@arn-ng/ui/theme.css` | [ripple.md](ripple.md) |
 | button (`button[arnButton]`, `a[arnButton]`, `ArnButton`, `severity`, `variant`, `--arn-button-*`, rozet yuvası) | directive | `@arn-ng/ui/button` | [button.md](button.md) |
-| badge (`arn-badge`, `a[arnBadge]`, `ArnBadge`, `severity`, `variant`, `--arn-badge-*`, sayaç, dot, loading) | element + directive | `@arn-ng/ui/badge` | [badge.md](badge.md) |
-| input (`input[arnInput]`, `textarea[arnInput]`, `inputSize`, `--arn-input-*`) | directive | `@arn-ng/ui/input` | [input.md](input.md) |
-| input-group (`arn-input-group`, `ArnInputGroup`, `--arn-input-group-*`, ikon / addon / düğme / spinner) | element | `@arn-ng/ui/input-group` | [input-group.md](input-group.md) |
+| badge (`arn-badge`, `a[arnBadge]`, `ArnBadge`, `severity`, `variant`, `--arn-badge-*`, sayaç, dot, indicator, loading) | element + directive | `@arn-ng/ui/badge` | [badge.md](badge.md) |
+| input (`input[arnInput]`, `textarea[arnInput]`, `inputSize`, `variant`, `--arn-input-*`) | directive | `@arn-ng/ui/input` | [input.md](input.md) |
+| input-group (`arn-input-group`, `ArnInputGroup`, `variant`, `--arn-input-group-*`, ikon / addon / düğme / spinner) | element | `@arn-ng/ui/input-group` | [input-group.md](input-group.md) |
 | field (`arn-field`, `ArnField`, `arnFieldLabel` / `arnFieldHint` / `arnFieldError`, `--arn-field-*`, tek sahip: id / for / describedby / aria-invalid, `ɵARN_FIELD`) | element + directive | `@arn-ng/ui/field` (token `@arn-ng/ui/core`) | [field.md](field.md) |
 | checkbox (`arn-checkbox`, `ArnCheckbox`, FCC, `indeterminate`, `readonly`, touch sözleşmesi, `--arn-checkbox-*`) | element | `@arn-ng/ui/checkbox` | [checkbox.md](checkbox.md) |
 

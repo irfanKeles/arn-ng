@@ -9,7 +9,7 @@
 | Selector | Yok. DOM: `<style data-arn-theme>` (head'in sonunda) |
 | Entry point | `@arn-ng/ui/theme` (JS; `theme.css`'ten ayrı, onun yerine geçmez) |
 | Tür | ortak yapı (fonksiyon + environment provider) |
-| Sınıf adları | Fonksiyonlar `defineArnPreset`, `provideArnTheme`; tipler `ArnPreset`, `ArnPresetColor`, `ArnPresetSemantic`, `ArnPresetControl`, `ArnPresetComponents`, `ArnPresetButton`, `ArnPresetButtonSeverity` / `Outline` / `Ghost`, `ArnPresetBadge`, `ArnPresetBadgeSeverity` / `Outline` / `Soft`, `ArnPresetInput`, `ArnPresetInputGroup`, `ArnPresetCheckbox`, `ArnPresetField`, `ArnPresetZIndex`, `ArnPresetExtend` |
+| Sınıf adları | Fonksiyonlar `defineArnPreset`, `provideArnTheme`; tipler `ArnPreset`, `ArnPresetColor`, `ArnPresetSemantic`, `ArnPresetControl`, `ArnPresetComponents`, `ArnPresetButton`, `ArnPresetButtonSeverity` / `Outline` / `Ghost`, `ArnPresetBadge`, `ArnPresetBadgeSeverity` / `Outline` / `Soft`, `ArnPresetInput`, `ArnPresetInputFilled`, `ArnPresetInputGroup`, `ArnPresetCheckbox`, `ArnPresetField`, `ArnPresetZIndex`, `ArnPresetExtend` |
 | Dosya yolları | `projects/ui/theme/src/` (`preset.tokens.ts` tek doğruluk kaynağı, `preset.types.ts`, `preset.merge.ts`, `preset.css.ts`, `preset.validate.ts`, `provide-arn-theme.ts`) |
 
 ```ts
@@ -22,7 +22,7 @@ export const appConfig: ApplicationConfig = {
 
 ## 2. Mimari
 
-- **Eşlemeler** (`preset.tokens.ts`): her anahtar ve değer türü (`color` = string ya da `{ light, dark }`, `value` = string, `weight` = string | number). CSS adı anahtardan türer (camelCase → kebab). Tipler bu eşlemelerden türer; severity ve boyut listeleri `satisfies Record<ArnSeverity | ArnSize, true>` ile tamdır. button ve badge'in renk grupları (`LOOK_COMPONENTS`) grup başına kendi özellik listesini taşır.
+- **Eşlemeler** (`preset.tokens.ts`): her anahtar ve değer türü (`color` = string ya da `{ light, dark }`, `value` = string, `weight` = string | number). CSS adı anahtardan türer (camelCase → kebab). Tipler bu eşlemelerden türer; severity ve boyut listeleri `satisfies Record<ArnSeverity | ArnSize, true>` ile tamdır. Bileşenler tek tabloda (`COMPONENTS`): düz anahtarlar (`props`) ve severity / variant grupları (`groups`), grup başına kendi özellik listesiyle.
 - **Alan → token:**
 
 | Alan | CSS adı |
@@ -33,6 +33,7 @@ export const appConfig: ApplicationConfig = {
 | `components.button.outline.<bg \| borderColor \| bgHover \| bgActive>`, `.ghost.<bg \| bgHover \| bgActive>` | `--arn-button-outline-<özellik>`, `--arn-button-ghost-<özellik>` |
 | `components.badge.<severity>.<color \| bg \| fg \| bgHover>`, `.outline.<bg \| borderColor \| bgHover>`, `.soft.borderColor`, `.radius` | `--arn-badge-…` |
 | `components.input` / `inputGroup` / `checkbox` / `field` (boyut dışı token'lar) | `--arn-<bileşen>-<özellik>` |
+| `components.input.filled.bg` (input-group da okur) | `--arn-input-filled-bg` |
 | `zIndex.<overlay \| dropdown \| popover \| modal \| toast \| tooltip>` (tam sayı) | `--arn-z-<ad>` |
 | `extend` (serbest ağaç) | `--app-<yol>` |
 
@@ -78,7 +79,7 @@ Yok.
 - **Kapsam dışı:** çalışırken tema değiştirme, palet üretme, hazır temalar.
 - **Paket boyutu** (2026-12-23, `build:ui` sonrası esbuild minify): fesm 14.9 KB ham, 8.7 KB minify, 3.6 KB gzip (uyarı metinleri dahil; import edilmezse 0).
 - **SSR:** `@angular/platform-server` kurulu değil; sunucu ayrı bir `Document` + `PLATFORM_ID: 'server'` ile, hydration da serileşen HTML'in yeni belgeye parse edilmesiyle taklit edildi. Gerçek SSR koşusu ROADMAP 0.1.0 SSR maddesinde.
-- Karar maddeleri: decisions 2026-12 "TypeScript tema preset", "Renk token'ları iki eksende", "Overlay container z-index".
+- Karar maddeleri: decisions 2026-12 "TypeScript tema preset", "Renk token'ları iki eksende", "Input variant", "Overlay container z-index".
 
 ## 8. Testler
 
