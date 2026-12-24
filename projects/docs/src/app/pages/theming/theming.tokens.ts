@@ -22,7 +22,7 @@ export const PALETTE_TOKENS: readonly DocsApiToken[] = [
     name: '--arn-black',
     default: 'oklch(0% 0 0deg)',
     description:
-      'Raw palette value. Semantic tokens do not point to it; a few component states mix with it: the destructive hover and --arn-shadow-xs.',
+      'Raw palette value. Semantic tokens do not point to it; a few component states mix with it: the destructive and status hovers, and --arn-shadow-xs.',
   },
   palette('--arn-neutral-50', 'oklch(98.5% 0 0deg)'),
   palette('--arn-neutral-100', 'oklch(97% 0 0deg)'),
@@ -37,6 +37,12 @@ export const PALETTE_TOKENS: readonly DocsApiToken[] = [
   palette('--arn-neutral-950', 'oklch(14.5% 0 0deg)'),
   palette('--arn-red-400', 'oklch(70.4% 0.191 22.216deg)'),
   palette('--arn-red-600', 'oklch(57.7% 0.245 27.325deg)'),
+  palette('--arn-green-400', 'oklch(79.2% 0.209 151.711deg)'),
+  palette('--arn-green-700', 'oklch(52.7% 0.154 150.069deg)'),
+  palette('--arn-amber-400', 'oklch(82.8% 0.189 84.429deg)'),
+  palette('--arn-amber-700', 'oklch(55.5% 0.163 48.998deg)'),
+  palette('--arn-blue-400', 'oklch(70.7% 0.165 254.624deg)'),
+  palette('--arn-blue-600', 'oklch(54.6% 0.245 262.881deg)'),
 ];
 
 export const COLOR_TOKENS: readonly DocsApiToken[] = [
@@ -120,6 +126,39 @@ export const COLOR_TOKENS: readonly DocsApiToken[] = [
     default: 'light-dark(var(--arn-white), var(--arn-white))',
     description:
       'Text on a destructive fill. Not in current shadcn; white in both schemes (the dark button darkens its fill).',
+  },
+  {
+    name: '--arn-success',
+    default: 'light-dark(var(--arn-green-700), var(--arn-green-400))',
+    description:
+      'A finished or healthy state. Not in shadcn; the badge has a success variant. Never the only sign of the status (WCAG 1.4.1).',
+  },
+  {
+    name: '--arn-success-foreground',
+    default: 'light-dark(var(--arn-white), var(--arn-white))',
+    description: 'Text on a success fill: white in both schemes (the dark badge darkens its fill).',
+  },
+  {
+    name: '--arn-warning',
+    default: 'light-dark(var(--arn-amber-700), var(--arn-amber-400))',
+    description:
+      'A state that needs a look soon. Not in shadcn; the badge has a warning variant. Never the only sign of the status.',
+  },
+  {
+    name: '--arn-warning-foreground',
+    default: 'light-dark(var(--arn-white), var(--arn-white))',
+    description: 'Text on a warning fill: white in both schemes (the dark badge darkens its fill).',
+  },
+  {
+    name: '--arn-info',
+    default: 'light-dark(var(--arn-blue-600), var(--arn-blue-400))',
+    description:
+      'A neutral notice. Not in shadcn; the badge has an info variant. Never the only sign of the status.',
+  },
+  {
+    name: '--arn-info-foreground',
+    default: 'light-dark(var(--arn-white), var(--arn-white))',
+    description: 'Text on an info fill: white in both schemes (the dark badge darkens its fill).',
   },
   {
     name: '--arn-border',
@@ -209,7 +248,7 @@ export const SPACING_TOKENS: readonly DocsApiToken[] = [
   { name: '--arn-ring-width', default: '3px', description: 'The focus ring.' },
   {
     name: '--arn-shadow-xs',
-    default: '0 1px 2px 0 color-mix(in oklch, var(--arn-black) 5%, transparent)',
+    default: '0 1px 2px 0 color-mix(in oklab, var(--arn-black) 5%, transparent)',
     description: 'A faint shadow under outlined controls (shadcn shadow-xs).',
   },
 ];
@@ -259,7 +298,8 @@ export const DENSITY_TOKENS: readonly DocsApiToken[] = [
   },
 ];
 
-const isPalette = (name: string): boolean => /^--arn-(white|black|neutral-\d+|red-\d+)$/.test(name);
+const isPalette = (name: string): boolean =>
+  /^--arn-(white|black|(neutral|red|green|amber|blue)-\d+)$/.test(name);
 const isRadius = (name: string): boolean => /^--arn-radius(-[a-z0-9]+)?$/.test(name);
 const isTypography = (name: string): boolean => /^--arn-(font-|text-)/.test(name);
 const isSpacing = (name: string): boolean =>

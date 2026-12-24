@@ -24,7 +24,7 @@ const RULES: readonly (readonly [
   [
     'unbalanced (',
     'rgb(1, 2, 3',
-    'light-dark(calc(1px * 2), color-mix(in oklch, {primary} 80%, white))',
+    'light-dark(calc(1px * 2), color-mix(in oklab, {primary} 80%, white))',
     'unbalanced brackets',
   ],
   ['unbalanced [', '[a', "'a(b', serif", 'unbalanced brackets'],
@@ -70,10 +70,10 @@ describe('preset value checks', () => {
   it('checks the value after the references are resolved', () => {
     // '{primary}' alone would contain "{"; resolved it is var(--arn-primary)
     expect(
-      runPreset({ extend: { a: 'color-mix(in oklch, {primary} 50%, white)' } }).tokens.get(
+      runPreset({ extend: { a: 'color-mix(in oklab, {primary} 50%, white)' } }).tokens.get(
         '--app-a',
       ),
-    ).toBe('color-mix(in oklch, var(--arn-primary) 50%, white)');
+    ).toBe('color-mix(in oklab, var(--arn-primary) 50%, white)');
   });
 
   it('zIndex takes integers only', () => {

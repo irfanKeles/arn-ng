@@ -179,7 +179,7 @@
         --arn-button-destructive-bg,
         light-dark(
           var(--arn-destructive),
-          color-mix(in oklch, var(--arn-destructive) 60%, var(--arn-background))
+          color-mix(in oklab, var(--arn-destructive) 60%, var(--arn-background))
         )
       )
     );
@@ -227,7 +227,7 @@
         var(
           --arn-button-default-bg-hover,
           color-mix(
-            in oklch,
+            in oklab,
             var(--arn-button-bg, var(--arn-button-default-bg, var(--arn-primary))) 90%,
             transparent
           )
@@ -241,7 +241,7 @@
         var(
           --arn-button-secondary-bg-hover,
           color-mix(
-            in oklch,
+            in oklab,
             var(--arn-button-bg, var(--arn-button-secondary-bg, var(--arn-secondary))) 80%,
             transparent
           )
@@ -256,17 +256,17 @@
           --arn-button-destructive-bg-hover,
           light-dark(
             color-mix(
-              in oklch,
+              in oklab,
               var(--arn-button-bg, var(--arn-button-destructive-bg, var(--arn-destructive))) 92%,
               var(--arn-black)
             ),
             color-mix(
-              in oklch,
+              in oklab,
               var(
                   --arn-button-bg,
                   var(
                     --arn-button-destructive-bg,
-                    color-mix(in oklch, var(--arn-destructive) 60%, var(--arn-background))
+                    color-mix(in oklab, var(--arn-destructive) 60%, var(--arn-background))
                   )
                 )
                 83.3333%,
@@ -300,7 +300,7 @@
       var(
         --arn-button-default-bg-active,
         color-mix(
-          in oklch,
+          in oklab,
           var(--arn-button-bg, var(--arn-button-default-bg, var(--arn-primary))) 80%,
           transparent
         )
@@ -314,7 +314,7 @@
       var(
         --arn-button-secondary-bg-active,
         color-mix(
-          in oklch,
+          in oklab,
           var(--arn-button-bg, var(--arn-button-secondary-bg, var(--arn-secondary))),
           var(--arn-secondary-foreground) 10%
         )
@@ -329,17 +329,17 @@
         --arn-button-destructive-bg-active,
         light-dark(
           color-mix(
-            in oklch,
+            in oklab,
             var(--arn-button-bg, var(--arn-button-destructive-bg, var(--arn-destructive))) 84%,
             var(--arn-black)
           ),
           color-mix(
-            in oklch,
+            in oklab,
             var(
                 --arn-button-bg,
                 var(
                   --arn-button-destructive-bg,
-                  color-mix(in oklch, var(--arn-destructive) 60%, var(--arn-background))
+                  color-mix(in oklab, var(--arn-destructive) 60%, var(--arn-background))
                 )
               )
               66.6667%,
@@ -355,7 +355,7 @@
       --arn-button-bg-active,
       var(
         --arn-button-outline-bg-active,
-        color-mix(in oklch, var(--arn-accent), var(--arn-accent-foreground) 10%)
+        color-mix(in oklab, var(--arn-accent), var(--arn-accent-foreground) 10%)
       )
     );
     color: var(--arn-button-fg, var(--arn-button-outline-fg, var(--arn-accent-foreground)));
@@ -366,7 +366,7 @@
       --arn-button-bg-active,
       var(
         --arn-button-ghost-bg-active,
-        color-mix(in oklch, var(--arn-accent), var(--arn-accent-foreground) 10%)
+        color-mix(in oklab, var(--arn-accent), var(--arn-accent-foreground) 10%)
       )
     );
     color: var(--arn-button-fg, var(--arn-button-ghost-fg, var(--arn-accent-foreground)));

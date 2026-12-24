@@ -42,7 +42,7 @@ const OVERRIDE_CODE = `/* Everywhere */
 
 /* In one part of the page */
 .toolbar {
-  --arn-ripple-color: color-mix(in oklch, currentcolor 20%, transparent);
+  --arn-ripple-color: color-mix(in oklab, currentcolor 20%, transparent);
 }`;
 
 @Component({

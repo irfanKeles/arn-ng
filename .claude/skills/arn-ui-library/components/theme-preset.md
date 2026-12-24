@@ -27,10 +27,10 @@ export const appConfig: ApplicationConfig = {
 
 | Alan | CSS adı |
 |---|---|
-| `semantic.<renk>` (19, theme.css'teki her `light-dark()` token'ı), `radius`, `spacing`, `fontSans`, `fontMono` | `--arn-<ad>` |
+| `semantic.<renk>` (25, theme.css'teki her `light-dark()` token'ı; `success`, `warning`, `info` ve `-Foreground`'ları dahil), `radius`, `spacing`, `fontSans`, `fontMono` | `--arn-<ad>` |
 | `control.<height \| paddingInline \| fontSize \| iconSize \| gap>.<xs-xl>` | `--arn-control-<özellik>-<boyut>` |
 | `components.button.<varyant>.<bg \| fg \| borderColor \| bgHover \| bgActive>`, `.radius` | `--arn-button-<varyant>-<özellik>`, `--arn-button-radius` |
-| `components.badge.<varyant>.<bg \| fg \| borderColor \| bgHover>`, `.radius` | `--arn-badge-…` |
+| `components.badge.<varyant>.<bg \| fg \| borderColor \| bgHover>` (7 varyant, durum renkleri dahil), `.radius` | `--arn-badge-…` |
 | `components.input` / `inputGroup` / `checkbox` / `field` (boyut dışı token'lar) | `--arn-<bileşen>-<özellik>` |
 | `zIndex.<overlay \| dropdown \| popover \| modal \| toast \| tooltip>` (tam sayı) | `--arn-z-<ad>` |
 | `extend` (serbest ağaç) | `--app-<yol>` |

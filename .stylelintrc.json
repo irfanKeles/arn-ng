@@ -8,7 +8,8 @@
     "csstools/use-logical": "always",
     "property-disallowed-list": ["/^(margin|padding|border)-(left|right)/", "left", "right"],
     "declaration-property-value-disallowed-list": {
-      "/^(text-align|float|clear)$/": ["left", "right"]
+      "/^(text-align|float|clear)$/": ["left", "right"],
+      "/.*/": ["/\\bin\\s+oklch\\b/i"]
     }
   },
   "overrides": [

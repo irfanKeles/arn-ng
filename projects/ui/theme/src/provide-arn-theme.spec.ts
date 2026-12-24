@@ -203,7 +203,7 @@ describe('provideArnTheme', () => {
       ],
       [
         'var(--arn-primary) in semantic.primary',
-        { semantic: { primary: 'color-mix(in oklch, var(--arn-primary) 90%, black)' } },
+        { semantic: { primary: 'color-mix(in oklab, var(--arn-primary) 90%, black)' } },
       ],
       [
         'primary ↔ ring, {…} one way and var() the other',

@@ -32,10 +32,12 @@ export type ArnButtonVariant =
   'default' | 'secondary' | 'destructive' | 'outline' | 'ghost' | 'link';
 
 /**
- * The look of an `ArnBadge`; the names follow shadcn/ui. A link is `a[arnBadge]`, not a variant.
- * Defined in core so that `ArnConfig.defaults` can name it; `@arn-ng/ui/badge` exports it too.
+ * The look of an `ArnBadge`; the names follow shadcn/ui, plus the status colors `success`,
+ * `warning` and `info` (not in shadcn). A link is `a[arnBadge]`, not a variant. Defined in core so
+ * that `ArnConfig.defaults` can name it; `@arn-ng/ui/badge` exports it too.
  */
-export type ArnBadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline';
+export type ArnBadgeVariant =
+  'default' | 'secondary' | 'destructive' | 'success' | 'warning' | 'info' | 'outline';
 
 /**
  * Per-component defaults of the look. Each one applies where the component's own input is not

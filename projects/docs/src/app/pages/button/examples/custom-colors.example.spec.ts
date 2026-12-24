@@ -67,9 +67,9 @@ describe('ButtonCustomColorsExampleComponent', () => {
       const pressed: readonly [HTMLElement, string][] = [
         [
           secondary,
-          'color-mix(in oklch, var(--arn-button-secondary-bg), var(--arn-secondary-foreground) 10%)',
+          'color-mix(in oklab, var(--arn-button-secondary-bg), var(--arn-secondary-foreground) 10%)',
         ],
-        [brand, 'color-mix(in oklch, var(--arn-button-bg) 80%, transparent)'],
+        [brand, 'color-mix(in oklab, var(--arn-button-bg) 80%, transparent)'],
       ];
 
       for (const [button, active] of pressed) {

@@ -7,6 +7,8 @@
  * Token tiers: raw (palette) → semantic. The component tier (--arn-<component>-<property>) lives in the component's own styles.
  * The size (xs-xl) control tokens and the density factor are here too; a component computes its own token on its host.
  * Values are the shadcn/ui neutral theme; token catalog: .claude/skills/arn-ui-library/components/tokens.md
+ * Every color-mix() of the library is in oklab: the neutrals carry a 0deg hue, which oklch would mix
+ * into a chromatic color (decisions 2026-12, "Renk karışımı oklab").
  *
  * Cascade layers (decisions 2026-12, "Cascade katmanları"): the tokens and the :root color-scheme
  * are in @layer arn.theme, every rule that styles an element (here: ripple, .arn-rtl-mirror; and
@@ -43,6 +45,12 @@
     --arn-neutral-950: oklch(14.5% 0 0deg);
     --arn-red-400: oklch(70.4% 0.191 22.216deg);
     --arn-red-600: oklch(57.7% 0.245 27.325deg);
+    --arn-green-400: oklch(79.2% 0.209 151.711deg);
+    --arn-green-700: oklch(52.7% 0.154 150.069deg);
+    --arn-amber-400: oklch(82.8% 0.189 84.429deg);
+    --arn-amber-700: oklch(55.5% 0.163 48.998deg);
+    --arn-blue-400: oklch(70.7% 0.165 254.624deg);
+    --arn-blue-600: oklch(54.6% 0.245 262.881deg);
 
     /* Semantic: color — light-dark(light, dark) */
     --arn-background: light-dark(var(--arn-white), var(--arn-neutral-950));
@@ -66,6 +74,17 @@
      * its fill instead (red-400 under white is 2.89:1), see the button's stylesheet.
      */
     --arn-destructive-foreground: light-dark(var(--arn-white), var(--arn-white));
+
+    /*
+     * Status colors (not in shadcn): Tailwind green / amber / blue. The foreground is white in both
+     * themes, as for destructive: a component darkens the dark fill toward the background instead.
+     */
+    --arn-success: light-dark(var(--arn-green-700), var(--arn-green-400));
+    --arn-success-foreground: light-dark(var(--arn-white), var(--arn-white));
+    --arn-warning: light-dark(var(--arn-amber-700), var(--arn-amber-400));
+    --arn-warning-foreground: light-dark(var(--arn-white), var(--arn-white));
+    --arn-info: light-dark(var(--arn-blue-600), var(--arn-blue-400));
+    --arn-info-foreground: light-dark(var(--arn-white), var(--arn-white));
 
     /* Dark border and input are white with alpha in shadcn; the palette has no equivalent */
     --arn-border: light-dark(var(--arn-neutral-200), oklch(100% 0 0deg / 10%));
@@ -97,7 +116,7 @@
     --arn-radius-full: 9999px;
 
     /* shadcn shadow-xs */
-    --arn-shadow-xs: 0 1px 2px 0 color-mix(in oklch, var(--arn-black) 5%, transparent);
+    --arn-shadow-xs: 0 1px 2px 0 color-mix(in oklab, var(--arn-black) 5%, transparent);
 
     /* Typography */
     --arn-font-sans:
@@ -180,7 +199,7 @@
      * Ripple (arnRipple). currentcolor resolves on the wave, so the color follows the host's text
      * color and needs no separate dark value. The directive has no stylesheet, so these live here.
      */
-    --arn-ripple-color: color-mix(in oklch, currentcolor 12%, transparent);
+    --arn-ripple-color: color-mix(in oklab, currentcolor 12%, transparent);
     --arn-ripple-duration: 450ms;
     --arn-ripple-easing: cubic-bezier(0, 0, 0.2, 1);
   }

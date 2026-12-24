@@ -186,7 +186,7 @@ function variantTokens(variant: ArnButtonVariant, colors: VariantColors): readon
   ];
 }
 
-const ACCENT_ACTIVE = 'color-mix(in oklch, var(--arn-accent), var(--arn-accent-foreground) 10%)';
+const ACCENT_ACTIVE = 'color-mix(in oklab, var(--arn-accent), var(--arn-accent-foreground) 10%)';
 const ACCENT_TEXT =
   'Without it, the text is --arn-accent-foreground under a hovering pointer and while pressed.';
 
@@ -201,8 +201,8 @@ export const BUTTON_VARIANT_TOKENS: readonly {
       bg: 'var(--arn-primary)',
       fg: 'var(--arn-primary-foreground)',
       border: 'transparent',
-      hover: 'color-mix(in oklch, <bg> 90%, transparent)',
-      active: 'color-mix(in oklch, <bg> 80%, transparent)',
+      hover: 'color-mix(in oklab, <bg> 90%, transparent)',
+      active: 'color-mix(in oklab, <bg> 80%, transparent)',
       derived: true,
     }),
   },
@@ -212,21 +212,21 @@ export const BUTTON_VARIANT_TOKENS: readonly {
       bg: 'var(--arn-secondary)',
       fg: 'var(--arn-secondary-foreground)',
       border: 'transparent',
-      hover: 'color-mix(in oklch, <bg> 80%, transparent)',
-      active: 'color-mix(in oklch, <bg>, var(--arn-secondary-foreground) 10%)',
+      hover: 'color-mix(in oklab, <bg> 80%, transparent)',
+      active: 'color-mix(in oklab, <bg>, var(--arn-secondary-foreground) 10%)',
       derived: true,
     }),
   },
   {
     variant: 'destructive',
     rows: variantTokens('destructive', {
-      bg: 'light-dark(var(--arn-destructive), color-mix(in oklch, var(--arn-destructive) 60%, var(--arn-background)))',
+      bg: 'light-dark(var(--arn-destructive), color-mix(in oklab, var(--arn-destructive) 60%, var(--arn-background)))',
       fg: 'var(--arn-destructive-foreground)',
       border: 'transparent',
       hover:
-        'light-dark(color-mix(in oklch, <bg> 92%, var(--arn-black)), color-mix(in oklch, <bg> 83.3333%, var(--arn-background)))',
+        'light-dark(color-mix(in oklab, <bg> 92%, var(--arn-black)), color-mix(in oklab, <bg> 83.3333%, var(--arn-background)))',
       active:
-        'light-dark(color-mix(in oklch, <bg> 84%, var(--arn-black)), color-mix(in oklch, <bg> 66.6667%, var(--arn-background)))',
+        'light-dark(color-mix(in oklab, <bg> 84%, var(--arn-black)), color-mix(in oklab, <bg> 66.6667%, var(--arn-background)))',
       derived: true,
     }),
   },

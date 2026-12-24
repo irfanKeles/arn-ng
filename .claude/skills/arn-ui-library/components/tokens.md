@@ -25,7 +25,7 @@ Tüketici bir kez ekler: `@import '@arn-ng/ui/theme.css';` (veya `angular.json` 
 
 ### Ham (palet)
 
-Kaynak: Tailwind neutral / red. Yazım Stylelint'e göre (`oklch(L% C Hdeg)`); shadcn `oklch(0.985 0 0)` yazar, değer aynıdır.
+Kaynak: Tailwind neutral / red / green / amber / blue. Yazım Stylelint'e göre (`oklch(L% C Hdeg)`); shadcn `oklch(0.985 0 0)` yazar, değer aynıdır.
 
 | Ad | L | Ad | L |
 |---|---|---|---|
@@ -37,7 +37,7 @@ Kaynak: Tailwind neutral / red. Yazım Stylelint'e göre (`oklch(L% C Hdeg)`); s
 | `--arn-neutral-300` | 87% | `--arn-neutral-900` | 20.5% |
 | `--arn-neutral-400` | 70.8% | `--arn-neutral-950` | 14.5% |
 
-`--arn-red-400`: `oklch(70.4% 0.191 22.216deg)`, `--arn-red-600`: `oklch(57.7% 0.245 27.325deg)`. Neutral'da C ve H sıfırdır.
+`--arn-red-400`: `oklch(70.4% 0.191 22.216deg)`, `--arn-red-600`: `oklch(57.7% 0.245 27.325deg)`. Durum renkleri: `--arn-green-400` `oklch(79.2% 0.209 151.711deg)`, `-700` `oklch(52.7% 0.154 150.069deg)`; `--arn-amber-400` `oklch(82.8% 0.189 84.429deg)`, `-700` `oklch(55.5% 0.163 48.998deg)`; `--arn-blue-400` `oklch(70.7% 0.165 254.624deg)`, `-600` `oklch(54.6% 0.245 262.881deg)`. Neutral'da C ve H sıfırdır.
 
 ### Anlamlı: renk
 
@@ -56,6 +56,8 @@ shadcn karşılığı: aynı ad, `--arn-` öneksiz (`--arn-primary` ↔ `--prima
 | `--arn-muted-foreground` | neutral-500 | neutral-400 |
 | `--arn-destructive` | red-600 | red-400 |
 | `--arn-destructive-foreground` | white | white (güncel shadcn'de yok, §7) |
+| `--arn-success` / `--arn-warning` / `--arn-info` | green-700 / amber-700 / blue-600 | green-400 / amber-400 / blue-400 (shadcn'de yok, §7) |
+| `--arn-success-foreground`, `-warning-`, `-info-` | white | white |
 | `--arn-border` | neutral-200 | `oklch(100% 0 0deg / 10%)` |
 | `--arn-input` | `oklch(65% 0 0deg)` (shadcn neutral-200'den sapma, §7) | `oklch(100% 0 0deg / 40%)` |
 | `--arn-ring` | neutral-500 (shadcn neutral-400'den sapma, §7) | neutral-500 |
@@ -90,7 +92,7 @@ Bileşen token'ı olmalarına rağmen `:root`'tadır (directive'in stil dosyası
 
 | Ad | Varsayılan | Not |
 |---|---|---|
-| `--arn-ripple-color` | `color-mix(in oklch, currentcolor 12%, transparent)` | `currentcolor` kullanıldığı elemanda çözülür: metin rengini izler, dark mode ayarı gerekmez |
+| `--arn-ripple-color` | `color-mix(in oklab, currentcolor 12%, transparent)` | `currentcolor` kullanıldığı elemanda çözülür: metin rengini izler, dark mode ayarı gerekmez |
 | `--arn-ripple-duration` | `450ms` | Düz `ms` / `s` değeri olmalı |
 | `--arn-ripple-easing` | `cubic-bezier(0, 0, 0.2, 1)` | |
 
@@ -111,7 +113,7 @@ Tüketicinin kuralı `theme.css` import'undan SONRA gelmelidir (aynı özgüllü
 
 ## 5. Davranış ve a11y
 
-Kontrast: `foreground`/`background`, `primary-foreground`/`primary` ve `muted-foreground`/`background` çiftleri shadcn değerleridir. Odak halkası `--arn-ring` iki temada da arka plana karşı en az 3:1 (WCAG 1.4.11): açıkta beyaz üstünde ≈4.7:1, koyuda neutral-950 üstünde ≈4.2:1. Kontrol kenarlığı `--arn-input` iki temada `--arn-background` ve `--arn-card`'a karşı en az 3:1: açıkta ≈3.23:1, koyuda ≈3.77:1 (950) / ≈3.82:1 (900); koyu değer yarı saydam, spec zemine sRGB'de karıştırıp hesaplar. Oranları paylaşımlı test helper'ı hesaplar (`projects/ui/testing/contrast.ts`: kromatik ve alfalı oklch, gamut dışı kanal kırpılır; [karar](../decisions/2026-11.md)). `--arn-border` dekoratiftir, kapsam dışı; bileşen spec'lerindeki axe testi `theme.css` yüklüyken koşar (`angular.json` → ui `test-build.options.styles`).
+Kontrast: `foreground`/`background`, `primary-foreground`/`primary` ve `muted-foreground`/`background` çiftleri shadcn değerleridir. Durum renkleri (açık / koyu, beyaz yazı; koyuda dolgu %60 zemine karışır): success 4.94/4.91, warning 5.05/4.80, info 5.26/6.49; metin olarak `--arn-background` üstünde 4.94/11.15, 5.05/11.53, 5.26/7.51 ([badge.md](badge.md) §5). Odak halkası `--arn-ring` iki temada da arka plana karşı en az 3:1 (WCAG 1.4.11): açıkta beyaz üstünde ≈4.7:1, koyuda neutral-950 üstünde ≈4.2:1. Kontrol kenarlığı `--arn-input` iki temada `--arn-background` ve `--arn-card`'a karşı en az 3:1: açıkta ≈3.23:1, koyuda ≈3.77:1 (950) / ≈3.82:1 (900); koyu değer yarı saydam, spec zemine sRGB'de karıştırıp hesaplar. Oranları paylaşımlı test helper'ı hesaplar (`projects/ui/testing/contrast.ts`: kromatik ve alfalı oklch, gamut dışı kanal kırpılır; [karar](../decisions/2026-11.md)). `--arn-border` dekoratiftir, kapsam dışı; bileşen spec'lerindeki axe testi `theme.css` yüklüyken koşar (`angular.json` → ui `test-build.options.styles`).
 
 ## 6. Form uyumu
 
@@ -119,9 +121,9 @@ Yok.
 
 ## 7. Kısıtlar ve kararlar
 
-- **shadcn'den sapmalar:** (1) dark mode `.dark` bloğunda yeniden tanımlama yerine `light-dark()`; gerekçe: değerler tek yerde, iç içe tema ve sistem tercihi bedava. (2) `.light` sınıfı eklendi. (3) oklch yazımı (yüzde ve `deg`); gerekçe: Stylelint kuralı kapatmamak. (4) `--arn-` öneki. (5) `--arn-ring` açık temada neutral-500 (shadcn neutral-400): neutral-400 beyaz üstünde ≈2.6:1, WCAG 1.4.11'in 3:1'inin altında; koyu tema shadcn'deki gibi neutral-500. (6) `--arn-input` açıkta `oklch(65% 0 0deg)`, koyuda beyaz %40 (shadcn neutral-200 / beyaz %15: ≈1.26:1 / ≈1.47:1); neutral-500 değil, odakta kenarlık rengi halkadan ayrı kalsın diye. (7) `--arn-destructive-foreground` (güncel shadcn'de yok; shadcn button `text-white` yazar): iki temada white; koyu button dolgusunu `--arn-background`'la karıştırarak koyulaştırır (red-400 üstünde beyaz 2.89:1). Button ile geldi, birlikte `--arn-black`, `--arn-shadow-xs`, `--arn-radius-full` ([button.md](button.md)). Karar: [decisions/2026-11.md](../decisions/2026-11.md).
-- **Eklenmeyenler:** `chart-*`, `sidebar-*` (ilgili bileşen yok; iki resmi shadcn kaynağı chart için farklı değer veriyor), `success/warning/info` (shadcn'de yok). İhtiyaç duyan bileşenle ayrı karar.
-- **Nötr hue'su:** palet nötrleri `oklch(L 0 0deg)` yazılır; Chromium `color-mix(in oklch, …)`'te bu hue'yu 0° olarak karıştırır ("missing" saymaz), kromatik bir renkle karışım biraz 0°'ye kayar (button destructive oranları). `none` yazımı ROADMAP Teknik backlog'da.
+- **shadcn'den sapmalar:** (1) dark mode `.dark` bloğunda yeniden tanımlama yerine `light-dark()`; gerekçe: değerler tek yerde, iç içe tema ve sistem tercihi bedava. (2) `.light` sınıfı eklendi. (3) oklch yazımı (yüzde ve `deg`); gerekçe: Stylelint kuralı kapatmamak. (4) `--arn-` öneki. (5) `--arn-ring` açık temada neutral-500 (shadcn neutral-400): neutral-400 beyaz üstünde ≈2.6:1, WCAG 1.4.11'in 3:1'inin altında; koyu tema shadcn'deki gibi neutral-500. (6) `--arn-input` açıkta `oklch(65% 0 0deg)`, koyuda beyaz %40 (shadcn neutral-200 / beyaz %15: ≈1.26:1 / ≈1.47:1); neutral-500 değil, odakta kenarlık rengi halkadan ayrı kalsın diye. (7) `--arn-destructive-foreground` (güncel shadcn'de yok; shadcn button `text-white` yazar): iki temada white; koyu button dolgusunu `--arn-background`'la karıştırarak koyulaştırır (red-400 üstünde beyaz 2.89:1). Button ile geldi, birlikte `--arn-black`, `--arn-shadow-xs`, `--arn-radius-full` ([button.md](button.md)). Karar: [decisions/2026-11.md](../decisions/2026-11.md). (8) `--arn-success` / `-warning` / `-info` ve beyaz `-foreground`'ları (shadcn'de yok): yalnız badge varyantları kullanır, button'da yok ([karar](../decisions/2026-12.md) "Durum renkleri").
+- **Eklenmeyenler:** `chart-*`, `sidebar-*` (ilgili bileşen yok; iki resmi shadcn kaynağı chart için farklı değer veriyor). İhtiyaç duyan bileşenle ayrı karar.
+- **Nötr hue'su ve karışım:** palet nötrleri `oklch(L 0 0deg)` yazılır; üç motor da bu hue'yu `color-mix(in oklch, …)`'te 0° olarak karıştırır, kromatik renk 0°'ye kayardı (koyu %60 yeşil kahverengiye, mavi mora). Bu yüzden kütüphanenin bütün karışımları `in oklab` (hue yok, nötrle karışımda renk tonunu korur); `in oklch` Stylelint'te yasak. Nötr hue'su artık sonucu etkilemez, `none` yazımı gerekmez ([karar](../decisions/2026-12.md) "Renk karışımı oklab").
 - **Tarayıcı tabanı:** `light-dark()` → Chrome 123, Safari 17.5; Firefox tabanı 121, `:has()` (input-group, [../decisions/2026-12.md](../decisions/2026-12.md)). Fallback yok ([../SKILL.md](../SKILL.md) hedef tarayıcı).
 - `sideEffects: false` kaldı; CSS, `styles` veya CSS `@import` ile eklenir, JS'ten import edilmez.
 - Font adları büyük harf içeriyorsa tırnaklanır (Stylelint `value-keyword-case`); `-apple-system`/`BlinkMacSystemFont` yerine `system-ui`.
@@ -129,7 +131,7 @@ Yok.
 
 ## 8. Testler
 
-`projects/ui/testing/theme.spec.ts`: tüm anlamlı token'lar tanımlı; `--arn-black`, `--arn-destructive-foreground` iki temada white, `--arn-radius-full` tabanı izlemez, `--arn-shadow-xs`; overlay katman token'ları artan tamsayı ve katman sınıfı tek başına etkisiz; `--arn-z-overlay` 1000 ve sağlayıcısız durumda preset elemanı yok; ripple token'ları ve iki ripple sınıfı; sınıfsız durumda sistem tercihi; `.dark` / `.light` zorlaması; odak halkası iki temada neutral-500 ve arka plana karşı ≥3:1; iç içe sınıflar; radius ölçeği ve türetilmiş token tuzağı; boyut ve density testleri [tokens-sizes.md](tokens-sizes.md) §8'de. Paketlenmiş hali `local-package-test.md` akışıyla sınandı (2026-10: tüketici `@import` + `ng build`). Boşluk: gerçek tarayıcıda otomatik görsel karşılaştırma yok (`/theming` sayfası elle bakmaya yarar: [docs-site-pages-guides.md](../../arn-docs-site/components/docs-site-pages-guides.md)).
+`projects/ui/testing/theme.spec.ts`: tüm anlamlı token'lar tanımlı; `--arn-black`, `--arn-destructive-foreground` ve üç durum `-foreground`'u iki temada white, durum renkleri paletin doğru adımı, `color-mix(in oklab, …)` nötrle karışımda renkli primary ve dört tonun hue'sunu korur (oklch'te yeşil >30° kayar; üç motor), `--arn-radius-full` tabanı izlemez, `--arn-shadow-xs`; overlay katman token'ları artan tamsayı ve katman sınıfı tek başına etkisiz; `--arn-z-overlay` 1000 ve sağlayıcısız durumda preset elemanı yok; ripple token'ları ve iki ripple sınıfı; sınıfsız durumda sistem tercihi; `.dark` / `.light` zorlaması; odak halkası iki temada neutral-500 ve arka plana karşı ≥3:1; iç içe sınıflar; radius ölçeği ve türetilmiş token tuzağı; boyut ve density testleri [tokens-sizes.md](tokens-sizes.md) §8'de. Paketlenmiş hali `local-package-test.md` akışıyla sınandı (2026-10: tüketici `@import` + `ng build`). Boşluk: gerçek tarayıcıda otomatik görsel karşılaştırma yok (`/theming` sayfası elle bakmaya yarar: [docs-site-pages-guides.md](../../arn-docs-site/components/docs-site-pages-guides.md)).
 
 ## 9. Bağlantılar
 

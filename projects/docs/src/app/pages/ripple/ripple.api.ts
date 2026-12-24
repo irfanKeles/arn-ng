@@ -28,7 +28,7 @@ export const RIPPLE_INPUTS: readonly DocsApiInput[] = [
 export const RIPPLE_TOKENS: readonly DocsApiToken[] = [
   {
     name: '--arn-ripple-color',
-    default: 'color-mix(in oklch, currentcolor 12%, transparent)',
+    default: 'color-mix(in oklab, currentcolor 12%, transparent)',
     description:
       'The color of the wave. currentcolor is the text color of the element, so it fits light and dark themes.',
   },

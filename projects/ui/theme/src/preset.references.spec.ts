@@ -10,7 +10,7 @@ describe('preset references', () => {
           sidebar: 'red',
           brand: { accent: 'blue' },
           a: '{sidebar}',
-          b: 'color-mix(in oklch, {brand.accent} 50%, {primaryForeground})',
+          b: 'color-mix(in oklab, {brand.accent} 50%, {primaryForeground})',
           c: '{brandAccent}',
         },
       });
@@ -19,7 +19,7 @@ describe('preset references', () => {
       expect(tokens.get('--arn-ring')).toBe('var(--arn-primary)');
       expect(tokens.get('--app-a')).toBe('var(--app-sidebar)');
       expect(tokens.get('--app-b')).toBe(
-        'color-mix(in oklch, var(--app-brand-accent) 50%, var(--arn-primary-foreground))',
+        'color-mix(in oklab, var(--app-brand-accent) 50%, var(--arn-primary-foreground))',
       );
       expect(tokens.get('--app-c')).toBe('var(--app-brand-accent)');
     });
@@ -137,7 +137,7 @@ describe('preset references', () => {
     describe('plain var() references are edges too', () => {
       it('a color that refers to itself with var()', () => {
         const { tokens, warnings } = runPreset({
-          semantic: { primary: 'color-mix(in oklch, var(--arn-primary) 90%, black)' },
+          semantic: { primary: 'color-mix(in oklab, var(--arn-primary) 90%, black)' },
         });
 
         expect(tokens.has('--arn-primary')).toBe(false);
@@ -185,7 +185,7 @@ describe('preset references', () => {
 
       it('the name of the function is not case sensitive: VAR() is an edge', () => {
         const { tokens, warnings } = runPreset({
-          semantic: { primary: 'color-mix(in oklch, VAR(--arn-primary) 90%, black)' },
+          semantic: { primary: 'color-mix(in oklab, VAR(--arn-primary) 90%, black)' },
         });
 
         expect(tokens.has('--arn-primary')).toBe(false);

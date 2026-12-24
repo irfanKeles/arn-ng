@@ -30,13 +30,37 @@ class Host {
 type Part = 'bg' | 'fg' | 'border';
 type Face = 'static' | 'link' | 'dot';
 
-const VARIANTS: readonly ArnBadgeVariant[] = ['default', 'secondary', 'destructive', 'outline'];
-const FILLED: readonly ArnBadgeVariant[] = ['default', 'secondary', 'destructive'];
+const VARIANTS: readonly ArnBadgeVariant[] = [
+  'default',
+  'secondary',
+  'destructive',
+  'success',
+  'warning',
+  'info',
+  'outline',
+];
+const FILLED: readonly ArnBadgeVariant[] = [
+  'default',
+  'secondary',
+  'destructive',
+  'success',
+  'warning',
+  'info',
+];
+/** destructive and the status colors: the same pattern (decisions 2026-12, "Durum renkleri"). */
+const TONED = ['destructive', 'success', 'warning', 'info'] as const;
 const SCHEMES = ['light', 'dark'] as const;
 const PROPERTIES = ['bg', 'fg', 'border-color', 'bg-hover'] as const;
 
-const DESTRUCTIVE_FILL =
-  'light-dark(var(--arn-destructive), color-mix(in oklch, var(--arn-destructive) 60%, var(--arn-background)))';
+/** The library value of a toned variant: plain in light, 60% toward the background in dark. */
+const toned = (color: (typeof TONED)[number]) => ({
+  bg: `light-dark(var(--arn-${color}), color-mix(in oklab, var(--arn-${color}) 60%, var(--arn-background)))`,
+  fg: `var(--arn-${color}-foreground)`,
+  border: 'transparent',
+  hover: `light-dark(color-mix(in oklab, var(--arn-${color}) 92%, var(--arn-black)), color-mix(in oklab, var(--arn-${color}) 50%, var(--arn-background)))`,
+  dotBg: `var(--arn-${color})`,
+  dotBorder: 'transparent',
+});
 
 /** The library value of every variant without any token (decisions 2026-11, "ArnBadge uygulaması"). */
 const LIBRARY: Readonly<
@@ -49,7 +73,7 @@ const LIBRARY: Readonly<
     bg: 'var(--arn-primary)',
     fg: 'var(--arn-primary-foreground)',
     border: 'transparent',
-    hover: 'color-mix(in oklch, var(--arn-primary) 85%, var(--arn-background))',
+    hover: 'color-mix(in oklab, var(--arn-primary) 85%, var(--arn-background))',
     dotBg: 'var(--arn-primary)',
     dotBorder: 'transparent',
   },
@@ -57,19 +81,14 @@ const LIBRARY: Readonly<
     bg: 'var(--arn-secondary)',
     fg: 'var(--arn-secondary-foreground)',
     border: 'transparent',
-    hover: 'color-mix(in oklch, var(--arn-secondary) 85%, var(--arn-foreground))',
+    hover: 'color-mix(in oklab, var(--arn-secondary) 85%, var(--arn-foreground))',
     dotBg: 'var(--arn-muted-foreground)',
     dotBorder: 'transparent',
   },
-  destructive: {
-    bg: DESTRUCTIVE_FILL,
-    fg: 'var(--arn-destructive-foreground)',
-    border: 'transparent',
-    hover:
-      'light-dark(color-mix(in oklch, var(--arn-destructive) 92%, var(--arn-black)), color-mix(in oklch, var(--arn-destructive) 50%, var(--arn-background)))',
-    dotBg: 'var(--arn-destructive)',
-    dotBorder: 'transparent',
-  },
+  destructive: toned('destructive'),
+  success: toned('success'),
+  warning: toned('warning'),
+  info: toned('info'),
   outline: {
     bg: 'transparent',
     fg: 'var(--arn-foreground)',
@@ -81,11 +100,13 @@ const LIBRARY: Readonly<
 };
 
 /** The link hover fill a filled variant derives from a given fill. */
+const tonedHover = (fill: string): string =>
+  `light-dark(color-mix(in oklab, ${fill} 92%, var(--arn-black)), color-mix(in oklab, ${fill} 83.3333%, var(--arn-background)))`;
+
 const DERIVED: Readonly<Record<string, (fill: string) => string>> = {
-  default: (fill) => `color-mix(in oklch, ${fill} 85%, var(--arn-background))`,
-  secondary: (fill) => `color-mix(in oklch, ${fill} 85%, var(--arn-foreground))`,
-  destructive: (fill) =>
-    `light-dark(color-mix(in oklch, ${fill} 92%, var(--arn-black)), color-mix(in oklch, ${fill} 83.3333%, var(--arn-background)))`,
+  default: (fill) => `color-mix(in oklab, ${fill} 85%, var(--arn-background))`,
+  secondary: (fill) => `color-mix(in oklab, ${fill} 85%, var(--arn-foreground))`,
+  ...Object.fromEntries(TONED.map((color) => [color, tonedHover])),
 };
 
 const BLUE = 'oklch(55% 0.2 260deg)';
@@ -291,7 +312,7 @@ describe('ArnBadge variant tokens', () => {
   });
 
   describe('the dot', () => {
-    for (const variant of ['default', 'destructive'] as const) {
+    for (const variant of ['default', ...TONED] as const) {
       it(`${variant}: reads --arn-badge-${variant}-bg`, async () => {
         await render();
         box.style.setProperty(`--arn-badge-${variant}-bg`, SENTINEL);
@@ -334,8 +355,8 @@ describe('ArnBadge variant tokens', () => {
       'bg-hover': ['link', 'bg', true],
     };
 
-    it('lists 16 tokens', () => {
-      expect(VARIANTS.length * PROPERTIES.length).toBe(16);
+    it('lists 28 tokens', () => {
+      expect(VARIANTS.length * PROPERTIES.length).toBe(28);
     });
 
     for (const variant of VARIANTS) {

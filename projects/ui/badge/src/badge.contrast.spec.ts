@@ -39,18 +39,39 @@ type Pair = readonly [light: number, dark: number];
 const EXPECTED: Readonly<Record<ArnBadgeVariant, { background: Pair; card: Pair; hover: Pair }>> = {
   default: { background: [17.16, 14.22], card: [17.16, 14.22], hover: [11.96, 9.77] },
   secondary: { background: [16.42, 14.48], card: [16.42, 14.48], hover: [11.19, 9.73] },
-  destructive: { background: [4.76, 6.94], card: [4.76, 6.94], hover: [5.73, 8.74] },
+  destructive: { background: [4.76, 6.92], card: [4.76, 6.92], hover: [5.75, 8.71] },
+  success: { background: [4.94, 4.91], card: [4.94, 4.91], hover: [5.95, 6.53] },
+  warning: { background: [5.05, 4.8], card: [5.05, 4.8], hover: [6.07, 6.41] },
+  info: { background: [5.26, 6.49], card: [5.26, 6.49], hover: [6.3, 8.25] },
   outline: { background: [19.79, 18.96], card: [19.79, 17.16], hover: [18.15, 14.48] },
 };
 
 /**
+ * A status color as text (a consumer's own message, an icon next to the badge) against the page,
+ * light / dark: --arn-<color> on --arn-background and on --arn-card (decisions 2026-12, "Durum
+ * renkleri").
+ */
+const AS_TEXT: Readonly<
+  Record<'destructive' | 'success' | 'warning' | 'info', Record<'background' | 'card', Pair>>
+> = {
+  destructive: { background: [4.76, 6.84], card: [4.76, 6.19] },
+  success: { background: [4.94, 11.15], card: [4.94, 10.09] },
+  warning: { background: [5.05, 11.53], card: [5.05, 10.43] },
+  info: { background: [5.26, 7.51], card: [5.26, 6.79] },
+};
+
+/**
  * The dot (a graphic, WCAG 1.4.11) against --arn-background, light / dark. Default: --arn-primary;
- * secondary and outline (a ring): --arn-muted-foreground; destructive: the plain --arn-destructive.
+ * secondary and outline (a ring): --arn-muted-foreground; destructive and the status colors: the
+ * plain --arn-<variant>.
  */
 const DOT: Readonly<Record<ArnBadgeVariant, Pair>> = {
   default: [17.91, 15.72],
   secondary: [4.73, 7.63],
   destructive: [4.76, 6.84],
+  success: [4.94, 11.15],
+  warning: [5.05, 11.53],
+  info: [5.26, 7.51],
   outline: [4.73, 7.63],
 };
 
@@ -165,11 +186,11 @@ describe('ArnBadge contrast', () => {
       }
 
       // WCAG 1.4.11: the ring is the focus indicator of a link badge, against the page background
-      for (const variant of ['default', 'destructive'] as const) {
+      for (const variant of ['default', 'destructive', 'success', 'warning', 'info'] as const) {
         it(`${variant} link: the focus ring color has at least 3:1 against the background`, async () => {
           const { page, get } = await render(scheme, variant);
           const ring = getComputedStyle(get('a.arn-badge')).getPropertyValue(
-            variant === 'destructive' ? '--arn-destructive' : '--arn-ring',
+            variant === 'default' ? '--arn-ring' : `--arn-${variant}`,
           );
           const probe = document.createElement('span');
 
@@ -179,6 +200,24 @@ describe('ArnBadge contrast', () => {
           expect(contrastRatio(getComputedStyle(probe).color, page)).toBeGreaterThanOrEqual(3);
           probe.remove();
         });
+      }
+
+      for (const [color, expected] of Object.entries(AS_TEXT)) {
+        for (const surface of ['background', 'card'] as const) {
+          it(`--arn-${color} as text on --arn-${surface}: ${String(expected[surface][index])}:1`, async () => {
+            const { page, get } = await render(scheme, 'default', surface);
+            const probe = document.createElement('span');
+
+            probe.style.color = `var(--arn-${color})`;
+            get('.arn-test-surface').appendChild(probe);
+
+            const value = contrastRatio(getComputedStyle(probe).color, page);
+
+            probe.remove();
+            expect(value.toFixed(2)).toBe(expected[surface][index].toFixed(2));
+            expect(value).toBeGreaterThanOrEqual(4.5);
+          });
+        }
       }
 
       it('a disabled link is exempt from contrast (WCAG 1.4.3); it is only half opaque', async () => {
