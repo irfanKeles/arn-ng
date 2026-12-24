@@ -14,11 +14,11 @@ import {
   provideArn,
 } from '@arn-ng/ui/core';
 import { ArnBadge } from './badge';
-import type { ArnBadgeVariant } from './badge.types';
+import type { ArnBadgeVariant, ArnSeverity } from './badge.types';
 
 /*
- * ArnConfig.defaults.badge. The values differ from the library default (default): outline as the
- * default, destructive as the input. The badge has no size: the global size must not reach it.
+ * ArnConfig.defaults.badge. The values differ from the library default (primary, solid): outline
+ * or secondary as the default, soft or destructive as the input. The badge has no size: the global size must not reach it.
  */
 @Component({
   selector: 'arn-badge-defaults-host',
@@ -28,6 +28,7 @@ import type { ArnBadgeVariant } from './badge.types';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class Host {
+  readonly severity = signal<ArnSeverity | undefined>(undefined);
   readonly variant = signal<ArnBadgeVariant | undefined>(undefined);
   readonly sectionSize = signal<ArnSize | undefined>(undefined);
   readonly sectionDefaults = signal<ArnComponentDefaults | undefined>(undefined);
@@ -37,7 +38,7 @@ const TEMPLATE = `
   <arn-badge class="at-root">Root</arn-badge>
   <a arnBadge href="#x" class="link">Link</a>
   <div arnConfig [size]="sectionSize()" [defaults]="sectionDefaults()">
-    <arn-badge class="in-section" [variant]="variant()">In</arn-badge>
+    <arn-badge class="in-section" [severity]="severity()" [variant]="variant()">In</arn-badge>
   </div>`;
 
 describe('ArnBadge component defaults', () => {
@@ -54,8 +55,11 @@ describe('ArnBadge component defaults', () => {
     return { host: fixture.componentInstance, root: fixture.nativeElement as HTMLElement };
   }
 
-  function variantOf(root: Element, selector: string): string | null {
-    return root.querySelector(selector)?.getAttribute('data-variant') ?? null;
+  /** "<data-severity> <data-variant>" of an element. */
+  function lookOf(root: Element, selector: string): string {
+    const badge = el(root, selector);
+
+    return ['data-severity', 'data-variant'].map((name) => badge.getAttribute(name)).join(' ');
   }
 
   function el(root: Element, selector: string): HTMLElement {
@@ -74,11 +78,11 @@ describe('ArnBadge component defaults', () => {
     vi.restoreAllMocks();
   });
 
-  it('control: without any config, default', async () => {
+  it('control: without any config, primary and solid', async () => {
     const { root } = await render();
 
-    expect(variantOf(root, '.at-root')).toBe('default');
-    expect(variantOf(root, '.link')).toBe('default');
+    expect(lookOf(root, '.at-root')).toBe('primary solid');
+    expect(lookOf(root, '.link')).toBe('primary solid');
   });
 
   it('the component default applies to <arn-badge> and a[arnBadge], and the CSS follows it', async () => {
@@ -89,16 +93,16 @@ describe('ArnBadge component defaults', () => {
 
     const { root } = await render([provideArn({ defaults: { badge: { variant: 'outline' } } })]);
 
-    expect(variantOf(root, '.at-root')).toBe('outline');
-    expect(variantOf(root, '.link')).toBe('outline');
+    expect(lookOf(root, '.at-root')).toBe('primary outline');
+    expect(lookOf(root, '.link')).toBe('primary outline');
     expect(getComputedStyle(el(root, '.at-root')).backgroundColor).not.toBe(controlBackground);
   });
 
-  it('a status variant can be the component default', async () => {
-    const { root } = await render([provideArn({ defaults: { badge: { variant: 'success' } } })]);
+  it('a status severity can be the component default', async () => {
+    const { root } = await render([provideArn({ defaults: { badge: { severity: 'success' } } })]);
 
-    expect(variantOf(root, '.at-root')).toBe('success');
-    expect(variantOf(root, '.link')).toBe('success');
+    expect(lookOf(root, '.at-root')).toBe('success solid');
+    expect(lookOf(root, '.link')).toBe('success solid');
   });
 
   it('the input wins over the component default, and not given falls back to it', async () => {
@@ -106,13 +110,18 @@ describe('ArnBadge component defaults', () => {
       provideArn({ defaults: { badge: { variant: 'outline' } } }),
     ]);
 
-    host.variant.set('destructive');
+    host.variant.set('soft');
     await fixture?.whenStable();
-    expect(variantOf(root, '.in-section')).toBe('destructive');
+    expect(lookOf(root, '.in-section')).toBe('primary soft');
 
     host.variant.set(undefined);
+    host.severity.set('destructive');
     await fixture?.whenStable();
-    expect(variantOf(root, '.in-section')).toBe('outline');
+    expect(lookOf(root, '.in-section')).toBe('destructive outline');
+
+    host.severity.set(undefined);
+    await fixture?.whenStable();
+    expect(lookOf(root, '.in-section')).toBe('primary outline');
   });
 
   it('a button default and the global size do not reach the badge', async () => {
@@ -120,42 +129,43 @@ describe('ArnBadge component defaults', () => {
       provideArn({ size: 'xs', defaults: { button: { variant: 'ghost', size: 'xl' } } }),
     ]);
 
-    expect(variantOf(root, '.at-root')).toBe('default');
+    expect(lookOf(root, '.at-root')).toBe('primary solid');
     expect(el(root, '.at-root').hasAttribute('data-size')).toBe(false);
   });
 
   it('control: a section size changes nothing on the badge (it has no size)', async () => {
     const { host, root } = await render([
-      provideArn({ defaults: { badge: { variant: 'secondary' } } }),
+      provideArn({ defaults: { badge: { severity: 'secondary' } } }),
     ]);
 
     host.sectionSize.set('lg');
     await fixture?.whenStable();
 
-    expect(variantOf(root, '.in-section')).toBe('secondary');
+    expect(lookOf(root, '.in-section')).toBe('secondary solid');
     expect(el(root, '.in-section').hasAttribute('data-size')).toBe(false);
   });
 
   it('a section default wins over provideArn', async () => {
     const { host, root } = await render([
-      provideArn({ defaults: { badge: { variant: 'secondary' } } }),
+      provideArn({ defaults: { badge: { severity: 'secondary' } } }),
     ]);
 
-    expect(variantOf(root, '.in-section')).toBe('secondary');
+    expect(lookOf(root, '.in-section')).toBe('secondary solid');
 
     host.sectionDefaults.set({ badge: { variant: 'outline' } });
     await fixture?.whenStable();
-    expect(variantOf(root, '.in-section')).toBe('outline');
-    expect(variantOf(root, '.at-root')).toBe('secondary');
+    // the severity still comes from provideArn: the levels are deep-merged
+    expect(lookOf(root, '.in-section')).toBe('secondary outline');
+    expect(lookOf(root, '.at-root')).toBe('secondary solid');
   });
 
   it('follows ArnConfigService.setDefaults (OnPush)', async () => {
     const { root } = await render();
 
-    TestBed.inject(ArnConfigService).setDefaults({ badge: { variant: 'destructive' } });
+    TestBed.inject(ArnConfigService).setDefaults({ badge: { severity: 'destructive' } });
     await fixture?.whenStable();
 
-    expect(variantOf(root, '.at-root')).toBe('destructive');
-    expect(variantOf(root, '.in-section')).toBe('destructive');
+    expect(lookOf(root, '.at-root')).toBe('destructive solid');
+    expect(lookOf(root, '.in-section')).toBe('destructive solid');
   });
 });

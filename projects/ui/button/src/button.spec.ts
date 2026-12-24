@@ -25,7 +25,7 @@ import {
 } from '../../testing/pointer';
 import { ArnBadge } from '../../badge/src/badge';
 import { ArnButton } from './button';
-import type { ArnButtonVariant } from './button.types';
+import type { ArnButtonVariant, ArnSeverity } from './button.types';
 
 /** The template is set per test (`TestBed.overrideTemplate`); the fields are what it binds. */
 @Component({
@@ -36,7 +36,8 @@ import type { ArnButtonVariant } from './button.types';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class Host {
-  readonly variant = signal<ArnButtonVariant>('default');
+  readonly severity = signal<ArnSeverity>('primary');
+  readonly variant = signal<ArnButtonVariant>('solid');
   readonly size = signal<ArnSize | undefined>(undefined);
   readonly sectionSize = signal<ArnSize | undefined>(undefined);
   readonly direction = signal<ArnDirection | undefined>(undefined);
@@ -52,14 +53,17 @@ class Host {
   }
 }
 
-const VARIANTS: readonly ArnButtonVariant[] = [
-  'default',
+const SEVERITIES: readonly ArnSeverity[] = [
+  'primary',
   'secondary',
+  'success',
+  'info',
+  'warning',
   'destructive',
-  'outline',
-  'ghost',
-  'link',
 ];
+const VARIANTS: readonly ArnButtonVariant[] = ['solid', 'outline', 'ghost', 'link'];
+/** The 24 combinations. */
+const LOOKS = SEVERITIES.flatMap((severity) => VARIANTS.map((variant) => ({ severity, variant })));
 const SIZES: readonly ArnSize[] = ['xs', 'sm', 'md', 'lg', 'xl'];
 
 /** The control tokens per size, in rem (tokens-sizes.md §3). */
@@ -84,10 +88,13 @@ const TOKENS = [
   'icon-size',
   'gap',
   'radius',
-  // The variant step: --arn-button-<variant>-<property> (decisions 2026-12, "Varyant token'ları")
-  ...VARIANTS.flatMap((variant) =>
-    ['bg', 'fg', 'border-color', 'bg-hover', 'bg-active'].map((name) => `${variant}-${name}`),
+  'color',
+  // The severity and the variant tokens (decisions 2026-12, "Renk token'ları iki eksende")
+  ...SEVERITIES.flatMap((severity) =>
+    ['color', 'bg', 'fg', 'bg-hover', 'bg-active'].map((name) => `${severity}-${name}`),
   ),
+  ...['bg', 'border-color', 'bg-hover', 'bg-active'].map((name) => `outline-${name}`),
+  ...['bg', 'bg-hover', 'bg-active'].map((name) => `ghost-${name}`),
 ].map((name) => `--arn-button-${name}`);
 
 const ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12" /></svg>';
@@ -192,47 +199,35 @@ describe('ArnButton', () => {
     });
   });
 
-  describe('variant', () => {
-    it('is default when not given', async () => {
+  describe('severity and variant', () => {
+    it('is primary and solid when not given', async () => {
       const { root } = await render('<button arnButton type="button">Save</button>');
 
-      expect(el(root).getAttribute('data-variant')).toBe('default');
+      expect(el(root).getAttribute('data-severity')).toBe('primary');
+      expect(el(root).getAttribute('data-variant')).toBe('solid');
     });
 
-    it('writes each variant on the element', async () => {
+    it('writes both on the element; with every one a 1px border and the same height', async () => {
       const { host, root } = await render(
-        '<button arnButton type="button" [variant]="variant()">Save</button>',
+        '<button arnButton type="button" [severity]="severity()" [variant]="variant()">Save</button>',
       );
 
-      for (const variant of VARIANTS) {
+      for (const { severity, variant } of LOOKS) {
+        host.severity.set(severity);
         host.variant.set(variant);
         await settle();
 
-        expect(el(root).getAttribute('data-variant')).toBe(variant);
+        const button = el(root);
+        const style = getComputedStyle(button);
+
+        expect([
+          button.getAttribute('data-severity'),
+          button.getAttribute('data-variant'),
+          style.borderTopWidth,
+          style.borderTopStyle,
+          heightOf(button),
+        ]).toEqual([severity, variant, '1px', 'solid', 2.25 * rem]);
       }
-    });
-
-    it('every variant has a 1px border and the same height', async () => {
-      const { host, root } = await render(
-        '<button arnButton type="button" [variant]="variant()">Save</button>',
-      );
-      const heights: number[] = [];
-
-      for (const variant of VARIANTS) {
-        host.variant.set(variant);
-        await settle();
-
-        const style = getComputedStyle(el(root));
-
-        expect([variant, style.borderTopWidth, style.borderTopStyle]).toEqual([
-          variant,
-          '1px',
-          'solid',
-        ]);
-        heights.push(heightOf(el(root)));
-      }
-
-      expect(new Set(heights)).toEqual(new Set([2.25 * rem]));
     });
 
     it('the link variant underlines only on hover', async () => {
@@ -389,7 +384,7 @@ describe('ArnButton', () => {
     it('a token set on a container reaches the button', async () => {
       const { root } = await render(
         `<div style="--arn-button-bg: rgb(1, 2, 3); --arn-button-height: 50px; --arn-button-radius: 2px">
-           <button arnButton type="button" variant="secondary">Save</button>
+           <button arnButton type="button" severity="secondary">Save</button>
          </div>`,
       );
       const style = getComputedStyle(el(root));
@@ -417,7 +412,7 @@ describe('ArnButton', () => {
 
       try {
         const { root } = await render(
-          '<button arnButton type="button" variant="destructive" size="xl" class="mine">Go</button>',
+          '<button arnButton type="button" severity="destructive" size="xl" class="mine">Go</button>',
         );
         const computed = getComputedStyle(el(root));
 
@@ -937,23 +932,44 @@ describe('ArnButton', () => {
       ]);
     });
 
-    it('uses --arn-destructive for the destructive ring', async () => {
-      const { root } = await render(
-        '<button arnButton type="button" variant="destructive">Delete</button>',
-      );
+    it('does not follow --arn-button-color', async () => {
+      const { root } = await render('<button arnButton type="button">Save</button>');
       const button = el(root);
 
       await focusWithKeyboard(button);
 
-      const ring = document.createElement('span');
+      const before = getComputedStyle(button).boxShadow;
 
-      ring.style.color = 'var(--arn-destructive)';
-      root.appendChild(ring);
-
-      expect(getComputedStyle(button).boxShadow).toContain(
-        `${getComputedStyle(ring).color} 0px 0px 0px 3px`,
-      );
+      button.style.setProperty('--arn-button-color', 'rgb(250, 250, 120)');
+      expect(getComputedStyle(button).boxShadow).toBe(before);
+      button.style.setProperty('--arn-button-ring-color', 'rgb(1, 2, 3)');
+      expect(getComputedStyle(button).boxShadow).toContain('rgb(1, 2, 3) 0px 0px 0px 3px');
     });
+
+    for (const color of ['success', 'info', 'warning', 'destructive'] as const) {
+      it(`uses --arn-${color} for the ${color} ring, in every variant`, async () => {
+        const { host, root } = await render(
+          `<button arnButton type="button" severity="${color}" [variant]="variant()">Go</button>`,
+        );
+        const button = el(root);
+
+        await focusWithKeyboard(button);
+
+        const ring = document.createElement('span');
+
+        ring.style.color = `var(--arn-${color})`;
+        root.appendChild(ring);
+
+        for (const variant of VARIANTS) {
+          host.variant.set(variant);
+          await settle();
+
+          expect(getComputedStyle(button).boxShadow).toContain(
+            `${getComputedStyle(ring).color} 0px 0px 0px 3px`,
+          );
+        }
+      });
+    }
 
     it('a disabled link is skipped by Tab', async () => {
       const { root } = await render(
@@ -986,10 +1002,10 @@ describe('ArnButton', () => {
     ];
 
     for (const scheme of ['light', 'dark']) {
-      it(`a disabled link of every variant passes axe in ${scheme} mode`, async () => {
+      it(`a disabled link of every severity and variant passes axe in ${scheme} mode`, async () => {
         const { root } = await render(
           `<div class="${scheme}" style="background: var(--arn-background); padding: 1rem">
-             ${VARIANTS.map((variant) => `<a arnButton href="/x" disabled variant="${variant}">${variant}</a>`).join('')}
+             ${LOOKS.map(({ severity, variant }) => `<a arnButton href="/x" disabled severity="${severity}" variant="${variant}">${severity} ${variant}</a>`).join('')}
            </div>`,
         );
 
@@ -1001,7 +1017,7 @@ describe('ArnButton', () => {
       it(`has no axe violations in ${mode.name} mode`, async () => {
         const { root } = await render(
           `<div ${mode.attributes} style="background: var(--arn-background); color: var(--arn-foreground); padding: 1rem">
-             ${VARIANTS.map((variant) => `<button arnButton type="button" variant="${variant}">${variant}</button>`).join('')}
+             ${LOOKS.map(({ severity, variant }) => `<button arnButton type="button" severity="${severity}" variant="${variant}">${severity} ${variant}</button>`).join('')}
              <a arnButton href="/docs">Link</a>
              <button arnButton type="button" disabled>Disabled</button>
              <a arnButton href="/docs" disabled>Disabled link</a>
@@ -1095,6 +1111,50 @@ describe('ArnButton with an ArnBadge in the badge slot', () => {
     fixture = undefined;
     vi.restoreAllMocks();
   });
+
+  // The private --_arn-* names are written by every host for itself (decisions 2026-12, "Renk
+  // token'ları iki eksende"): nothing of the button reaches a badge inside it
+  for (const scheme of ['light', 'dark']) {
+    it(`a color, severity or variant of the button does not reach its badges (${scheme})`, async () => {
+      const badges = (kind: string): string =>
+        ['severity="secondary"', 'severity="success"', '']
+          .flatMap((severity) =>
+            ['solid', 'soft', 'outline'].map(
+              (variant) =>
+                `<arn-badge class="${kind}" ${severity} variant="${variant}">3</arn-badge>`,
+            ),
+          )
+          .join('') +
+        `<arn-badge class="${kind}" severity="secondary" dot label="x" />` +
+        `<arn-badge class="${kind}" arnButtonBadge [count]="3" />`;
+      const buttons = [
+        'severity="destructive"',
+        'severity="success" variant="outline"',
+        'variant="ghost" style="--arn-button-color: rgb(200, 0, 200); --arn-button-fg: rgb(0, 0, 90)"',
+        'style="--arn-button-bg: rgb(200, 0, 200); --arn-button-primary-color: rgb(9, 9, 200)"',
+      ];
+      const root = await render(
+        `<div class="${scheme}">${badges('alone')}${buttons
+          .map(
+            (attributes) =>
+              `<button arnButton type="button" ${attributes}>${badges('inside')}</button>`,
+          )
+          .join('')}</div>`,
+      );
+      const paint = (element: Element): string[] => {
+        const style = getComputedStyle(element);
+
+        return [style.backgroundColor, style.color, style.borderTopColor];
+      };
+      const alone = Array.from(root.querySelectorAll('.alone'), paint);
+
+      expect(alone.length).toBe(11);
+
+      for (const button of Array.from(root.querySelectorAll('.arn-button'))) {
+        expect(Array.from(button.querySelectorAll('.inside'), paint)).toEqual(alone);
+      }
+    });
+  }
 
   it('sits on the corner, hidden from assistive technology, the count in the button name', async () => {
     const root = await render(TEMPLATE);

@@ -109,7 +109,7 @@ describe('preset value checks', () => {
   it('warns about unknown keys and wrong value types, and ignores them', () => {
     const { tokens, warnings } = runPreset(
       JSON.parse(
-        '{"semantic":{"primery":"red","radius":{"light":"1px","dark":"2px"}},"theme":{},"components":{"button":{"bg":"red","default":{"ringColor":"x"}},"card":{}},"control":{"height":{"xxl":"1px"}}}',
+        '{"semantic":{"primery":"red","radius":{"light":"1px","dark":"2px"}},"theme":{},"components":{"button":{"bg":"red","primary":{"ringColor":"x"}},"card":{}},"control":{"height":{"xxl":"1px"}}}',
       ) as ArnPreset,
     );
 

@@ -2,18 +2,14 @@ import { ChangeDetectionStrategy, Component, input, signal, viewChild } from '@a
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { ArnConfigDirective } from './config.directive';
 import { ArnConfigService } from './config.service';
-import type {
-  ArnButtonVariant,
-  ArnComponentDefaults,
-  ArnRootConfig,
-  ArnSize,
-} from './config.types';
+import type { ArnButtonVariant, ArnSeverity } from '../look.types';
+import type { ArnComponentDefaults, ArnRootConfig, ArnSize } from './config.types';
 import { injectArnConfig, injectArnDefault } from './inject-arn-config';
 import { provideArn } from './provide-arn';
 
 /**
- * Mimics ArnButton: its own `size` and `variant` inputs, read through the component defaults.
- * The values used below differ from the library default (md, default) and from the global size.
+ * Mimics ArnButton: its own `size`, `severity` and `variant` inputs, read through the component defaults.
+ * The values used below differ from the library default (md, primary, solid) and from the global size.
  */
 @Component({
   selector: 'arn-defaults-probe',
@@ -22,9 +18,11 @@ import { provideArn } from './provide-arn';
 })
 class Probe {
   readonly size = input<ArnSize>();
+  readonly severity = input<ArnSeverity>();
   readonly variant = input<ArnButtonVariant>();
   readonly config = injectArnConfig();
   readonly resolvedSize = injectArnDefault('button', 'size', this.size);
+  readonly resolvedSeverity = injectArnDefault('button', 'severity', this.severity);
   readonly resolvedVariant = injectArnDefault('button', 'variant', this.variant);
 }
 
@@ -39,6 +37,7 @@ class Host {
   readonly innerSize = signal<ArnSize | undefined>(undefined);
   readonly innerDefaults = signal<ArnComponentDefaults | undefined>(undefined);
   readonly ownSize = signal<ArnSize | undefined>(undefined);
+  readonly ownSeverity = signal<ArnSeverity | undefined>(undefined);
   readonly ownVariant = signal<ArnButtonVariant | undefined>(undefined);
 
   readonly rootProbe = viewChild.required<Probe>('rootProbe');
@@ -59,27 +58,27 @@ describe('Component defaults (scope and arnConfig)', () => {
     fixture.detectChanges();
   }
 
-  function look(probe: Probe): [ArnSize, ArnButtonVariant] {
-    return [probe.resolvedSize(), probe.resolvedVariant()];
+  function look(probe: Probe): [ArnSize, ArnSeverity, ArnButtonVariant] {
+    return [probe.resolvedSize(), probe.resolvedSeverity(), probe.resolvedVariant()];
   }
 
   describe('precedence at the root', () => {
     it('control: without any config, the library default', () => {
       setup();
 
-      expect(look(host.rootProbe())).toEqual(['md', 'default']);
+      expect(look(host.rootProbe())).toEqual(['md', 'primary', 'solid']);
     });
 
     it('the global size applies where no component default is given', () => {
       setup({ size: 'lg' });
 
-      expect(look(host.rootProbe())).toEqual(['lg', 'default']);
+      expect(look(host.rootProbe())).toEqual(['lg', 'primary', 'solid']);
     });
 
     it('the component default wins over the global size', () => {
       setup({ size: 'lg', defaults: { button: { size: 'xs', variant: 'ghost' } } });
 
-      expect(look(host.rootProbe())).toEqual(['xs', 'ghost']);
+      expect(look(host.rootProbe())).toEqual(['xs', 'primary', 'ghost']);
     });
 
     it('the component input wins over the component default', () => {
@@ -88,27 +87,43 @@ describe('Component defaults (scope and arnConfig)', () => {
       host.ownVariant.set('outline');
       fixture.detectChanges();
 
-      expect(look(host.innerProbe())).toEqual(['xl', 'outline']);
+      expect(look(host.innerProbe())).toEqual(['xl', 'primary', 'outline']);
+    });
+
+    it('severity and variant are two defaults: each input wins over its own only', () => {
+      setup({ defaults: { button: { severity: 'secondary', variant: 'outline' } } });
+
+      expect(look(host.innerProbe())).toEqual(['md', 'secondary', 'outline']);
+
+      host.ownSeverity.set('destructive');
+      fixture.detectChanges();
+      expect(look(host.innerProbe())).toEqual(['md', 'destructive', 'outline']);
+
+      host.ownSeverity.set(undefined);
+      host.ownVariant.set('solid');
+      fixture.detectChanges();
+      expect(look(host.innerProbe())).toEqual(['md', 'secondary', 'solid']);
     });
 
     it('a default of another component does not apply', () => {
       setup({ size: 'lg', defaults: { input: { size: 'xs' } } });
 
-      expect(look(host.rootProbe())).toEqual(['lg', 'default']);
+      expect(look(host.rootProbe())).toEqual(['lg', 'primary', 'solid']);
       expect(host.rootProbe().config.defaults().input.size).toBe('xs');
     });
   });
 
   describe('precedence in an arnConfig section', () => {
     it('the section default wins over the section size and over provideArn', () => {
-      setup({ size: 'lg', defaults: { button: { variant: 'secondary' } } });
+      setup({ size: 'lg', defaults: { button: { severity: 'secondary' } } });
       host.outerSize.set('sm');
       host.outerDefaults.set({ button: { size: 'xs', variant: 'ghost' } });
       fixture.detectChanges();
 
-      expect(look(host.outerProbe())).toEqual(['xs', 'ghost']);
+      // severity is not given in the section: it comes from the root
+      expect(look(host.outerProbe())).toEqual(['xs', 'secondary', 'ghost']);
       // the root is not affected by the section
-      expect(look(host.rootProbe())).toEqual(['lg', 'secondary']);
+      expect(look(host.rootProbe())).toEqual(['lg', 'secondary', 'solid']);
     });
 
     it('the section size applies where no level gives a component default', () => {
@@ -116,7 +131,7 @@ describe('Component defaults (scope and arnConfig)', () => {
       host.outerSize.set('sm');
       fixture.detectChanges();
 
-      expect(look(host.outerProbe())).toEqual(['sm', 'default']);
+      expect(look(host.outerProbe())).toEqual(['sm', 'primary', 'solid']);
     });
 
     it('a field the section does not give comes from the upper level (deep merge)', () => {
@@ -124,7 +139,7 @@ describe('Component defaults (scope and arnConfig)', () => {
       host.outerDefaults.set({ button: { variant: 'ghost' } });
       fixture.detectChanges();
 
-      expect(look(host.outerProbe())).toEqual(['xs', 'ghost']);
+      expect(look(host.outerProbe())).toEqual(['xs', 'primary', 'ghost']);
     });
   });
 
@@ -135,7 +150,7 @@ describe('Component defaults (scope and arnConfig)', () => {
       fixture.detectChanges();
 
       expect(host.innerProbe().config.size()).toBe('lg');
-      expect(look(host.innerProbe())).toEqual(['sm', 'default']);
+      expect(look(host.innerProbe())).toEqual(['sm', 'primary', 'solid']);
     });
 
     it('a section that only changes size is not held at the size of its parent', () => {
@@ -144,8 +159,8 @@ describe('Component defaults (scope and arnConfig)', () => {
       host.innerSize.set('xl');
       fixture.detectChanges();
 
-      expect(look(host.outerProbe())).toEqual(['sm', 'default']);
-      expect(look(host.innerProbe())).toEqual(['xl', 'default']);
+      expect(look(host.outerProbe())).toEqual(['sm', 'primary', 'solid']);
+      expect(look(host.innerProbe())).toEqual(['xl', 'primary', 'solid']);
     });
 
     it('the nearest section default wins over the upper ones', () => {
@@ -164,10 +179,10 @@ describe('Component defaults (scope and arnConfig)', () => {
       setup({ size: 'lg' });
       const service = TestBed.inject(ArnConfigService);
 
-      service.setDefaults({ button: { size: 'xs', variant: 'destructive' } });
+      service.setDefaults({ button: { size: 'xs', severity: 'destructive' } });
 
-      expect(look(host.rootProbe())).toEqual(['xs', 'destructive']);
-      expect(look(host.innerProbe())).toEqual(['xs', 'destructive']);
+      expect(look(host.rootProbe())).toEqual(['xs', 'destructive', 'solid']);
+      expect(look(host.innerProbe())).toEqual(['xs', 'destructive', 'solid']);
     });
 
     it('follows a section input and falls back when it becomes undefined', () => {
@@ -188,7 +203,7 @@ describe('Component defaults (scope and arnConfig)', () => {
 
       service.setSize('xs');
 
-      expect(look(host.innerProbe())).toEqual(['xs', 'default']);
+      expect(look(host.innerProbe())).toEqual(['xs', 'primary', 'solid']);
     });
   });
 });

@@ -21,7 +21,7 @@ import {
   moveOnto,
 } from '../../testing/pointer';
 import { ArnBadge } from './badge';
-import type { ArnBadgeVariant } from './badge.types';
+import type { ArnBadgeVariant, ArnSeverity } from './badge.types';
 
 /** The template is set per test (`TestBed.overrideTemplate`); the fields are what it binds. */
 @Component({
@@ -32,7 +32,8 @@ import type { ArnBadgeVariant } from './badge.types';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class Host {
-  readonly variant = signal<ArnBadgeVariant>('default');
+  readonly severity = signal<ArnSeverity>('primary');
+  readonly variant = signal<ArnBadgeVariant>('solid');
   readonly count = signal<number | undefined>(undefined);
   readonly max = signal(99);
   readonly showZero = signal(false);
@@ -47,15 +48,17 @@ class Host {
   }
 }
 
-const VARIANTS: readonly ArnBadgeVariant[] = [
-  'default',
+const SEVERITIES: readonly ArnSeverity[] = [
+  'primary',
   'secondary',
-  'destructive',
   'success',
-  'warning',
   'info',
-  'outline',
+  'warning',
+  'destructive',
 ];
+const VARIANTS: readonly ArnBadgeVariant[] = ['solid', 'soft', 'outline'];
+/** The 18 combinations. */
+const LOOKS = SEVERITIES.flatMap((severity) => VARIANTS.map((variant) => ({ severity, variant })));
 
 /** destructive and the status colors: the same pattern (decisions 2026-12, "Durum renkleri"). */
 const TONED = ['destructive', 'success', 'warning', 'info'] as const;
@@ -74,10 +77,15 @@ const TOKENS = [
   'radius',
   'dot-size',
   'spinner-duration',
-  // The variant step: --arn-badge-<variant>-<property> (decisions 2026-12, "Varyant token'ları")
-  ...VARIANTS.flatMap((variant) =>
-    ['bg', 'fg', 'border-color', 'bg-hover'].map((name) => `${variant}-${name}`),
+  'color',
+  // The severity and the variant tokens (decisions 2026-12, "Renk token'ları iki eksende")
+  ...SEVERITIES.flatMap((severity) =>
+    ['color', 'bg', 'fg', 'bg-hover'].map((name) => `${severity}-${name}`),
   ),
+  'outline-bg',
+  'outline-border-color',
+  'outline-bg-hover',
+  'soft-border-color',
 ].map((name) => `--arn-badge-${name}`);
 
 const ICON = '<svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12" /></svg>';
@@ -190,50 +198,52 @@ describe('ArnBadge', () => {
     });
   });
 
-  describe('variant', () => {
-    it('is default when not given and writes each variant on the element', async () => {
-      const { host, root } = await render('<arn-badge [variant]="variant()">B</arn-badge>');
+  describe('severity and variant', () => {
+    it('is primary and solid when not given and writes both on the element', async () => {
+      const { root } = await render('<arn-badge>B</arn-badge><a arnBadge href="/x">L</a>');
 
-      expect(el(root).getAttribute('data-variant')).toBe('default');
-
-      for (const variant of VARIANTS) {
-        host.variant.set(variant);
-        await settle();
-
-        expect(el(root).getAttribute('data-variant')).toBe(variant);
+      for (const badge of Array.from(root.querySelectorAll('.arn-badge'))) {
+        expect(badge.getAttribute('data-severity')).toBe('primary');
+        expect(badge.getAttribute('data-variant')).toBe('solid');
       }
     });
 
-    it('fills and colors each variant from its semantic tokens', async () => {
+    it('follows both inputs; every combination has a 1px border and is 22px tall', async () => {
       const { host, root } = await render(
-        '<div class="light"><arn-badge [variant]="variant()">B</arn-badge></div>',
+        '<arn-badge [severity]="severity()" [variant]="variant()">B</arn-badge>',
       );
-      const expected: Record<ArnBadgeVariant, [string, string]> = {
-        default: ['var(--arn-primary)', 'var(--arn-primary-foreground)'],
-        secondary: ['var(--arn-secondary)', 'var(--arn-secondary-foreground)'],
-        destructive: ['var(--arn-destructive)', 'var(--arn-destructive-foreground)'],
-        success: ['var(--arn-success)', 'var(--arn-success-foreground)'],
-        warning: ['var(--arn-warning)', 'var(--arn-warning-foreground)'],
-        info: ['var(--arn-info)', 'var(--arn-info-foreground)'],
-        outline: ['transparent', 'var(--arn-foreground)'],
-      };
 
-      for (const variant of VARIANTS) {
+      for (const { severity, variant } of LOOKS) {
+        host.severity.set(severity);
         host.variant.set(variant);
         await settle();
 
-        const style = getComputedStyle(el(root));
-        const [bg, fg] = expected[variant];
-
-        expect(style.backgroundColor).toBe(resolved(el(root), bg));
-        expect(style.color).toBe(resolved(el(root), fg));
+        expect([
+          el(root).getAttribute('data-severity'),
+          el(root).getAttribute('data-variant'),
+          getComputedStyle(el(root)).borderTopWidth,
+          size(el(root))[1],
+        ]).toEqual([severity, variant, '1px', 22]);
       }
+    });
+
+    it('a count, an icon and the spinner take the text color of a soft badge', async () => {
+      const { root } = await render(
+        `<arn-badge severity="success" variant="soft" [count]="3" />
+         <arn-badge severity="success" variant="soft" loading>${ICON}Syncing</arn-badge>`,
+      );
+      const [count, loading] = Array.from(root.querySelectorAll('.arn-badge'));
+      const color = getComputedStyle(count ?? root).color;
+
+      expect(getComputedStyle(el(root, '.arn-badge-count')).color).toBe(color);
+      expect(getComputedStyle(loading ?? root).color).toBe(color);
+      expect(getComputedStyle(el(root, '.arn-badge-spinner')).stroke).toBe(color);
     });
 
     for (const color of TONED) {
       it(`darkens the ${color} fill toward the background in dark mode, keeping its hue`, async () => {
         const { root } = await render(
-          `<div class="dark"><arn-badge variant="${color}">B</arn-badge></div>`,
+          `<div class="dark"><arn-badge severity="${color}">B</arn-badge></div>`,
         );
         const fill = getComputedStyle(el(root)).backgroundColor;
         const hue = (color: string): number => parseOklch(color).h;
@@ -246,24 +256,6 @@ describe('ArnBadge', () => {
         expect(Math.min(distance, 360 - distance)).toBeLessThan(1);
       });
     }
-
-    it('outline has an --arn-border border; the others a transparent one, all as tall', async () => {
-      const { root } = await render(
-        VARIANTS.map((variant) => `<arn-badge variant="${variant}">B</arn-badge>`).join(''),
-      );
-      const badges = Array.from(root.querySelectorAll<HTMLElement>('.arn-badge'));
-
-      for (const badge of badges) {
-        const style = getComputedStyle(badge);
-        const outline = badge.getAttribute('data-variant') === 'outline';
-
-        expect(style.borderTopWidth).toBe('1px');
-        expect(style.borderTopColor).toBe(
-          outline ? resolved(badge, 'var(--arn-border)') : 'rgba(0, 0, 0, 0)',
-        );
-        expect(size(badge)[1]).toBe(22);
-      }
-    });
   });
 
   describe('size', () => {
@@ -331,7 +323,9 @@ describe('ArnBadge', () => {
       document.head.appendChild(style);
 
       try {
-        const { root } = await render('<arn-badge class="brand" variant="secondary">B</arn-badge>');
+        const { root } = await render(
+          '<arn-badge class="brand" severity="secondary">B</arn-badge>',
+        );
         const computed = getComputedStyle(el(root));
 
         expect(computed.backgroundColor).toBe('rgb(4, 5, 6)');
@@ -511,9 +505,9 @@ describe('ArnBadge', () => {
       expect(el(root).textContent.trim()).toBe('New');
     });
 
-    it('secondary and outline dots use --arn-muted-foreground (fill and ring)', async () => {
+    it('secondary dots use --arn-muted-foreground (fill, and ring with outline)', async () => {
       const { root } = await render(
-        '<arn-badge dot label="a" variant="secondary" /><arn-badge class="o" dot label="b" variant="outline" />',
+        '<arn-badge dot label="a" severity="secondary" /><arn-badge class="o" dot label="b" severity="secondary" variant="outline" />',
       );
       const muted = resolved(root, 'var(--arn-muted-foreground)');
 
@@ -663,8 +657,10 @@ describe('ArnBadge', () => {
       }
     });
 
-    it('outline hovers to --arn-muted', async () => {
-      const { root } = await render('<a arnBadge href="/x" variant="outline">Link</a>');
+    it('a secondary outline hovers to --arn-muted', async () => {
+      const { root } = await render(
+        '<a arnBadge href="/x" severity="secondary" variant="outline">Link</a>',
+      );
 
       await moveOnto(el(root));
 
@@ -680,7 +676,9 @@ describe('ArnBadge', () => {
     }) => {
       skip(!(await tabFocusesLinks(document)), 'engine does not Tab-focus links');
 
-      const { root } = await render('<a arnBadge href="/x" variant="outline">Link</a>');
+      const { root } = await render(
+        '<a arnBadge href="/x" severity="secondary" variant="outline">Link</a>',
+      );
       const link = el(root);
 
       window.focus(); // the test frame, so Tab moves inside it
@@ -706,7 +704,7 @@ describe('ArnBadge', () => {
       it(`uses --arn-${color} for the ${color} ring`, async ({ skip }) => {
         skip(!(await tabFocusesLinks(document)), 'engine does not Tab-focus links');
 
-        const { root } = await render(`<a arnBadge href="/x" variant="${color}">Link</a>`);
+        const { root } = await render(`<a arnBadge href="/x" severity="${color}">Link</a>`);
 
         window.focus(); // the test frame, so Tab moves inside it
         document.body.focus();
@@ -736,7 +734,9 @@ describe('ArnBadge', () => {
     it('draws the ring for focus() too, where the engine matches :focus-visible', async ({
       skip,
     }) => {
-      const { root } = await render('<a arnBadge href="/x" variant="outline">Link</a>');
+      const { root } = await render(
+        '<a arnBadge href="/x" severity="secondary" variant="outline">Link</a>',
+      );
       const link = el(root);
 
       link.focus();
@@ -865,10 +865,10 @@ describe('ArnBadge', () => {
     ];
 
     for (const scheme of ['light', 'dark']) {
-      it(`a disabled link of every variant passes axe in ${scheme} mode`, async () => {
+      it(`a disabled link of every severity and variant passes axe in ${scheme} mode`, async () => {
         const { root } = await render(
           `<div class="${scheme}" style="background: var(--arn-background); padding: 1rem">
-             ${VARIANTS.map((variant) => `<a arnBadge href="/x" disabled variant="${variant}">${variant}</a>`).join(' ')}
+             ${LOOKS.map(({ severity, variant }) => `<a arnBadge href="/x" disabled severity="${severity}" variant="${variant}">${severity}</a>`).join(' ')}
            </div>`,
         );
 
@@ -880,8 +880,8 @@ describe('ArnBadge', () => {
       it(`has no axe violations in ${mode.name} mode`, async () => {
         const { root } = await render(
           `<div ${mode.attributes} style="background: var(--arn-background); color: var(--arn-foreground); padding: 1rem">
-             ${VARIANTS.map((variant) => `<arn-badge variant="${variant}">${variant}</arn-badge>`).join(' ')}
-             ${VARIANTS.map((variant) => `<a arnBadge href="/x" variant="${variant}">${variant}</a>`).join(' ')}
+             ${LOOKS.map(({ severity, variant }) => `<arn-badge severity="${severity}" variant="${variant}">${severity}</arn-badge>`).join(' ')}
+             ${LOOKS.map(({ severity, variant }) => `<a arnBadge href="/x" severity="${severity}" variant="${variant}">${severity}</a>`).join(' ')}
              <arn-badge [count]="120" />
              <arn-badge dot label="Online" />
              <arn-badge loading>${ICON}Syncing</arn-badge>

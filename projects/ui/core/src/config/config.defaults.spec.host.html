@@ -2,6 +2,11 @@
 <div arnConfig [size]="outerSize()" [defaults]="outerDefaults()">
   <arn-defaults-probe #outerProbe />
   <div arnConfig [size]="innerSize()" [defaults]="innerDefaults()">
-    <arn-defaults-probe #innerProbe [size]="ownSize()" [variant]="ownVariant()" />
+    <arn-defaults-probe
+      #innerProbe
+      [size]="ownSize()"
+      [severity]="ownSeverity()"
+      [variant]="ownVariant()"
+    />
   </div>
 </div>

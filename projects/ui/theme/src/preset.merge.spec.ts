@@ -10,14 +10,14 @@ describe('defineArnPreset', () => {
     const preset = defineArnPreset(
       {
         semantic: { primary: 'red', radius: '1rem' },
-        components: { button: { default: { bg: 'a', fg: 'b' } } },
+        components: { button: { primary: { bg: 'a', fg: 'b' } } },
       },
-      { semantic: { primary: 'blue' }, components: { button: { default: { bg: 'c' } } } },
+      { semantic: { primary: 'blue' }, components: { button: { primary: { bg: 'c' } } } },
     );
 
     expect(preset).toEqual({
       semantic: { primary: 'blue', radius: '1rem' },
-      components: { button: { default: { bg: 'c', fg: 'b' } } },
+      components: { button: { primary: { bg: 'c', fg: 'b' } } },
     });
   });
 

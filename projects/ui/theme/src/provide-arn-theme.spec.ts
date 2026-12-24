@@ -210,10 +210,10 @@ describe('provideArnTheme', () => {
         { semantic: { primary: '{ring}', ring: 'var(--arn-primary)' } },
       ],
       [
-        'a rejected semantic.primary read by button.default.bg',
+        'a rejected semantic.primary read by button.primary.bg',
         {
           semantic: { primary: 'red; x' },
-          components: { button: { default: { bg: '{primary}' } } },
+          components: { button: { primary: { bg: '{primary}' } } },
         },
       ],
     ];
@@ -342,11 +342,11 @@ describe('provideArnTheme: cascade layers (a document of its own)', () => {
 
   it('a single class of the application wins on its element', () => {
     addCss(THEME_CSS);
-    provideHere({ components: { button: { default: { bg: RED } } } });
-    addCss(`.u { --arn-button-default-bg: ${GREEN}; }`);
+    provideHere({ components: { button: { primary: { bg: RED } } } });
+    addCss(`.u { --arn-button-primary-bg: ${GREEN}; }`);
 
-    expect(colorOn(probe(), '--arn-button-default-bg')).toBe(GREEN);
-    expect(colorOn(doc.body, '--arn-button-default-bg')).toBe(RED);
+    expect(colorOn(probe(), '--arn-button-primary-bg')).toBe(GREEN);
+    expect(colorOn(doc.body, '--arn-button-primary-bg')).toBe(RED);
   });
 
   it('Tailwind v4 order: utilities > preset > library, base < preset', () => {

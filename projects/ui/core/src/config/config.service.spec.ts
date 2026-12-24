@@ -121,10 +121,10 @@ describe('ArnConfigService', () => {
       expect(config.density()).toBe('compact');
     });
 
-    it('defaults: without any, the sizes follow the global size and the variants are the library ones', () => {
+    it('defaults: without any, the sizes follow the global size and the look is the library one', () => {
       expect(setup({ size: 'lg' }).defaults()).toEqual({
-        button: { size: 'lg', variant: 'default' },
-        badge: { variant: 'default' },
+        button: { size: 'lg', severity: 'primary', variant: 'solid' },
+        badge: { severity: 'primary', variant: 'solid' },
         input: { size: 'lg' },
       });
     });
@@ -136,8 +136,8 @@ describe('ArnConfigService', () => {
       });
 
       expect(config.defaults()).toEqual({
-        button: { size: 'xs', variant: 'ghost' },
-        badge: { variant: 'default' },
+        button: { size: 'xs', severity: 'primary', variant: 'ghost' },
+        badge: { severity: 'primary', variant: 'solid' },
         input: { size: 'xl' },
       });
     });
@@ -210,8 +210,8 @@ describe('ArnConfigService', () => {
       config.setDefaults({ badge: { variant: 'outline' } });
 
       expect(config.defaults()).toEqual({
-        button: { size: 'xs', variant: 'ghost' },
-        badge: { variant: 'outline' },
+        button: { size: 'xs', severity: 'primary', variant: 'ghost' },
+        badge: { severity: 'primary', variant: 'outline' },
         input: { size: 'lg' },
       });
     });
@@ -227,7 +227,11 @@ describe('ArnConfigService', () => {
       expect(warnings).toEqual([
         '[@arn-ng/ui] ArnConfigService: invalid value "huge" for "defaults.button.size" was ignored.',
       ]);
-      expect(config.defaults().button).toEqual({ size: 'xs', variant: 'ghost' });
+      expect(config.defaults().button).toEqual({
+        size: 'xs',
+        severity: 'primary',
+        variant: 'ghost',
+      });
     });
 
     it('setForms checks its value at runtime too (the pattern setDefaults follows)', () => {

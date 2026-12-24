@@ -161,8 +161,8 @@ describe('sanitizeConfig', () => {
 
     it('passes valid defaults through unchanged without warning', () => {
       const defaults = {
-        button: { size: 'xs', variant: 'ghost' },
-        badge: { variant: 'outline' },
+        button: { size: 'xs', severity: 'secondary', variant: 'ghost' },
+        badge: { severity: 'success', variant: 'soft' },
         input: { size: 'xl' },
       };
 
@@ -182,10 +182,10 @@ describe('sanitizeConfig', () => {
 
     it('drops an unknown component and an unknown field, each with a warning', () => {
       const { result, warnings } = sanitize({
-        defaults: { card: { size: 'sm' }, badge: { size: 'sm', variant: 'secondary' } },
+        defaults: { card: { size: 'sm' }, badge: { size: 'sm', severity: 'secondary' } },
       });
 
-      expect(result).toEqual({ defaults: { badge: { variant: 'secondary' } } });
+      expect(result).toEqual({ defaults: { badge: { severity: 'secondary' } } });
       expect(warnings).toEqual([
         '[@arn-ng/ui] provideArn: unknown config key "defaults.card" was ignored.',
         '[@arn-ng/ui] provideArn: unknown config key "defaults.badge.size" was ignored.',
@@ -194,10 +194,10 @@ describe('sanitizeConfig', () => {
 
     it('a component that is not an object drops alone', () => {
       const { result, warnings } = sanitize({
-        defaults: { button: 'sm', badge: { variant: 'destructive' } },
+        defaults: { button: 'sm', badge: { severity: 'destructive' } },
       });
 
-      expect(result).toEqual({ defaults: { badge: { variant: 'destructive' } } });
+      expect(result).toEqual({ defaults: { badge: { severity: 'destructive' } } });
       expect(warnings).toEqual([
         '[@arn-ng/ui] provideArn: invalid value "sm" for "defaults.button" was ignored.',
       ]);
@@ -219,15 +219,26 @@ describe('sanitizeConfig', () => {
       expect(warnings.length).toBe(1);
     });
 
-    it('the status variants are badge variants, not button variants', () => {
-      for (const variant of ['success', 'warning', 'info']) {
-        const badge = sanitize({ defaults: { badge: { variant } } });
-        const button = sanitize({ defaults: { button: { variant } } });
+    it('every severity is accepted by both components', () => {
+      const severities = ['primary', 'secondary', 'success', 'info', 'warning', 'destructive'];
 
-        expect(badge.result).toEqual({ defaults: { badge: { variant } } });
-        expect(badge.warnings).toEqual([]);
-        expect(button.result).toEqual({ defaults: { button: {} } });
-        expect(button.warnings.length).toBe(1);
+      for (const severity of severities) {
+        const defaults = { button: { severity }, badge: { severity } };
+
+        expect(sanitize({ defaults })).toEqual({ result: { defaults }, warnings: [] });
+      }
+    });
+
+    it('the variant names before the split have no alias: each is dropped with a warning', () => {
+      for (const variant of ['default', 'secondary', 'destructive', 'success', 'warning', 'info']) {
+        for (const component of ['button', 'badge']) {
+          const { result, warnings } = sanitize({ defaults: { [component]: { variant } } });
+
+          expect(result).toEqual({ defaults: { [component]: {} } });
+          expect(warnings).toEqual([
+            `[@arn-ng/ui] provideArn: invalid value "${variant}" for "defaults.${component}.variant" was ignored.`,
+          ]);
+        }
       }
     });
 

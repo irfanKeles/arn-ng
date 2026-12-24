@@ -15,10 +15,19 @@ describe('ArnPreset type', () => {
       { semantic: { primary: { light: 'oklch(40% 0.2 260deg)', dark: 'oklch(80% 0.1 260deg)' } } },
       { control: { height: { md: '2.5rem' } } },
       {
-        components: { button: { radius: '9999px', default: { bg: '{primary}', bgActive: 'red' } } },
+        components: {
+          button: {
+            radius: '9999px',
+            primary: { color: 'red', bg: '{primary}', bgActive: 'red' },
+            ghost: { bgHover: 'red' },
+          },
+        },
       },
       {
-        components: { badge: { outline: { bgHover: '{muted}' } }, field: { labelFontWeight: 600 } },
+        components: {
+          badge: { outline: { bgHover: '{muted}' }, soft: { borderColor: 'transparent' } },
+          field: { labelFontWeight: 600 },
+        },
       },
       { zIndex: { overlay: 1200 } },
       { extend: { brand: { accent: { light: 'red', dark: 'pink' }, size: 4 } } },
@@ -31,16 +40,20 @@ describe('ArnPreset type', () => {
     const rejected = [
       // @ts-expect-error a typo in a semantic name
       accept({ semantic: { primery: 'red' } }),
-      // @ts-expect-error an unknown button variant
-      accept({ components: { button: { primary: { bg: 'red' } } } }),
-      // @ts-expect-error a button color without a variant (the general tokens are not in the preset)
-      accept({ components: { button: { bg: 'red' } } }),
-      // @ts-expect-error badge has no active state, without a variant
-      accept({ components: { badge: { bgActive: 'red' } } }),
-      // @ts-expect-error badge has no active state, under a variant
-      accept({ components: { badge: { default: { bgActive: 'red' } } } }),
-      // @ts-expect-error the ring color has no variant step; it is semantic.ring
-      accept({ components: { button: { default: { ringColor: 'red' } } } }),
+      // @ts-expect-error an old variant name: it is the primary severity
+      accept({ components: { button: { default: { bg: 'red' } } } }),
+      // @ts-expect-error a button color without a severity (the general tokens are not in the preset)
+      accept({ components: { button: { color: 'red' } } }),
+      // @ts-expect-error solid and link have no tokens of their own
+      accept({ components: { button: { link: { bg: 'red' } } } }),
+      // @ts-expect-error one text color for every severity would undo the severities
+      accept({ components: { button: { outline: { fg: 'red' } } } }),
+      // @ts-expect-error a soft badge takes only a border color
+      accept({ components: { badge: { soft: { bg: 'red' } } } }),
+      // @ts-expect-error badge has no active state
+      accept({ components: { badge: { primary: { bgActive: 'red' } } } }),
+      // @ts-expect-error the ring color is semantic.ring
+      accept({ components: { button: { primary: { ringColor: 'red' } } } }),
       // @ts-expect-error a size token that would equalize every size is not in the preset
       accept({ components: { input: { fontSize: '1rem' } } }),
       // @ts-expect-error zIndex takes a number
@@ -51,6 +64,6 @@ describe('ArnPreset type', () => {
       accept({ semantic: { radius: { light: '1px', dark: '2px' } } }),
     ];
 
-    expect(rejected.length).toBe(10);
+    expect(rejected.length).toBe(12);
   });
 });

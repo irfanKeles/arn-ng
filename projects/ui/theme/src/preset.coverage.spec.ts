@@ -4,11 +4,11 @@ import {
   FLAT_COMPONENTS,
   kebab,
   LIBRARY_DERIVED,
+  LOOK_COMPONENTS,
   type PresetKind,
   SEMANTIC_COLORS,
   SEMANTIC_SCALE,
   SIZES,
-  VARIANT_COMPONENTS,
   Z_INDEX,
 } from './preset.tokens';
 import { runPreset } from './preset.testing';
@@ -23,10 +23,15 @@ function fullPreset(): ArnPreset {
     Object.fromEntries(Object.entries(props).map(([key, kind]) => [key, sample(kind)]));
   const components: Record<string, unknown> = {};
 
-  for (const [key, { variants, props }] of Object.entries(VARIANT_COMPONENTS)) {
+  for (const [key, { groups }] of Object.entries(LOOK_COMPONENTS)) {
     components[key] = {
       radius: '1px',
-      ...Object.fromEntries(variants.map((variant) => [variant, fill(props)])),
+      ...Object.fromEntries(
+        Object.entries<Readonly<Record<string, PresetKind>>>(groups).map(([group, props]) => [
+          group,
+          fill(props),
+        ]),
+      ),
     };
   }
 
@@ -86,10 +91,9 @@ describe('preset coverage', () => {
       Object.keys(SEMANTIC_COLORS).length +
         Object.keys(SEMANTIC_SCALE).length +
         Object.keys(CONTROL_PROPS).length * SIZES.length +
-        Object.values(VARIANT_COMPONENTS).reduce(
-          (sum, { variants, props }) => sum + 1 + variants.length * Object.keys(props).length,
-          0,
-        ) +
+        // radius, and the 37 and 28 color tokens (decisions 2026-12, "Renk token'ları iki eksende")
+        (1 + 37) +
+        (1 + 28) +
         Object.values(FLAT_COMPONENTS).reduce(
           (sum, { props }) => sum + Object.keys(props).length,
           0,
@@ -105,6 +109,23 @@ describe('preset coverage', () => {
     const unread = written.filter((name) => !root.has(name) && !reads(name));
 
     expect(unread).toEqual([]);
+  });
+
+  it('every severity and variant token a component stylesheet reads is in the preset', () => {
+    const read = new Set(
+      Array.from(
+        componentCss.matchAll(
+          /var\(\s*(--arn-(?:button|badge)-(?:primary|secondary|success|info|warning|destructive|solid|outline|ghost|link|soft)-[a-z-]+)/g,
+        ),
+        (match) => match[1] ?? '',
+      ),
+    );
+
+    expect([...read].sort()).toEqual(
+      written
+        .filter((name) => /^--arn-(button|badge)-/.test(name) && !name.endsWith('-radius'))
+        .sort(),
+    );
   });
 
   it('the semantic colors are exactly the light-dark() tokens of theme.css', () => {

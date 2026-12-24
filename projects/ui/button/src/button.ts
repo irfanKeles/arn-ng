@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { type ArnSize, ɵdevWarn, ɵdisabledLink, ɵinjectArnDefault } from '@arn-ng/ui/core';
 import { ArnRippleDirective } from '@arn-ng/ui/ripple';
-import type { ArnButtonVariant } from './button.types';
+import type { ArnButtonVariant, ArnSeverity } from './button.types';
 
 const BADGE = '[arnButtonBadge]';
 
@@ -50,7 +50,8 @@ function hasAccessibleName(host: HTMLElement): boolean {
  *
  * @example
  * <button arnButton type="button">Save</button>
- * <button arnButton variant="outline" size="sm" type="button">Cancel</button>
+ * <button arnButton severity="secondary" variant="outline" type="button">Cancel</button>
+ * <button arnButton severity="destructive" size="sm" type="button">Delete</button>
  * <a arnButton variant="link" href="/docs">Read the docs</a>
  * <button arnButton iconOnly round aria-label="Close" type="button"><svg …></svg></button>
  */
@@ -72,6 +73,7 @@ function hasAccessibleName(host: HTMLElement): boolean {
   ],
   host: {
     class: 'arn-button',
+    '[attr.data-severity]': 'resolvedSeverity()',
     '[attr.data-variant]': 'resolvedVariant()',
     '[attr.data-size]': 'resolvedSize()',
     '[attr.data-icon-only]': 'iconOnly() ? "" : null',
@@ -86,7 +88,12 @@ export class ArnButton {
   /** `<button>` (native `disabled`) or `<a>` (`aria-disabled`). */
   protected readonly isButton = this.host.nodeName.toLowerCase() === 'button';
 
-  /** The look of the button. Not given: `defaults.button.variant` of the config, else `default`. */
+  /**
+   * The color, by meaning. Not given: `defaults.button.severity` of the config, else `primary`.
+   */
+  readonly severity = input<ArnSeverity>();
+
+  /** How the color is painted. Not given: `defaults.button.variant` of the config, else `solid`. */
   readonly variant = input<ArnButtonVariant>();
 
   /**
@@ -107,6 +114,7 @@ export class ArnButton {
    */
   readonly disabled = input(false, { transform: booleanAttribute });
 
+  protected readonly resolvedSeverity = ɵinjectArnDefault('button', 'severity', this.severity);
   protected readonly resolvedVariant = ɵinjectArnDefault('button', 'variant', this.variant);
   protected readonly resolvedSize = ɵinjectArnDefault('button', 'size', this.size);
 

@@ -5,11 +5,11 @@ import {
   FLAT_COMPONENTS,
   kebab,
   LIBRARY_DERIVED,
+  LOOK_COMPONENTS,
   type PresetKind,
   SEMANTIC_COLORS,
   SEMANTIC_SCALE,
   SIZES,
-  VARIANT_COMPONENTS,
   Z_INDEX,
 } from './preset.tokens';
 import type { ArnPreset } from './preset.types';
@@ -118,14 +118,15 @@ function collect(preset: ArnPreset, warn: (message: string) => void): Map<string
     const path = `components.${component}`;
     const values = branch(tokens, path);
 
-    if (has(VARIANT_COMPONENTS, component)) {
-      const { name, variants, props } =
-        VARIANT_COMPONENTS[component as keyof typeof VARIANT_COMPONENTS];
+    if (has(LOOK_COMPONENTS, component)) {
+      const { name, groups } = LOOK_COMPONENTS[component as keyof typeof LOOK_COMPONENTS];
 
       for (const [key, raw] of Object.entries(values ?? {})) {
         if (key === 'radius') {
           add(`--arn-${name}-radius`, `${path}.radius`, raw, 'value');
-        } else if ((variants as readonly string[]).includes(key)) {
+        } else if (has(groups, key)) {
+          const props = groups[key as keyof typeof groups];
+
           for (const [property, color] of Object.entries(branch(raw, `${path}.${key}`) ?? {})) {
             if (has(props, property)) {
               add(

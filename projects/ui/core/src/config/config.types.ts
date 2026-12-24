@@ -1,3 +1,4 @@
+import type { ArnBadgeVariant, ArnButtonVariant, ArnSeverity } from '../look.types';
 import type { ArnMessages } from './messages';
 
 /** Control size. Dimensions come from the `--arn-control-*-<size>` tokens in `theme.css`. */
@@ -25,38 +26,23 @@ export interface ArnFormsConfig {
 }
 
 /**
- * The look of an `ArnButton`; the names follow shadcn/ui. Defined in core so that
- * `ArnConfig.defaults` can name it; `@arn-ng/ui/button` exports it too.
- */
-export type ArnButtonVariant =
-  'default' | 'secondary' | 'destructive' | 'outline' | 'ghost' | 'link';
-
-/**
- * The look of an `ArnBadge`; the names follow shadcn/ui, plus the status colors `success`,
- * `warning` and `info` (not in shadcn). A link is `a[arnBadge]`, not a variant. Defined in core so
- * that `ArnConfig.defaults` can name it; `@arn-ng/ui/badge` exports it too.
- */
-export type ArnBadgeVariant =
-  'default' | 'secondary' | 'destructive' | 'success' | 'warning' | 'info' | 'outline';
-
-/**
  * Per-component defaults of the look. Each one applies where the component's own input is not
  * given; it wins over the global `size`. State and accessibility inputs (`disabled`, `loading`,
  * `aria-*`) have no defaults.
  */
 export interface ArnComponentDefaults {
   /** `button[arnButton]`, `a[arnButton]`. */
-  button?: { size?: ArnSize; variant?: ArnButtonVariant };
+  button?: { size?: ArnSize; severity?: ArnSeverity; variant?: ArnButtonVariant };
   /** `arn-badge`, `a[arnBadge]`. */
-  badge?: { variant?: ArnBadgeVariant };
+  badge?: { severity?: ArnSeverity; variant?: ArnBadgeVariant };
   /** `input[arnInput]`, `textarea[arnInput]`, and `arn-input-group` (it has no key of its own). */
   input?: { size?: ArnSize };
 }
 
 /** The component defaults in effect: every value is filled (sizes from the global `size`). */
 export interface ArnResolvedComponentDefaults {
-  button: { size: ArnSize; variant: ArnButtonVariant };
-  badge: { variant: ArnBadgeVariant };
+  button: { size: ArnSize; severity: ArnSeverity; variant: ArnButtonVariant };
+  badge: { severity: ArnSeverity; variant: ArnBadgeVariant };
   input: { size: ArnSize };
 }
 
