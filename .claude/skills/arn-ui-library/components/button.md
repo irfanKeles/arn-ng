@@ -79,7 +79,7 @@ Yok (form kontrolü değil). `type` / `form` / `name` / `value` native; varsayı
 
 ## 7. Kısıtlar ve kararlar
 
-- **Token modeli sapması:** `rules/styling.md`'nin "bileşen token'ı host'ta hesaplanır" kuralı button için güncellendi (decisions 2026-11 "ArnButton uygulaması"): host'ta tanım, container'dan gelen değeri ezerdi; yedekli okumada anlamlı token'lar yine host'ta çözülür (tokens.md §4 tuzağı oluşmaz).
+- **Token modeli sapması:** `rules/component-css.md`'nin "bileşen token'ı host'ta hesaplanır" kuralı button için güncellendi (decisions 2026-11 "ArnButton uygulaması"): host'ta tanım, container'dan gelen değeri ezerdi; yedekli okumada anlamlı token'lar yine host'ta çözülür (tokens.md §4 tuzağı oluşmaz).
 - **`effect()` gerekçesi** (2026-11 sonrası `ɵdisabledLink` içinde, davranış aynı) (`rules/angular.md`): `tabindex` host binding'le yazılsaydı tüketicinin değerini siler ya da ezerdi; sakla / geri yükle için bir yan etki gerekir. Bilinen sınır: devre dışıyken tüketici `tabindex`'i değiştirirse saklanan değer bayatlar.
 - **Ripple kısıtı:** `pointer-events` açık; Chromium devre dışı `<button>`'a da `pointerdown` gönderir. Ripple açıksa devre dışı button ve link basışta dalga çizer (spec kilitli). Başka bir şey olmaz.
 - **`stopImmediatePropagation` sınırı:** üst elemanlardaki capture dinleyicileri yine çalışır.

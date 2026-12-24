@@ -23,7 +23,7 @@ Kapsam yalnızca CSS'tir. `size` / `density` TS tipleri (`ArnSize`, `ArnDensity`
 - **Density:** `--arn-density` çarpanı. `:root`'ta 1; `[data-density='compact']` 0.875, `[data-density='comfortable']` 1 yapar. Kalıtımla iner, en yakın `data-density` geçerlidir, iç içe çalışır.
 - **Kural sırası:** `[data-density]` kuralları katman DIŞINDA, `:root` bloğu `@layer arn.theme` içinde; katmansız kural kazandığı için `<html data-density="compact">` sıradan bağımsız çalışır, tüketicinin katmansız `html { --arn-density }`'i de onu ezmez (cascade.spec D3). Dosyada yine `:root`'tan sonra durur.
 
-### Host'ta hesaplama örüntüsü ([../rules/styling.md](../rules/styling.md))
+### Host'ta hesaplama örüntüsü ([../rules/component-css.md](../rules/component-css.md))
 
 ```css
 :where(.arn-button[data-size='md']) {

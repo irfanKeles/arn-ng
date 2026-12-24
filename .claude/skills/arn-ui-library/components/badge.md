@@ -25,7 +25,7 @@
 
 ## 3. Token'lar
 
-Hiçbir `--arn-badge-*` tanımlanmaz, yedekle okunur ([../rules/styling.md](../rules/styling.md)); seçiciler `@layer arn.components` içinde ve `:where()`'li. Yeni global token yok.
+Hiçbir `--arn-badge-*` tanımlanmaz, yedekle okunur ([../rules/component-css.md](../rules/component-css.md)); seçiciler `@layer arn.components` içinde ve `:where()`'li. Yeni global token yok.
 
 | Ad | Yedek | Not |
 |---|---|---|

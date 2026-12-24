@@ -43,7 +43,7 @@ Token'sız: `display: grid`, `grid-template-columns: minmax(0, 1fr)`, `min-inlin
 ## 4. Override rehberi
 
 - **Global / container:** `.form-dense { --arn-field-gap: var(--arn-spacing); }`.
-- **Parça sınıfları** (parça sözleşmesi v1, [rules/styling.md](../rules/styling.md)): `.checkout .arn-field-error { … }`; katmansız tek sınıf kazanır.
+- **Parça sınıfları** (parça sözleşmesi v1, [rules/component-css.md](../rules/component-css.md)): `.checkout .arn-field-error { … }`; katmansız tek sınıf kazanır.
 - Field başka bileşenin elemanını biçimlemez; (0,1,0) istisnası yok. **Tek dar istisna** (decisions 2026-12 "Field'da satır içi kontrol"): `data-orientation="horizontal"` iken işaretsiz doğrudan çocuklara YALNIZ `grid-column: -2`, seçici tamamı `:where()` (0,0,0); başka özellik yazılmaz (spec kuralın bildirimlerini `grid-column-start` / `-end` olarak kilitler). Tüketicinin tek sınıfı (katmansız) kazanır.
 - Alt alta geri dönmek: `.stacked { grid-template-columns: minmax(0, 1fr); }` (tek sütunda `-2` = 1. sütun, şablon sırası).
 
