@@ -39,7 +39,7 @@ export interface OverlayRefHooks {
   /** Right before the DOM is removed. */
   disposing(): void;
   /** Right after the DOM is removed. */
-  disposed(): void;
+  disposed(reason: ArnOverlayCloseReason): void;
 }
 
 export class OverlayRefImpl<R> extends ArnOverlayRef<R> {
@@ -131,7 +131,7 @@ export class OverlayRefImpl<R> extends ArnOverlayRef<R> {
 
     this.hooks?.disposing();
     this.overlayRef.dispose();
-    this.hooks?.disposed();
+    this.hooks?.disposed(outcome.reason);
     this.resolveClosed(outcome);
   }
 }

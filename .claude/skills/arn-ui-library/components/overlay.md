@@ -40,7 +40,8 @@ const { reason, result } = await ref.closed; // içerik: inject(ArnOverlayRef).c
 `@angular/cdk/overlay` (`Overlay`, konum ve scroll stratejileri), `@angular/cdk/portal`, `@angular/cdk/a11y` (`FocusTrapFactory`), `@angular/cdk/bidi`. CDK'nın alt çizgili yardımcıları kullanılmaz (aktif eleman ve olay hedefi elle okunur).
 
 - **CDK yapısal CSS'i:** CDK overlay oluştururken kendisi yükler (`_CdkPrivateStyleLoader`; 22.2.7'de `createOverlayRef` içinde, `fesm2022/_overlay-module-chunk.mjs`); tüketici `overlay-prebuilt.css` EKLEMEZ. Önceden 19.0.0, 19.1.0, 19.2.19 kaynağında da doğrulanmıştı.
-- **Top layer yok (`usePopover: false`):** CDK 21+ overlay'i varsayılan olarak tarayıcının top layer'ına koyar (`OVERLAY_DEFAULT_CONFIG?.usePopover ?? true`; host `popover="manual"` alır, overlay container'dan çıkar). Top layer'da z-index işlemez: `--arn-z-*` sırası ve backdrop'un paneline bitişik sırası bozulur. `ArnOverlayService` `overlay.service.ts`'te yalnız kendi overlay'leri için `usePopover: false` verir; global `OVERLAY_DEFAULT_CONFIG` VERMEZ, tüketicinin kendi CDK overlay'leri CDK varsayılanında kalır. `overlay.layers.spec.ts` ("keeps every preset out of the browser top layer") belgede `popover` öznitelikli host kalmadığını sınar.
+- **Top layer yalnız gerekince:** CDK 21+ overlay'i varsayılan olarak top layer'a koyar (host `popover="manual"`); orada z-index işlemez, `--arn-z-*` sırası bozulur. Bu yüzden `usePopover` yalnız açan eleman zaten top layer'daysa `true`'dur, yoksa `false` ([overlay-top-layer.md](overlay-top-layer.md)). Global `OVERLAY_DEFAULT_CONFIG` VERİLMEZ, tüketicinin kendi CDK overlay'leri CDK varsayılanında kalır.
+- **Kaydırma:** bağlı panel, origin'i içeren her kap kayınca onu izler; origin görünmez olunca `origin-hidden` ile kapanır ([overlay-scroll.md](overlay-scroll.md)).
 - **DOM:** `.cdk-overlay-container` > [`backdrop`] + `host` > `pane` > içerik. Host (`overlayRef.hostElement`) kendi stacking context'ini kurar; sırayı host ve backdrop z-index'i belirler, pane'inki belirlemez.
 - **Ayar mirası** (overlay `<body>` sonunda, `[arnConfig]` bölümünün dışında render edilir):
 
@@ -77,16 +78,17 @@ Pane'deki sözleşme öznitelikleri (bileşen animasyonu bunlara asılır): `dat
 |---|---|---|---|---|
 | Konum | viewport ortası | origin'e bağlı | bağlı | bağlı |
 | side / align | — | bottom / center | bottom / start | top / center |
-| Scroll | `block` | `reposition` | `reposition` | `reposition` |
+| Scroll | `block` | izler | izler | izler |
+| Origin görünmez olunca | — | kapanır (değer değiştiyse kalır) | kapanır (metin alanı istisnası) | kapanır |
 | Backdrop | var | yok | yok | yok |
 | Esc | kapatır | kapatır | kapatır | abone değil |
-| Dışa tıklama | backdrop tıklaması | kapatır (origin hariç) | kapatır (origin hariç) | abone değil |
+| Dışa tıklama | backdrop tıklaması | kapatır (origin ve panelden açılanlar hariç) | popover gibi | abone değil |
 | Odak | tuzak + ilk odak | içeri taşır, tuzak yok | taşımaz | dokunmaz |
 | Odağı geri verme | var | var | var | yok |
 
 - Konum listesi: istenen, karşı taraf, sonra hizası çevrilmişler; `withPush(true)`, `withFlexibleDimensions(false)`, viewport payı 8 px. `start` / `end` mantıksaldır (CDK RTL'de aynalar); `offsetX` işaretini CDK çevirmez, biz çeviririz.
-- Esc en üstteki ABONE overlay'e gider (CDK dispatcher); tooltip abone olmadığı için alttakinin Esc'ini yutmaz. Değiştirici tuşlu Esc yok sayılır.
-- Odak geri yalnız kaybolacaksa verilir (odak pane içinde ya da `body`'de); kullanıcı başka yere geçtiyse dokunulmaz. İçerikte odaklanabilir yoksa pane (`tabindex="-1"`) odaklanır.
+- Esc en üstteki ABONE overlay'e gider (CDK dispatcher). Tooltip dışında hepsi abonedir; `closeOnEscape: false` olan yutar. Değiştirici tuşlu Esc yok sayılır. İç içe kurallar: [overlay-close.md](overlay-close.md) §2.
+- Odak geri yalnız kaybolacaksa verilir (odak pane'de, ondan açılmış overlay'de ya da `body`'de); kullanıcı başka yere geçtiyse dokunulmaz. İçerikte odaklanabilir yoksa pane (`tabindex="-1"`) odaklanır.
 - Servis `role` / `aria-*` YAZMAZ: dialog `role="dialog"` + `aria-modal` + etiketi, tooltip `role="tooltip"` + tetikleyicide `aria-describedby` ve Esc'i kendi koyar (Faz 4). Tooltip pane'i işaretçi olaylarını alır (WCAG 1.4.13).
 
 ## 6. Form uyumu
@@ -99,7 +101,7 @@ Yok.
 - **`closed` Promise'tir, RxJS değil:** tek seferlik, sızıntı yok, public tipe rxjs girmez (peer değil). Durum için `state` signal'i.
 - **Tema/density DOM'dan okunur, DI'dan değil:** çözülmüş config her zaman değer taşır ("yalnız verilmişse yaz" ayırt edilemez) ve `applyToDocument`'sız `provideArn({ density })` overlay'i sayfadan farklı boyardı.
 - **Katman kuralları `theme.css`'te:** ayrı dosya ve çalışma zamanında stil enjeksiyonu reddedildi (`provideArnTheme` kural değil yalnız token yazar). İki sınıflı seçici: CDK'nın `@layer cdk-overlay`'ini ve (yüklenmişse) `overlay-prebuilt.css`'i yener; tek sınıf tek başına etkisizdir.
-- **Container z-index'i token'dır** (decisions 2026-12 "Overlay container z-index"; önceki "dokunulmaz" kuralını günceller): varsayılan CDK'nın 1000'i, yani başka CDK kütüphaneleriyle paylaşılan container değişmeden kalır; değiştirmek tüketicinin kararıdır. Top layer kullanılmaz: orada z-index ve bu sıra işlemez.
+- **Container z-index'i token'dır** (decisions 2026-12 "Overlay container z-index"; önceki "dokunulmaz" kuralını günceller): varsayılan CDK'nın 1000'i, yani başka CDK kütüphaneleriyle paylaşılan container değişmeden kalır; değiştirmek tüketicinin kararıdır. Top layer'dan açılan overlay'de bu sıra işlemez.
 - **shadcn/Radix sapması:** `side` `left` / `right` yerine `start` / `end` (RTL).
 - Modal backdrop'u şimdilik CDK'nın `cdk-overlay-dark-backdrop` rengini taşır; token dialog ile Faz 4'te.
 
@@ -113,7 +115,6 @@ Yok.
 | Üst overlay z-index'i açılıştan sonra değişir | İç içe yükseltme anlık değerdir |
 | `ComponentPortal` içerik `viewContainerRef`'siz | `ApplicationRef`'e bağlanır; DI yine `config.injector`'dan |
 | Tüketici `overlay-prebuilt.css` ekliyor | Onun katmansız `.cdk-overlay-container` (0,1,0) kuralı kazanır, `--arn-z-overlay` etkisiz (`overlay.page.spec.ts`) |
-| Tüketici Material 21+ ya da başka bir CDK overlay'ini CDK varsayılanıyla kullanıyor | O overlay'ler top layer'da kalır ve `--arn-z-*` sırasından bağımsız olarak bizimkilerin üstünde görünür. Ölçüldü (Material 22.3.5, üç motor): `MatDialog` içinden açılan arn paneli altta kalır, fareyle tıklanmaz ([not](../backlog-notes.md#not-material-dialog-içinde-arn-overlay)) |
 
 ## 8. Testler
 
@@ -121,19 +122,20 @@ Yok.
 
 | Spec | Kapsam |
 |---|---|
-| `overlay.layers.spec.ts` | Hiçbir host `popover` özniteliği taşımaz (top layer yok); katman başına host + backdrop z-index = token; token değişimini izleme; backdrop/panel ve aynı katman sırası; dialog içi dropdown ve modal yükseltme; yüksek katman dokunulmaz |
+| `overlay.layers.spec.ts` | Sayfadan açılan hiçbir host `popover` özniteliği taşımaz; katman başına host + backdrop z-index = token; token değişimini izleme; backdrop/panel ve aynı katman sırası; dialog içi dropdown ve modal yükseltme; yüksek katman dokunulmaz |
 | `overlay.inherit.spec.ts` | Bölüm içi/dışı; `theme.css` etkisi; component ve template içerikte `injectArnConfig` + `Directionality`; origin'siz modal; `<html>` yazılmaz; elle `.dark` / `.light`; iç içe; canlı yön ve `size`; anlık görüntü sınırı |
 | `overlay.presets.spec.ts` | Modal: ortalama, odak, tuzak, geri verme, kaydırma kilidi, Esc, backdrop, axe. Popover/dropdown: konum, RTL `start` / `end`, çevirme + `data-side`, dışa tıklama, Esc sırası. Tooltip: odak ve abonelik yok. Hatalı kullanım |
 | `overlay.close.spec.ts` | Animasyonsuz senkron; animasyon, transition ve alt eleman animasyonu beklenir; reduced-motion; sonsuz animasyon |
 | `overlay.reason.spec.ts`, `overlay.types.spec.ts` | Her neden, ilk gelen kazanır, `Location` aboneliğinin bırakılması, tip kilidi ([overlay-close.md](overlay-close.md) §Testler) |
 | `overlay.page.spec.ts` | Sayfaya göre: z-index 1100 sabit başlık varsayılanda modalın üstünde, `zIndex.overlay: 1200` preset'iyle altında; modal içi dropdown yükseltmesi preset'le de korunur; container kuralı CDK katmanını yener, tüketicinin katmansız kuralına ve prebuilt'e yenilir |
+| `overlay.scroll.spec.ts`, `overlay.nested.spec.ts`, `overlay.top-layer.spec.ts` | [overlay-scroll.md](overlay-scroll.md) §6, [overlay-close.md](overlay-close.md) §3, [overlay-top-layer.md](overlay-top-layer.md) §5 |
 | `testing/theme.spec.ts` | Token değerleri; tek sınıf etkisiz |
 
 Boşluklar: SSR'da çalıştırma yok; gerçek bileşenle sınama Faz 4.
 
 ## 9. Bağlantılar
 
-- Kod: `projects/ui/core/src/overlay/` (`usePopover: false`: `overlay.service.ts`, spec: `overlay.layers.spec.ts`), `projects/ui/theme.css`
-- İlgili: [overlay-close.md](overlay-close.md) (kapanış nedeni), [tokens.md](tokens.md), [config.md](config.md), [config-direction.md](config-direction.md)
+- Kod: `projects/ui/core/src/overlay/` (`usePopover`: `overlay.service.ts`, spec: `overlay.layers.spec.ts`, `overlay.top-layer.spec.ts`), `projects/ui/theme.css`
+- İlgili: [overlay-close.md](overlay-close.md) (kapanış nedeni), [overlay-scroll.md](overlay-scroll.md), [overlay-top-layer.md](overlay-top-layer.md), [tokens.md](tokens.md), [config.md](config.md), [config-direction.md](config-direction.md)
 - CDK kaynağı: `src/cdk/overlay/overlay.ts`, `overlay-ref.ts`, `position/flexible-connected-position-strategy.ts`, `src/cdk/a11y/focus-trap/` (yazılırken 19.2.x okundu); kurulu 22.2.7 paketinde `fesm2022/_overlay-module-chunk.mjs`
 - Doküman sayfası: yok (overlay kullanan ilk bileşenle, Faz 4)

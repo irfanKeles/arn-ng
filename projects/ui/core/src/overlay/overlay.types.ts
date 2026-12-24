@@ -29,9 +29,15 @@ export type ArnOverlayState = 'open' | 'closing' | 'closed';
  * - `opener-destroyed`: the component whose injector opened the overlay was destroyed, or the
  *   content's view was destroyed from outside (a template opened with another component's
  *   `ViewContainerRef`). Removed at once.
+ * - `origin-hidden`: the origin was scrolled out of sight (out of a scroll container or the page, or
+ *   completely under a sticky header or column), got `display: none` or left the DOM. Removed at
+ *   once. A `popover` in which the user changed a value (an `input` or `change` event) stays open
+ *   while its origin is scrolled away, and so does a `dropdown` with focus in a text field when it
+ *   is the page that scrolls. They keep their last place until the origin is back, and close when
+ *   focus leaves the panel.
  */
 export type ArnOverlayCloseReason =
-  'close' | 'escape' | 'outside' | 'navigation' | 'opener-destroyed';
+  'close' | 'escape' | 'outside' | 'navigation' | 'opener-destroyed' | 'origin-hidden';
 
 /**
  * What `ArnOverlayRef.closed` resolves with. `result` is only there when the overlay was closed

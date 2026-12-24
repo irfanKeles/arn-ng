@@ -18,6 +18,7 @@ Teknik borç, docs backlog, doğrulama bekleyenler ve ROADMAP maddelerinin ayrı
 ## Teknik backlog
 - [ ] Kontrast helper'ı (`projects/ui/testing/contrast.ts`) yalnız `oklch()` okuyor; `color-mix(in oklab, …)` hesaplanan değeri `oklab()` döndüğü için ArnInput hover kenarlığı ve odak halesi 8-bit canvas pikseliyle ölçülüyor (`input.contrast.spec.ts`). `oklab()` okumak ya da karışımı oklch'de yazmak değerlendirilecek
 - [ ] `ng update` 22.3.1'in opsiyonel migration'ı `use-library-builder` (`ng update @angular/cli --name use-library-builder`): kütüphane projesini `ng-packagr`'dan yeni `@angular/build:library` builder'ına taşır. Koşulmadı (dal `chore/angular-22.3`); `.d.ts` / FESM çıktısı, `check:peers`, `assets` ve Verdaccio akışı üzerindeki etkisi değerlendirilecek
+- [ ] WebKit'te bir kez zaman aşımı (15 sn): `overlay.scroll.spec.ts` "popover with focus inside: scrolling a container…", tam koşuda (2026-12-24, dal `fix/overlay-scroll-top-layer`). Ardından 5 tam WebKit koşusu ve spec'in tekrarları temiz; neden bulunamadı. Tekrar ederse araştır
 - [ ] Test hijyeni: `overlay.presets.spec.ts:139-149` düğme temizliği `afterEach`'e taşınmalı
 - [ ] CI: Ubuntu 26 imajında `npx playwright install chromium` ve `test:ci` denemesi (24.04 imajının kaldırılma duyurusu gelirse öncelik kazanır). `--with-deps` kaldırıldı ve `timeout-minutes` 10 (`ci.yml`, 2026-12 "CI ve bağımlılık sonuçları"); apt adımı olmadığı için kalan soru yalnız Chromium'un sistem kütüphanelerinin 26 imajında bulunması.
 - [ ] Kök yapılandırma yorumlarının İngilizceye çevirisi (`eslint.config.mjs`, `.github/workflows/ci.yml`, `.github/dependabot.yml`, `projects/docs/src/test-setup.ts`) ve `eslint.config.mjs` mesajlarındaki `SKILL §N` atıflarının yeni kural dosyalarına çevrilmesi (`eslint.config.mjs:25` yorumu "Vitest'e geçişi kolaylaştırmak için" dahil)
@@ -42,7 +43,7 @@ Teknik borç, docs backlog, doğrulama bekleyenler ve ROADMAP maddelerinin ayrı
 - `dev-mode.ts`'teki yerel `ngDevMode` bildiriminin kaldırılabilirliği (Angular 22 global bildiriyor)
 - CDK 22 `Dir`'e `[dir]` ile bağlanan ilk değerin bölümde doğru okunması (spec ile)
 - Docs dokunma geri bildirimi (-webkit-tap-highlight-color kapalı + :active) gerçek Android ve iOS cihazda doğrulandı (sorun yok). Firefox ve Opera mobilde denenmedi.
-- Material 21+ overlay'leriyle etkileşim: yalnız `MatDialog` ölçüldü (bizim panelin üstünde; [not](#not-material-dialog-içinde-arn-overlay)). Menü, select, tooltip gibi diğer Material overlay'leri ölçülmedi
+- Material 21+ overlay'leriyle etkileşim: yalnız `MatDialog` ölçüldü (içinden açılan arn paneli, modalı ve içerik kaydırması; `components/overlay-top-layer.md`). Menü, select, tooltip gibi diğer Material overlay'leri ölçülmedi
 - Cascade katmanları: Bootstrap Sass kaynaklarıyla ve Angular Material ile birlikte kullanım ÖLÇÜLMEDİ; tarifler yalnız Playwright motorlarında (gerçek Safari / iOS, macOS yok) ve npm / Angular 22 ile denendi (decisions 2026-12 "Cascade katmanları")
 - Vitest sayfasında `pageOverflow` tabanının gerekliliği ve gerçek tuşla kaydırmanın birim testte üretilemezliği
 - Docs bundle boyutları Angular 22 ile ölçülmedi (eski ölçüm Angular 19'dandı); yeniden ölç
@@ -80,19 +81,17 @@ number, Katman 2: `arn-number-input` (önce spike): `type="text"` + `inputmode="
 
 Docs: Forms rehber sayfası (0.1.0 ÖNCESİ ZORUNLU, input PR'ıyla birlikte). Kapsar: formsuz `[(value)]` kullanımı; özel kontrolde (select, checkbox vb., FVC): Angular 22.3'ten beri (peer alt sınırı) `Validators.required` ve şablon `required` / `[required]` üç klasik yolda (`ngModel`, `formControl`, `formControlName`; ölçüldü) doğrulama üretir, `[formField]`'da kaynak şemadır (örnekli tablo, `rules/forms-a11y.md`); checkbox'ta şablon `required` `false`'u geçerli sayar, zorunlu kutu `requiredTrue` ister; yerel `arnInput`'ta: statik `required` doğrulama üretir, `Validators.required` DOM'a yazmaz; `[formField]` şema yolu ve `NG8022`; reset `null` davranışı; `min` / `max` yalnız number / date; `name` / `readonly` / `hidden` / `pattern` klasik yolda otomatik gelmez; checkbox `required` farkı; `@angular/forms` peer; yerel elemanda (`arnInput`) doğrulama için `required` özniteliği önerilir (`Validators.required` DOM'a yazmaz)
 
-## Not: Material dialog içinde arn overlay
-
-`ArnOverlayService` işi, select'ten önce. Lab'da ölçüldü (2026-12-24, Chromium / Firefox / WebKit, Material ve CDK 22.3.5): `MatDialog` içinden açılan `dropdown` paneli dialog'un altında kalıyor, seçenek fareyle tıklanamıyor; klavye ve Escape sırası çalışıyor. arn modalı içinde sorun yok.
-
-- Neden: `MatDialog` CDK varsayılanıyla top layer'da açılıyor, `ArnOverlayService` ise `usePopover: false` veriyor. `--arn-z-overlay`'i yükseltmek çözmez, top layer z-index'ten bağımsız üsttedir.
-- Tüketicinin bugünkü çaresi (üç motorda geçti): `{ provide: OVERLAY_DEFAULT_CONFIG, useValue: { usePopover: false } }`. Bu, uygulamadaki bütün CDK overlay'lerini top layer'dan çıkarır.
-- Karar gerekir: yalnız belgelemek mi, açan eleman top layer'daysa bizim overlay'i de oraya koymak mı. İkincisi decisions 2026-12 "Overlay container z-index"teki "top layer kullanılmaz" kararını günceller.
-
 ## Not: select
 
 select. Gereksinim notu (docs yerleşiminden): grup başlığı, ayırıcı, seçili işareti, uzun listede kaydırma ve ok göstergesi; Edge / Chrome / Firefox'ta aynı görünüm. Docs ayar select'leri (tema, density, dil, yön) bu bileşenle yeniden değerlendirilir; arama modalı dialog'dan sonra. Not: FVC kullanacak ilk özel kontrol; şunlar burada geçerli (`rules/forms-a11y.md`, decisions 2026-11 "Forms spike sonuçları"): ölçülmüş köprü sınırları (klasik yolda `readonly` / `hidden` / `name` / `min` / `max` / `minLength` / `maxLength` / `pattern` / `disabledReasons` ulaşmaz; blur'da `touch`) testle kilitlenir. PR'a dahil: `value` `null` normalizasyonu + statik validator kilit testi (22.3.3 probe'unda ölçüldü, gerçek bileşenle kilitlenecek: statik `required`, `[required]`, `ngModel` + `required` ve `Validators.required` + statik `required` doğrulama üretir, `required` input'u `true`; `rules/forms-a11y.md` tablosu). `minlength` / `maxlength` / `pattern` direktiflerinin özel kontroldeki doğrulaması (#70723) ölçülmedi
 
 Taban CDK (decisions 2026-12 "Select tabanı: CDK"). Lab: repo dışında, `../arn-aria-lab` (git'te değil, SİLİNMEZ; sonuçlar `REPORT.md`, aday `src/select/cdk-select.ts`, ortak taban `src/select/select-base.ts`).
+
+**Popover içinde:** değer değişince select `input` / `change` olayı üretmeli; üretmezse kaydırmada popover "değiştirilmemiş" sayılıp kapanır (`components/overlay-scroll.md` §5).
+
+**Tablo hücresi:** select tablo hücresinde de test edilecek (iç kaydırma, sticky başlık ve sütun; `components/overlay-scroll.md`).
+
+**Mobil klavye (elle denenecek):** testte ölçülemez. Aramalı select'i gerçek iOS ve Android'de aç, arama kutusuna yaz: klavye sayfayı kaydırınca panel açık kalmalı; iç kabı kaydırınca kapanmalı.
 
 **Odak modeli:** odak tetikleyicide kalır (panelde arama varsa arama kutusunda), aktif seçenek `aria-activedescendant` ile bildirilir. `cdkListbox` kullanılmaz, odağı listeye taşır. PR'da `ActiveDescendantKeyManager`; lab onun üst sınıfı `ListKeyManager`'ı düz veri üzerinde kullandı, `ActiveDescendantKeyManager`'ın kendisi ölçülmedi (öğelerde `setActiveStyles` / `setInactiveStyles` ister).
 

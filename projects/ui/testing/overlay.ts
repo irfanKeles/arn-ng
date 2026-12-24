@@ -1,5 +1,6 @@
 import { Directionality } from '@angular/cdk/bidi';
-import { OverlayContainer } from '@angular/cdk/overlay';
+import { Overlay, OverlayContainer, type OverlayRef } from '@angular/cdk/overlay';
+import { ComponentPortal } from '@angular/cdk/portal';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -102,6 +103,43 @@ export class OverlayTrigger {
 })
 export class NestedContent {}
 
+/**
+ * Stands in for a dialog of a library built on CDK (Material): a CDK overlay in the browser's top
+ * layer with a backdrop and a trigger inside. Escape and a backdrop click close it.
+ */
+export function openTopLayerDialog(content: Type<unknown> = NestedContent): OverlayRef {
+  const overlay = TestBed.inject(Overlay);
+  const ref = overlay.create({
+    usePopover: true,
+    hasBackdrop: true,
+    panelClass: 'foreign-dialog',
+    width: '400px',
+    height: '300px',
+    positionStrategy: overlay.position().global().centerHorizontally().centerVertically(),
+  });
+
+  ref.keydownEvents().subscribe((event) => {
+    if (event.key === 'Escape') {
+      ref.dispose();
+    }
+  });
+  ref.backdropClick().subscribe(() => {
+    ref.dispose();
+  });
+  ref.attach(new ComponentPortal(content));
+
+  return ref;
+}
+
+/** Content with a text field first, a button and a list that scrolls by itself. */
+@Component({
+  selector: 'arn-overlay-form-content',
+  templateUrl: './overlay-form-content.html',
+  host: { style: 'display: block' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class FormContent {}
+
 export function overlayContainer(): HTMLElement {
   return TestBed.inject(OverlayContainer).getContainerElement();
 }
@@ -127,6 +165,17 @@ export function nextFrame(): Promise<void> {
   });
 }
 
+/**
+ * Long enough for a scroll event, the IntersectionObserver callback of its frame and what they
+ * schedule: three frames, each followed by a task.
+ */
+export async function frames(): Promise<void> {
+  for (let i = 0; i < 3; i++) {
+    await nextFrame();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+}
+
 /** Renders, then waits until the overlay is positioned and the initial focus has moved. */
 export async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
   fixture.detectChanges();
@@ -143,6 +192,17 @@ export function at<T>(items: readonly T[], index: number): T {
   }
 
   return item;
+}
+
+/** `querySelector()` that fails the test instead of returning `null`. */
+export function query(root: ParentNode, selector: string): HTMLElement {
+  const found = root.querySelector<HTMLElement>(selector);
+
+  if (!found) {
+    throw new Error(`No ${selector}`);
+  }
+
+  return found;
 }
 
 /** The test frame's window, read the way `pressEscape()` reads the document. */

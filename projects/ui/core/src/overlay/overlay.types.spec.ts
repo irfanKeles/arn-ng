@@ -33,6 +33,7 @@ describe('ArnOverlayClosed type', () => {
       { reason: 'outside' },
       { reason: 'navigation' },
       { reason: 'opener-destroyed' },
+      { reason: 'origin-hidden' },
     ];
     const pairs = values.map(({ reason, result }) => [reason, result] as const);
 
@@ -43,6 +44,7 @@ describe('ArnOverlayClosed type', () => {
       ['outside', undefined],
       ['navigation', undefined],
       ['opener-destroyed', undefined],
+      ['origin-hidden', undefined],
     ]);
   });
 
@@ -61,9 +63,10 @@ describe('ArnOverlayClosed type', () => {
       'outside',
       'navigation',
       'opener-destroyed',
+      'origin-hidden',
     ];
 
     expect(rejected.length).toBe(3);
-    expect(reasons.length).toBe(5);
+    expect(reasons.length).toBe(6);
   });
 });

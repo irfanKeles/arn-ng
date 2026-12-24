@@ -391,6 +391,7 @@ describe('cascade layers', () => {
           '.arn-overlay-host.arn-overlay-host-modal, .arn-overlay-backdrop.arn-overlay-backdrop-modal',
           '.arn-overlay-host.arn-overlay-host-toast, .arn-overlay-backdrop.arn-overlay-backdrop-toast',
           '.arn-overlay-host.arn-overlay-host-tooltip, .arn-overlay-backdrop.arn-overlay-backdrop-tooltip',
+          '.arn-overlay-host[popover] > .arn-overlay-backdrop.arn-overlay-backdrop',
           ':where(.cdk-overlay-container)',
         ]);
         // The preset layer has no rule in theme.css; provideArnTheme writes it
