@@ -16,7 +16,7 @@
 const { reason, result } = await ref.closed;
 // ArnOverlayClosed<R> =
 //   | { reason: 'close'; result?: R }
-//   | { reason: 'escape' | 'outside' | 'navigation' | 'opener-destroyed'; result?: undefined }
+//   | { reason: 'escape' | 'outside' | 'navigation' | 'opener-destroyed' | 'origin-hidden'; result?: undefined }
 ```
 
 `closed` bir kez çözülür, reject edilmez. `result` yalnız `close(result)` ile ve sonuç verildiyse nesnede bulunur; diğer nedenlerde `result` anahtarı hiç yoktur (`toStrictEqual` ile sınanır). Public `close()` her zaman `'close'` verir, dışarıdan neden verilemez.
@@ -31,6 +31,7 @@ const { reason, result } = await ref.closed;
 | Tarayıcı geçmişi gezintisi (geri/ileri) ve fragment değişimi (`location.hash`) | `navigation` | servisteki `location.subscribe` (`tracking` içinde) | yok, hemen |
 | Açanın `DestroyRef`'i | `opener-destroyed` | `config.injector.get(DestroyRef).onDestroy` | yok, hemen |
 | İçerik view'ı dışarıdan yok oldu (başka bileşenin VCR'ı) | `opener-destroyed` | CDK `detachments()` | yok, hemen |
+| Origin görünmez oldu (kaydırma, sticky altı, `display: none`, DOM'dan çıkma) | `origin-hidden` | `FollowOriginStrategy` ([overlay-scroll.md](overlay-scroll.md)) | yok, hemen |
 
 - **Neden, kapanışı başlatan yoldan gelir.** Olay yayılırken DOM'a ya da sınıflara bakılmaz.
 - **İlk gelen kazanır:** neden ve sonuç yalnız `state === 'open'` iken yazılır. `closing` sırasında gelen `destroy()` overlay'i hemen kaldırır ama ilk nedeni ve sonucu korur (`close('late')` + açan yok olur → `{ reason: 'close', result: 'late' }`).
@@ -43,7 +44,7 @@ const { reason, result } = await ref.closed;
 |---|---|
 | Router ile ileri navigasyon (`routerLink`, `router.navigate`), açan route içinde | Açan yok olur → `opener-destroyed` (`navigation` değil) |
 | Router ile ileri navigasyon, açan kabukta (route dışında) | Overlay açık kalır. Bugünkü CDK davranışı korunur (ROADMAP'te ayrı karar maddesi) |
-| İçerik, açanın dışında bir bileşenin VCR'ıyla açıldı ve o yok oldu | `opener-destroyed` (5 değerde kalmak için; decisions 2026-12) |
+| İçerik, açanın dışında bir bileşenin VCR'ıyla açıldı ve o yok oldu | `opener-destroyed` (ayrı neden verilmedi; decisions 2026-12) |
 | SSR | Koşu yok. `Location.subscribe` yalnız bir Subject'e abone olur; sunucu `PlatformLocation`'ının olay üretmemesi çıkarım |
 
 ## 3. Testler

@@ -29,7 +29,7 @@ Her karar, yanında yazan bileşenlere başlamadan ÖNCE verilir. button bu kara
 - [x] `--arn-input` kontrastı: decisions 2026-11 "`--arn-input` kontrastı"
 - [x] Signal forms stratejisi: decisions 2026-11 "Signal Forms stratejisi"
 - [x] `forms.showErrorsOn: 'submitted'` kaldırıldı: decisions 2026-11 "Signal Forms stratejisi" (3), `rules/forms-a11y.md`
-- [x] Top layer kullanılmaz, container z-index'i token: decisions 2026-12 "Overlay container z-index"
+- [x] Container z-index'i token, top layer yalnız açan oradaysa: decisions 2026-12 "Overlay container z-index", "Overlay top layer koşullu"
 - [x] Native direktif yolu (`required` özniteliği birincil): decisions 2026-11 "arnInput ölçüm spike'ı" (3)
 - [ ] Karar: formsuz bileşen-içi doğrulama ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-formsuz-bileşen-içi-doğrulama))
 - [x] Bileşen docs sayfası şablonu: decisions 2026-11 "Bileşen docs sayfası şablonu"
@@ -66,7 +66,9 @@ Her karar, yanında yazan bileşenlere başlamadan ÖNCE verilir. button bu kara
 - [x] input ve input-group `variant` (`outline`, `filled`), badge `indicator`: decisions 2026-12 "Input variant", "Badge indicator"
 - [ ] Geliştirme modunda `arnInput`'un checkbox / radio / range / color / hidden / submit türlerinde kullanılmasına uyarı (ArnButton'daki dev-mode uyarı deseni) değerlendirilecek
 - [x] Select tabanı ölçümü (Angular Aria ve CDK): decisions 2026-12 "Select tabanı: CDK"
-- [ ] select'ten ÖNCE: Material dialog içinde arn overlay (`ArnOverlayService` işi). Ölçüldü: panel altta, fareyle tıklanmıyor; klavye çalışıyor (üç motor, Material 22.3.5) ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-material-dialog-içinde-arn-overlay))
+- [x] select'ten önce, Material dialog ve native `<dialog>` içinde arn overlay: decisions 2026-12 "Overlay top layer koşullu"
+- [x] select'ten önce, iç kaydırmada (tablo, kart, dialog gövdesi) panel origin'i izler: decisions 2026-12 "Overlay iç kaydırma"
+- [ ] dialog bileşeninden ÖNCE zorunlu: popover içinden açılan modal / tooltip'e tıklamak popover'ı kapatıyor ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-popover-içinden-açılan-modala-tıklama))
 - [ ] select ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-select))
 - [ ] dialog ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-dialog))
 - [ ] tooltip. Not: Esc ile kapanma, üzerine gelince içerik hover'da kalabilmeli (WCAG 1.4.13), `role="tooltip"` ve tetikleyicide `aria-describedby`. Overlay katmanı bunları bilerek yapmaz, bileşenin işidir
