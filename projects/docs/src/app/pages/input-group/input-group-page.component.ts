@@ -47,6 +47,10 @@ import { InputGroupStatesExampleComponent } from './examples/states.example';
 import statesCss from './examples/states.example.css?source' with { loader: 'text' };
 import statesHtml from './examples/states.example.html?source' with { loader: 'text' };
 import statesTs from './examples/states.example.ts?source' with { loader: 'text' };
+import { InputGroupVariantsExampleComponent } from './examples/variants.example';
+import variantsCss from './examples/variants.example.css?source' with { loader: 'text' };
+import variantsHtml from './examples/variants.example.html?source' with { loader: 'text' };
+import variantsTs from './examples/variants.example.ts?source' with { loader: 'text' };
 import {
   INPUT_GROUP_COLOR_TOKENS,
   INPUT_GROUP_CONTENT,
@@ -106,6 +110,7 @@ const OVERRIDE_CODE = `/* Inputs and input groups in a dense form: the group fol
     InputGroupRtlExampleComponent,
     InputGroupSizesExampleComponent,
     InputGroupStatesExampleComponent,
+    InputGroupVariantsExampleComponent,
     RouterLink,
     TokenTableComponent,
   ],
@@ -119,6 +124,7 @@ export class InputGroupPageComponent {
   protected readonly revealCode = REVEAL_CODE;
 
   protected readonly basic = { html: basicHtml, ts: basicTs, css: basicCss };
+  protected readonly variants = { html: variantsHtml, ts: variantsTs, css: variantsCss };
   protected readonly icons = { html: iconsHtml, ts: iconsTs, css: iconsCss };
   protected readonly addon = { html: addonHtml, ts: addonTs, css: addonCss };
   protected readonly password = { html: passwordHtml, ts: passwordTs, css: passwordCss };

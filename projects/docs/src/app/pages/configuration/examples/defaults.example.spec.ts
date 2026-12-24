@@ -31,7 +31,7 @@ describe('ConfigurationDefaultsExampleComponent', () => {
     expect(EXAMPLE_DEFAULTS).toEqual({
       button: { size: 'sm', severity: 'secondary', variant: 'outline' },
       badge: { severity: 'secondary' },
-      input: { size: 'sm' },
+      input: { size: 'sm', variant: 'filled' },
     });
   });
 

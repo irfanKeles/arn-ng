@@ -60,7 +60,7 @@ describe('ArnConfig type', () => {
       { defaults: { button: { size: 'xs' } } },
       { defaults: { button: { variant: 'link' }, badge: { variant: 'outline' } } },
       { defaults: { button: { severity: 'info' }, badge: { severity: 'info', variant: 'soft' } } },
-      { defaults: { input: { size: 'xl' } } },
+      { defaults: { input: { size: 'xl', variant: 'filled' } } },
     ];
 
     expect(configs.length).toBe(6);
@@ -84,20 +84,22 @@ describe('ArnConfig type', () => {
       accept({ defaults: { badge: { variant: 'ghost' } } }),
       // @ts-expect-error soft is a badge variant, not a button variant
       accept({ defaults: { button: { variant: 'soft' } } }),
+      // @ts-expect-error filled is the input variant; solid is painted with a severity
+      accept({ defaults: { input: { variant: 'solid' } } }),
       // @ts-expect-error a severity is not a variant (decisions 2026-12 "Severity ve variant")
       accept({ defaults: { button: { variant: 'destructive' } } }),
       // @ts-expect-error a variant is not a severity
       accept({ defaults: { badge: { severity: 'outline' } } }),
     ];
 
-    expect(rejected.length).toBe(10);
+    expect(rejected.length).toBe(11);
   });
 
   it('the resolved defaults have every value', () => {
     const resolved: ArnResolvedConfig['defaults'] = {
       button: { size: 'md', severity: 'primary', variant: 'solid' },
       badge: { severity: 'primary', variant: 'solid' },
-      input: { size: 'md' },
+      input: { size: 'md', variant: 'outline' },
     };
     // @ts-expect-error a resolved default cannot be missing
     const missing: ArnResolvedConfig['defaults'] = { button: { size: 'md' }, badge: {}, input: {} };

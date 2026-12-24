@@ -7,7 +7,7 @@ import {
   input,
   ViewEncapsulation,
 } from '@angular/core';
-import { type ArnSize, ɵinjectArnDefault } from '@arn-ng/ui/core';
+import { type ArnInputVariant, type ArnSize, ɵinjectArnDefault } from '@arn-ng/ui/core';
 
 /** A press on one of these (or inside one) is left alone: it has its own behavior. */
 const INTERACTIVE = 'button, a, input, select, textarea, label, [tabindex]';
@@ -36,6 +36,7 @@ const INTERACTIVE = 'button, a, input, select, textarea, label, [tabindex]';
   host: {
     class: 'arn-input-group',
     '[attr.data-size]': 'resolvedSize()',
+    '[attr.data-variant]': 'resolvedVariant()',
     '(mousedown)': 'keepFocus($event)',
     '(click)': 'focusInput($event)',
   },
@@ -48,7 +49,15 @@ export class ArnInputGroup {
    */
   readonly size = input<ArnSize>();
 
+  /**
+   * `outline` (a border only) or `filled` (a neutral fill too). Not given: `defaults.input.variant`
+   * of the config, else `outline`. The group draws the field, so its variant decides the look
+   * whatever the variant of the input inside; it is not passed to it.
+   */
+  readonly variant = input<ArnInputVariant>();
+
   protected readonly resolvedSize = ɵinjectArnDefault('input', 'size', this.size);
+  protected readonly resolvedVariant = ɵinjectArnDefault('input', 'variant', this.variant);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly document = inject(DOCUMENT);

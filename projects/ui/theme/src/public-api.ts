@@ -20,6 +20,7 @@ export type {
   ArnPresetExtend,
   ArnPresetField,
   ArnPresetInput,
+  ArnPresetInputFilled,
   ArnPresetInputGroup,
   ArnPresetSemantic,
   ArnPresetZIndex,

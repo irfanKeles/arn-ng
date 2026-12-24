@@ -97,6 +97,7 @@ describe('InputGroupPageComponent', () => {
       ).toEqual([
         'import',
         'basic',
+        'variants',
         'icons',
         'text-addon',
         'show-password',
@@ -187,7 +188,7 @@ describe('InputGroupPageComponent', () => {
   });
 
   describe('examples', () => {
-    it('shows ten examples, each with HTML, TS and CSS options', async () => {
+    it('shows eleven examples, each with HTML, TS and CSS options', async () => {
       const { element, fixture } = await render();
       const examples = Array.from(element.querySelectorAll('docs-example'));
 
@@ -195,6 +196,7 @@ describe('InputGroupPageComponent', () => {
         examples.map((example) => example.firstElementChild?.firstElementChild?.tagName),
       ).toEqual([
         'DOCS-INPUT-GROUP-BASIC-EXAMPLE',
+        'DOCS-INPUT-GROUP-VARIANTS-EXAMPLE',
         'DOCS-INPUT-GROUP-ICONS-EXAMPLE',
         'DOCS-INPUT-GROUP-ADDON-EXAMPLE',
         'DOCS-INPUT-GROUP-PASSWORD-EXAMPLE',
@@ -246,6 +248,8 @@ describe('InputGroupPageComponent', () => {
         source: [true, true],
       });
       expect(cell('size', 'defaults.input.size', 'no key of its own')).toBe(true);
+      expect(row('variant')).toEqual({ default: 'undefined', source: [true, true] });
+      expect(cell('variant', 'defaults.input.variant', 'no key of its own')).toBe(true);
     });
 
     it('documents exactly the inputs of ArnInputGroup', () => {

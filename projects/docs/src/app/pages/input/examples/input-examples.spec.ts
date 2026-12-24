@@ -12,6 +12,7 @@ import { InputFormsExampleComponent } from './forms.example';
 import { InputSizesExampleComponent } from './sizes.example';
 import { InputStatesExampleComponent } from './states.example';
 import { InputTypesExampleComponent } from './types.example';
+import { InputVariantsExampleComponent } from './variants.example';
 
 /** Every element the example styles as an input, in document order. */
 function fields(element: Element): (HTMLInputElement | HTMLTextAreaElement)[] {
@@ -29,6 +30,7 @@ function byId(element: Element, id: string): HTMLInputElement {
 }
 
 const EXAMPLES: readonly [name: string, type: Type<unknown>][] = [
+  ['variants', InputVariantsExampleComponent],
   ['sizes', InputSizesExampleComponent],
   ['states', InputStatesExampleComponent],
   ['types', InputTypesExampleComponent],
@@ -39,6 +41,25 @@ const EXAMPLES: readonly [name: string, type: Type<unknown>][] = [
 describe('Input examples', () => {
   afterEach(() => {
     resetDocument(document);
+  });
+
+  describe('variants', () => {
+    it('shows an outline field, a filled one, a filled read-only one (dashed) and a textarea', async () => {
+      const { element } = await renderExample(InputVariantsExampleComponent);
+
+      expect(
+        fields(element).map((field) => [
+          field.getAttribute('data-variant'),
+          field.readOnly,
+          getComputedStyle(field).borderTopStyle,
+        ]),
+      ).toEqual([
+        ['outline', false, 'solid'],
+        ['filled', false, 'solid'],
+        ['filled', true, 'dashed'],
+        ['filled', false, 'solid'],
+      ]);
+    });
   });
 
   describe('sizes', () => {
@@ -139,7 +160,7 @@ describe('Input examples', () => {
   });
 
   describe('preview width', () => {
-    it('gives the five examples the same field width on a desktop screen', async () => {
+    it('gives the six examples the same field width on a desktop screen', async () => {
       await page.viewport(1280, 800);
 
       try {

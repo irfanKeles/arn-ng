@@ -27,6 +27,7 @@ describe('ArnPreset type', () => {
         components: {
           badge: { outline: { bgHover: '{muted}' }, soft: { borderColor: 'transparent' } },
           field: { labelFontWeight: 600 },
+          input: { bg: 'red', filled: { bg: { light: 'red', dark: 'pink' } } },
         },
       },
       { zIndex: { overlay: 1200 } },
@@ -56,6 +57,10 @@ describe('ArnPreset type', () => {
       accept({ components: { button: { primary: { ringColor: 'red' } } } }),
       // @ts-expect-error a size token that would equalize every size is not in the preset
       accept({ components: { input: { fontSize: '1rem' } } }),
+      // @ts-expect-error filled has a fill only; the border and the text are the input's
+      accept({ components: { input: { filled: { borderColor: 'red' } } } }),
+      // @ts-expect-error the group reads the filled token of the input
+      accept({ components: { inputGroup: { filled: { bg: 'red' } } } }),
       // @ts-expect-error zIndex takes a number
       accept({ zIndex: { overlay: '1200' } }),
       // @ts-expect-error an unknown size
@@ -64,6 +69,6 @@ describe('ArnPreset type', () => {
       accept({ semantic: { radius: { light: '1px', dark: '2px' } } }),
     ];
 
-    expect(rejected.length).toBe(12);
+    expect(rejected.length).toBe(14);
   });
 });

@@ -46,6 +46,7 @@ const TOKENS = [
   'font-size',
   'radius',
   'bg',
+  'filled-bg',
   'fg',
   'border-color',
   'border-color-hover',
@@ -166,6 +167,7 @@ describe('ArnInput', () => {
     it('has inputSize as its only input: no required, no size', () => {
       expect(reflectComponentType(ArnInput)?.inputs.map((entry) => entry.templateName)).toEqual([
         'inputSize',
+        'variant',
       ]);
     });
   });

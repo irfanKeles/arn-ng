@@ -6,13 +6,15 @@
 
 | Alan | Değer |
 |---|---|
-| Kullanan | button, badge. Renk ve stil alan her yeni bileşen aynı modeli izler |
-| Tipler | `projects/ui/core/src/look.types.ts`: `ArnSeverity` (public), `ArnVariant` (iç, export edilmez), `ArnButtonVariant` / `ArnBadgeVariant` ondan `Extract` ile |
+| Kullanan | button, badge; input ve input-group yalnız `variant`. Renk ve stil alan her yeni bileşen aynı modeli izler |
+| Tipler | `projects/ui/core/src/look.types.ts`: `ArnSeverity` (public), `ArnVariant` (iç, export edilmez), `ArnButtonVariant` / `ArnBadgeVariant` / `ArnInputVariant` ondan `Extract` ile |
 | `severity` | `primary` `secondary` `success` `info` `warning` `destructive`; varsayılan `primary` |
-| `variant` | button `solid` `outline` `ghost` `link`; badge `solid` `soft` `outline`; varsayılan `solid` |
+| `variant` | button `solid` `outline` `ghost` `link`; badge `solid` `soft` `outline`; varsayılan `solid`. Alanlarda (input, input-group) `outline` `filled`; varsayılan `outline` |
 | Host | `data-severity`, `data-variant` (stil sözleşmesi) |
 
 `severity` rengi (anlamı), `variant` rengin nasıl boyandığını söyler; her birleşim geçerlidir. Tek başına `variant="outline"` primary renklidir; nötr (shadcn) outline `severity="secondary" variant="outline"`'dır. Yeni bileşen `ArnSeverity`'yi aynen alır, stillerini `ArnVariant`'tan seçer; aynı görünüme ikinci ad verilmez.
+
+`filled`, `solid`'in ikinci adı değildir: `solid` severity rengiyle dolar, `filled` severity'si olmayan bir alanın nötr dolgusudur (`--arn-muted`, [input.md](input.md)). Bu dosyanın öncelik ve formülleri alanlara uygulanmaz.
 
 ## 2. Token adları
 

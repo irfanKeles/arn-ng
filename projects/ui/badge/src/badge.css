@@ -112,6 +112,24 @@
   }
 
   /*
+   * Indicator: a dot in the text color before the text, with a halo that takes no space of its own
+   * (the margin leaves the gap free after it). Drawn as ::before with an empty content, so there is
+   * nothing for assistive technology and an empty badge is still :empty (hidden). The attribute is
+   * not on a dot, a count or a loading badge (badge.ts).
+   */
+  :where(.arn-badge[data-indicator])::before {
+    content: '';
+    flex-shrink: 0;
+    inline-size: var(--arn-badge-indicator-size, calc(var(--arn-spacing) * 1.5));
+    block-size: var(--arn-badge-indicator-size, calc(var(--arn-spacing) * 1.5));
+    margin-inline-end: calc(var(--arn-spacing) * 0.5);
+    border-radius: var(--arn-radius-full);
+    background: currentcolor;
+    box-shadow: 0 0 0 calc(var(--arn-spacing) * 0.5)
+      color-mix(in oklab, currentcolor 25%, transparent);
+  }
+
+  /*
    * Severities. Each binds only its own tokens. Secondary has no color of its own (a neutral text,
    * border and hover come from the fallbacks of the variants) and its fill is not made from one.
    */

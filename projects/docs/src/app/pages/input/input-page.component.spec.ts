@@ -68,6 +68,7 @@ describe('InputPageComponent', () => {
           .map((section) => section.id()),
       ).toEqual([
         'import',
+        'variants',
         'sizes',
         'disabled-read-only-and-invalid',
         'types',
@@ -124,13 +125,14 @@ describe('InputPageComponent', () => {
   });
 
   describe('examples', () => {
-    it('shows five examples, each with HTML, TS and CSS options', async () => {
+    it('shows six examples, each with HTML, TS and CSS options', async () => {
       const { element, fixture } = await render();
       const examples = Array.from(element.querySelectorAll('docs-example'));
 
       expect(
         examples.map((example) => example.firstElementChild?.firstElementChild?.tagName),
       ).toEqual([
+        'DOCS-INPUT-VARIANTS-EXAMPLE',
         'DOCS-INPUT-SIZES-EXAMPLE',
         'DOCS-INPUT-STATES-EXAMPLE',
         'DOCS-INPUT-TYPES-EXAMPLE',
@@ -177,6 +179,8 @@ describe('InputPageComponent', () => {
         source: [true, true],
       });
       expect(cell('inputSize', 'defaults.input.size', 'md by default')).toBe(true);
+      expect(row('variant')).toEqual({ default: 'undefined', source: [true, true] });
+      expect(cell('variant', 'defaults.input.variant', "'outline'")).toBe(true);
     });
 
     it('documents exactly the inputs of ArnInput', () => {

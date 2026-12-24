@@ -232,7 +232,7 @@ describe('ArnInputGroup', () => {
     it('has size as its only input', () => {
       expect(
         reflectComponentType(ArnInputGroup)?.inputs.map((entry) => entry.templateName),
-      ).toEqual(['size']);
+      ).toEqual(['size', 'variant']);
     });
   });
 

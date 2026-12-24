@@ -63,7 +63,7 @@ Karar başına bir satır: `YYYY-MM "Ad": <sonuç>; durum`. Ayrıntı ayın dosy
 - 2026-11 "Bölüm başlığında odak halkası yok": `h2:focus { outline: none }`; geçerli
 - 2026-11 "On this page scrollspy ve tıklayınca kaydırma": `aria-current="location"`, IntersectionObserver, tıklama kilidi; geçerli
 - 2026-11 "Devre dışı link yardımcısı": `ɵdisabledLink` core'da; güncellendi (2026-11 "Core `ɵ` export allowlist'i", 2026-12 "Devre dışı linkte orta tık")
-- 2026-11 "ArnBadge uygulaması": tek sınıf iki yüz, tek boyut, sayaç / dot / loading; güncellendi (2026-12 "Bileşen varsayılanları", "Varyant token'ları", "Durum renkleri")
+- 2026-11 "ArnBadge uygulaması": tek sınıf iki yüz, tek boyut, sayaç / dot / loading; güncellendi (2026-12 "Bileşen varsayılanları", "Varyant token'ları", "Durum renkleri", "Badge indicator")
 - 2026-11 "Badge docs sayfası": bölümler, Size / Color / Motion tabloları; geçerli
 - 2026-11 "Core `ɵ` export allowlist'i": `ɵ` listesi spec'te, tavan 4; güncellendi (2026-12 "Bileşen varsayılanları", "ArnField uygulaması")
 - 2026-11 "Public API daraltma: bileşen mesaj tipleri": yalnız `ArnMessages`, `ArnCommonMessages` export; geçerli
@@ -71,17 +71,17 @@ Karar başına bir satır: `YYYY-MM "Ad": <sonuç>; durum`. Ayrıntı ayın dosy
 - 2026-11 "Forms spike sonuçları": klasik yol köprü sınırları, CVA yok; güncellendi (2026-11 "arnInput ölçüm spike'ı", 2026-12 "Angular 22.3 ve peer ^22.3.0", "ArnField form durumu")
 - 2026-11 "Çok tarayıcılı test": ui Firefox ve WebKit'te, `runnerConfig` command'ları; geçerli
 - 2026-11 "arnInput ölçüm spike'ı": `inputSize`, `required` input'u yok, yerel `required` birincil; güncellendi (2026-11 "ArnInput uygulaması", 2026-12 "ArnField uygulaması")
-- 2026-11 "ArnInput uygulaması": `input[arnInput]`, `<ng-content />`, hata birleşimi, `check:peers`; güncellendi (2026-12 "ArnInputGroup uygulaması")
+- 2026-11 "ArnInput uygulaması": `input[arnInput]`, `<ng-content />`, hata birleşimi, `check:peers`; güncellendi (2026-12 "ArnInputGroup uygulaması", "Input variant")
 - 2026-11 "Input docs sayfası": bölümler, "Native attributes" tablosu; geçerli
 
 ## 2026-12
 
-- 2026-12 "ArnInputGroup uygulaması": yalnız element sarmalayıcı, `:has()`, (0,1,0) istisnası; güncellendi (2026-12 "Cascade katmanları", "ArnField uygulaması")
+- 2026-12 "ArnInputGroup uygulaması": yalnız element sarmalayıcı, `:has()`, (0,1,0) istisnası; güncellendi (2026-12 "Cascade katmanları", "ArnField uygulaması", "Input variant")
 - 2026-12 "Firefox 121": `:has()` için Firefox tabanı 121; geçerli
 - 2026-12 "Docs yerleşimi": 88rem kabuk, sticky header, `setOffset`, dar mod 56rem; güncellendi (2026-12 "Docs yerleşimi elle kontrolü", "Renk karışımı oklab")
 - 2026-12 "Docs yerleşimi elle kontrolü": Edge ve Firefox'ta son hal sorunsuz; geçerli
 - 2026-12 "Cascade katmanları": `arn.theme` / `arn.components` zorunlu, istisnalar katman dışı; güncellendi (2026-12 "TypeScript tema preset")
-- 2026-12 "Bileşen varsayılanları": `ArnConfig.defaults`, girdi > bileşen varsayılanı > `size`; güncellendi (2026-12 "Severity ve variant")
+- 2026-12 "Bileşen varsayılanları": `ArnConfig.defaults`, girdi > bileşen varsayılanı > `size`; güncellendi (2026-12 "Severity ve variant", "Input variant")
 - 2026-12 "Faz 4 sırası ve 0.1.0 kapsamı": field → overlay kapanış nedeni → checkbox → Aria spike → select; geçerli
 - 2026-12 "Başlangıç dokümanı": ilk bileşen bölümü, README kilidi, `THIRD_PARTY_NOTICES.md`; geçerli
 - 2026-12 "ArnField uygulaması": tek sahip field, DI kaydı, parça sözleşmesi v1; güncellendi (2026-12 "ArnField form durumu", "Field'da satır içi kontrol")
@@ -95,11 +95,13 @@ Karar başına bir satır: `YYYY-MM "Ad": <sonuç>; durum`. Ayrıntı ayın dosy
 - 2026-12 "Skill dosyası boyut sınırları": KB sınırları, check-md, ölçüm ve backlog dosyaları, INDEX; geçerli
 - 2026-12 "Varyant token'ları": genel > varyant > kütüphane, dolguda durum dolgudan türer; güncellendi (2026-12 "Renk token'ları iki eksende")
 - 2026-12 "Ölçüme bağlı skip yok": ölçülmüş davranış ölçülemedi diye skip edilmez, test düşer; motor koşullu skip serbest; güncellendi (2026-12 "Orta tık testleri Linux'ta")
-- 2026-12 "TypeScript tema preset": `@arn-ng/ui/theme`, `@layer arn.preset`, head sonunda tek `<style>`, nonce, denetim, döngü; güncellendi (2026-12 "Renk token'ları iki eksende")
+- 2026-12 "TypeScript tema preset": `@arn-ng/ui/theme`, `@layer arn.preset`, head sonunda tek `<style>`, nonce, denetim, döngü; güncellendi (2026-12 "Renk token'ları iki eksende", "Input variant")
 - 2026-12 "Overlay container z-index": `--arn-z-overlay` (1000), katmansız `:where()` kuralı, top layer yok; geçerli
 - 2026-12 "Orta tık testleri Linux'ta": PR #34 CI'ında Linux'ta üç motorda geçti; geçerli
 - 2026-12 "Renk karışımı oklab": bütün `color-mix()` `in oklab`, `in oklch` Stylelint'te yasak, fark yalnız destructive'de; geçerli
-- 2026-12 "Durum renkleri": `--arn-success` / `-warning` / `-info`, beyaz foreground, yalnız badge, koyu %60 kalıbı; güncellendi (2026-12 "Severity ve variant")
-- 2026-12 "Severity ve variant": button ve badge'de renk ve stil ayrı girdi, varsayılan `primary` + `solid`, takma ad yok; geçerli
+- 2026-12 "Durum renkleri": `--arn-success` / `-warning` / `-info`, beyaz foreground, yalnız badge, koyu %60 kalıbı; güncellendi (2026-12 "Severity ve variant", "Badge indicator")
+- 2026-12 "Severity ve variant": button ve badge'de renk ve stil ayrı girdi, varsayılan `primary` + `solid`, takma ad yok; güncellendi (2026-12 "Input variant")
 - 2026-12 "Renk token'ları iki eksende": severity ve variant token'ları, `-color`, `--_arn-*` iç değişkenleri; geçerli
 - 2026-12 "Sınıf girdisi yok": `styleClass` / `customClass` yok, host class'ı; overlay parçasında `panelClass`; geçerli
+- 2026-12 "Input variant": `outline` / `filled`, `ArnInputVariant`, grupta grubunki geçerli, `filled` + readonly kesikli; geçerli
+- 2026-12 "Badge indicator": metnin başında `::before` nokta, `dot` / `count` ile yok sayılır; geçerli

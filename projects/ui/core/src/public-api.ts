@@ -17,7 +17,7 @@ export { injectArnDefault as ɵinjectArnDefault } from './config/inject-arn-conf
 export { ARN_FIELD as ɵARN_FIELD } from './forms/field-host';
 export type { FieldHost as ɵArnFieldHost } from './forms/field-host';
 export { ArnConfigService } from './config/config.service';
-export type { ArnBadgeVariant, ArnButtonVariant, ArnSeverity } from './look.types';
+export type { ArnBadgeVariant, ArnButtonVariant, ArnInputVariant, ArnSeverity } from './look.types';
 export type {
   ArnColorScheme,
   ArnComponentDefaults,

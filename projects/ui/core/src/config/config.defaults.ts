@@ -1,4 +1,9 @@
-import type { ArnBadgeVariant, ArnButtonVariant, ArnSeverity } from '../look.types';
+import type {
+  ArnBadgeVariant,
+  ArnButtonVariant,
+  ArnInputVariant,
+  ArnSeverity,
+} from '../look.types';
 import type {
   ArnComponentDefaults,
   ArnResolvedComponentDefaults,
@@ -26,9 +31,11 @@ export const DEFAULT_CONFIG: Omit<
 export const DEFAULT_LOOK: {
   button: { severity: ArnSeverity; variant: ArnButtonVariant };
   badge: { severity: ArnSeverity; variant: ArnBadgeVariant };
+  input: { variant: ArnInputVariant };
 } = {
   button: { severity: 'primary', variant: 'solid' },
   badge: { severity: 'primary', variant: 'solid' },
+  input: { variant: 'outline' },
 };
 
 /**
@@ -49,6 +56,9 @@ export function resolveDefaults(
       severity: overrides.badge?.severity ?? DEFAULT_LOOK.badge.severity,
       variant: overrides.badge?.variant ?? DEFAULT_LOOK.badge.variant,
     },
-    input: { size: overrides.input?.size ?? size },
+    input: {
+      size: overrides.input?.size ?? size,
+      variant: overrides.input?.variant ?? DEFAULT_LOOK.input.variant,
+    },
   };
 }

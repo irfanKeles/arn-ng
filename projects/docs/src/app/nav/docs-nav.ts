@@ -191,6 +191,7 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
           { id: 'variants', heading: 'Variants' },
           { id: 'count', heading: 'Count' },
           { id: 'dot', heading: 'Dot' },
+          { id: 'indicator', heading: 'Indicator' },
           { id: 'icons', heading: 'Icons' },
           { id: 'loading', heading: 'Loading' },
           { id: 'as-a-link', heading: 'As a link' },
@@ -210,6 +211,7 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
         description: "A text field with the library's sizes, states and form bindings.",
         sections: [
           { id: 'import', heading: 'Import' },
+          { id: 'variants', heading: 'Variants' },
           { id: 'sizes', heading: 'Sizes' },
           { id: 'disabled-read-only-and-invalid', heading: 'Disabled, read-only and invalid' },
           { id: 'types', heading: 'Types' },
@@ -229,6 +231,7 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
         sections: [
           { id: 'import', heading: 'Import' },
           { id: 'basic', heading: 'Basic' },
+          { id: 'variants', heading: 'Variants' },
           { id: 'icons', heading: 'Icons' },
           { id: 'text-addon', heading: 'Text addon' },
           { id: 'show-password', heading: 'Show password' },

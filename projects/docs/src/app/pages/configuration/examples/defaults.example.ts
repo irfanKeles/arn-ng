@@ -9,7 +9,7 @@ import { ArnInputGroup } from '@arn-ng/ui/input-group';
 export const EXAMPLE_DEFAULTS: ArnComponentDefaults = {
   button: { size: 'sm', severity: 'secondary', variant: 'outline' },
   badge: { severity: 'secondary' },
-  input: { size: 'sm' },
+  input: { size: 'sm', variant: 'filled' },
 };
 
 @Component({

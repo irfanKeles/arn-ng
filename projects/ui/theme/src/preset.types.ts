@@ -9,6 +9,7 @@ import type {
   FIELD,
   INPUT,
   INPUT_GROUP,
+  INPUT_VARIANT_PROPS,
   PresetKind,
   SEMANTIC_COLORS,
   SEMANTIC_SCALE,
@@ -77,7 +78,10 @@ export type ArnPresetBadge = Readonly<Partial<Record<ArnSeverity, ArnPresetBadge
   readonly radius?: string;
 };
 
-export type ArnPresetInput = Props<typeof INPUT>;
+/** The filled input and input group: `--arn-input-filled-bg`. */
+export type ArnPresetInputFilled = Props<(typeof INPUT_VARIANT_PROPS)['filled']>;
+
+export type ArnPresetInput = Props<typeof INPUT> & { readonly filled?: ArnPresetInputFilled };
 export type ArnPresetInputGroup = Props<typeof INPUT_GROUP>;
 export type ArnPresetCheckbox = Props<typeof CHECKBOX>;
 export type ArnPresetField = Props<typeof FIELD>;

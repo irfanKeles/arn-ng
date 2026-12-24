@@ -29,6 +29,25 @@
   </p>
 </docs-section>
 
+<docs-section sectionId="variants" heading="Variants">
+  <p>
+    <code>variant</code> is <code>outline</code> (the default), a border only, or
+    <code>filled</code>, a neutral fill inside the same border. The border stays because the fill
+    alone is too faint to show where the field is (WCAG 1.4.11). Without the input the field follows
+    <code>defaults.input.variant</code> of the
+    <a routerLink="/configuration" fragment="component-defaults">configuration</a>.
+  </p>
+
+  <docs-example [html]="variants.html" [ts]="variants.ts" [css]="variants.css">
+    <docs-input-variants-example />
+  </docs-example>
+
+  <p>
+    A read-only field has the same fill in both variants. In <code>filled</code>, where every field
+    has it, a dashed border tells a read-only one apart.
+  </p>
+</docs-section>
+
 <docs-section sectionId="sizes" heading="Sizes">
   <p>
     Five sizes with <code>inputSize</code>, the same heights as the button so the two line up in a
@@ -52,10 +71,11 @@
 <docs-section sectionId="disabled-read-only-and-invalid" heading="Disabled, read-only and invalid">
   <p>
     All three are native attributes. <code>disabled</code> makes the field half opaque and takes it
-    out of the tab order. <code>readonly</code> gives it a muted fill; the value can still be
-    focused, selected and copied. A field shows as invalid with <code>aria-invalid="true"</code>, or
-    once the browser's <code>:user-invalid</code> matches: after the user has changed the value and
-    left the field. <code>aria-invalid="false"</code> keeps the normal look.
+    out of the tab order. <code>readonly</code> gives it a muted fill (in <code>filled</code>, a
+    dashed border); the value can still be focused, selected and copied. A field shows as invalid
+    with <code>aria-invalid="true"</code>, or once the browser's <code>:user-invalid</code> matches:
+    after the user has changed the value and left the field. <code>aria-invalid="false"</code> keeps
+    the normal look.
   </p>
 
   <docs-example [html]="states.html" [ts]="states.ts" [css]="states.css">
@@ -183,9 +203,10 @@
       assistive technology.
     </li>
     <li>
-      <strong>Contrast.</strong> Text 4.5:1 or more and the border 3:1 or more against
-      <code>--arn-background</code> and <code>--arn-card</code>, in light and dark, also on hover,
-      focus and error. A disabled field is exempt.
+      <strong>Contrast.</strong> Text and placeholder 4.5:1 or more, also on the fill of a filled or
+      read-only field, and the border 3:1 or more against <code>--arn-background</code> and
+      <code>--arn-card</code>, in light and dark, also on hover, focus and error. A disabled field
+      is exempt.
     </li>
     <li>
       <strong>Target size.</strong> The smallest field, <code>xs</code> in compact density, is still

@@ -197,7 +197,7 @@ describe('ConfigurationPageComponent', () => {
       expect(config.defaults()).toEqual({
         button: { size: 'md', severity: 'primary', variant: 'solid' },
         badge: { severity: 'primary', variant: 'solid' },
-        input: { size: 'md' },
+        input: { size: 'md', variant: 'outline' },
       });
     });
 
@@ -273,7 +273,7 @@ describe('ConfigurationPageComponent', () => {
 
       expect(code).toContain("button: { size: 'sm', severity: 'secondary', variant: 'outline' },");
       expect(code).toContain("badge: { severity: 'secondary' },");
-      expect(code).toContain("input: { size: 'sm' },");
+      expect(code).toContain("input: { size: 'sm', variant: 'filled' },");
       expect(Object.keys(EXAMPLE_DEFAULTS)).toEqual(['button', 'badge', 'input']);
     });
 
@@ -315,6 +315,7 @@ describe('ConfigurationPageComponent', () => {
         'A component default given higher up wins over a nearer size.',
       );
       expect(text(query(element, '.docs-defaults-group'))).toContain('defaults.input.size');
+      expect(text(query(element, '.docs-defaults-group'))).toContain('defaults.input.variant');
       expect(text(query(element, '.docs-defaults-reset'))).toContain(
         'There is no way back to "not given".',
       );

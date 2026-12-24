@@ -87,6 +87,7 @@ describe('BadgePageComponent', () => {
         'variants',
         'count',
         'dot',
+        'indicator',
         'icons',
         'loading',
         'as-a-link',
@@ -162,7 +163,7 @@ describe('BadgePageComponent', () => {
   });
 
   describe('examples', () => {
-    it('shows eleven examples, each with HTML, TS and CSS options, one from the Button page', async () => {
+    it('shows twelve examples, each with HTML, TS and CSS options, one from the Button page', async () => {
       const { element, fixture } = await render();
       const examples = Array.from(element.querySelectorAll('docs-example'));
 
@@ -174,6 +175,7 @@ describe('BadgePageComponent', () => {
         'DOCS-BADGE-LOOKS-EXAMPLE',
         'DOCS-BADGE-COUNT-EXAMPLE',
         'DOCS-BADGE-DOT-EXAMPLE',
+        'DOCS-BADGE-INDICATOR-EXAMPLE',
         'DOCS-BADGE-ICONS-EXAMPLE',
         'DOCS-BADGE-LOADING-EXAMPLE',
         'DOCS-BADGE-LINK-EXAMPLE',
