@@ -193,10 +193,10 @@ describe('ConfigurationPageComponent', () => {
         false,
       ]);
       expect(config.forms()).toEqual({ showErrorsOn: 'touched' });
-      // {} given: the sizes follow size, the variants are the library ones
+      // {} given: the sizes follow size, the severities and variants are the library ones
       expect(config.defaults()).toEqual({
-        button: { size: 'md', variant: 'default' },
-        badge: { variant: 'default' },
+        button: { size: 'md', severity: 'primary', variant: 'solid' },
+        badge: { severity: 'primary', variant: 'solid' },
         input: { size: 'md' },
       });
     });
@@ -236,9 +236,11 @@ describe('ConfigurationPageComponent', () => {
   });
 
   describe('component defaults', () => {
-    /** [data-size, data-variant] of an element. */
-    function look(element: Element): [string | null, string | null] {
-      return [element.getAttribute('data-size'), element.getAttribute('data-variant')];
+    /** [data-size, data-severity, data-variant] of an element. */
+    function look(element: Element): (string | null)[] {
+      return ['data-size', 'data-severity', 'data-variant'].map((name) =>
+        element.getAttribute(name),
+      );
     }
 
     /** The four corner radii, as one string. */
@@ -269,8 +271,8 @@ describe('ConfigurationPageComponent', () => {
     it('the provideArn code shows the very object of the section example', async () => {
       const code = text(query(section((await render()).element, 'component-defaults'), 'pre'));
 
-      expect(code).toContain("button: { size: 'sm', variant: 'outline' },");
-      expect(code).toContain("badge: { variant: 'secondary' },");
+      expect(code).toContain("button: { size: 'sm', severity: 'secondary', variant: 'outline' },");
+      expect(code).toContain("badge: { severity: 'secondary' },");
       expect(code).toContain("input: { size: 'sm' },");
       expect(Object.keys(EXAMPLE_DEFAULTS)).toEqual(['button', 'badge', 'input']);
     });
@@ -290,19 +292,19 @@ describe('ConfigurationPageComponent', () => {
       expect(parts.length).toBe(3);
       const [app, withDefaults, nested] = parts as [Element, Element, Element];
       // control: the application has no defaults
-      expect(look(buttons(app)[0])).toEqual(['md', 'default']);
-      expect(look(query(app, '.arn-badge'))).toEqual([null, 'default']);
+      expect(look(buttons(app)[0])).toEqual(['md', 'primary', 'solid']);
+      expect(look(query(app, '.arn-badge'))).toEqual([null, 'primary', 'solid']);
       expect(query(app, '.arn-input').getAttribute('data-size')).toBe('md');
       // the section defaults, and an own input that wins
-      expect(look(buttons(withDefaults)[0])).toEqual(['sm', 'outline']);
-      expect(look(buttons(withDefaults)[1])).toEqual(['sm', 'default']);
-      expect(look(query(withDefaults, '.arn-badge'))).toEqual([null, 'secondary']);
+      expect(look(buttons(withDefaults)[0])).toEqual(['sm', 'secondary', 'outline']);
+      expect(look(buttons(withDefaults)[1])).toEqual(['sm', 'primary', 'solid']);
+      expect(look(query(withDefaults, '.arn-badge'))).toEqual([null, 'secondary', 'solid']);
       expect(query(withDefaults, '.arn-input-group').getAttribute('data-size')).toBe('sm');
       expect(query(withDefaults, '.arn-input-group > .arn-input').getAttribute('data-size')).toBe(
         'sm',
       );
       // size="lg" inside the section does not beat the component default
-      expect(look(buttons(nested)[0])).toEqual(['sm', 'outline']);
+      expect(look(buttons(nested)[0])).toEqual(['sm', 'secondary', 'outline']);
       expect(query(nested, '.arn-input').getAttribute('data-size')).toBe('sm');
     });
 

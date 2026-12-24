@@ -54,7 +54,7 @@ const FIELDS: Record<keyof ArnConfig, Omit<DocsApiInput, 'name'>> = {
     type: 'ArnComponentDefaults',
     default: '{}',
     description:
-      'The look of a component where its own input is not given: button size and variant, badge variant, input size (also the input group). Wins over size; see Component defaults.',
+      'The look of a component where its own input is not given: button size, severity and variant, badge severity and variant, input size (also the input group). Wins over size; see Component defaults.',
   },
 };
 
@@ -62,7 +62,7 @@ export const CONFIG_PROPERTIES: readonly DocsApiInput[] = (
   Object.keys(FIELDS) as (keyof ArnConfig)[]
 ).map((name) => ({ name, ...FIELDS[name] }));
 
-/** The precedence of a component's look (size, variant), strongest first. */
+/** The precedence of a component's look (size, severity, variant), strongest first. */
 export const DEFAULTS_PRECEDENCE: DocsTableView = {
   caption: "Precedence of a component's look",
   columns: ['Level', 'Example', 'Applies to'],
@@ -70,15 +70,15 @@ export const DEFAULTS_PRECEDENCE: DocsTableView = {
     {
       name: "1. The component's input",
       cells: [
-        { text: 'variant="ghost" size="sm" inputSize="sm"', code: true },
-        { text: 'size, variant', code: false },
+        { text: 'severity="success" variant="ghost" size="sm" inputSize="sm"', code: true },
+        { text: 'size, severity, variant', code: false },
       ],
     },
     {
       name: '2. The component default',
       cells: [
         { text: "defaults: { button: { size: 'sm' } }", code: true },
-        { text: 'size, variant', code: false },
+        { text: 'size, severity, variant', code: false },
       ],
     },
     {
@@ -91,8 +91,8 @@ export const DEFAULTS_PRECEDENCE: DocsTableView = {
     {
       name: '4. The library default',
       cells: [
-        { text: "'md', 'default'", code: true },
-        { text: 'size, variant', code: false },
+        { text: "'md', 'primary', 'solid'", code: true },
+        { text: 'size, severity, variant', code: false },
       ],
     },
   ],

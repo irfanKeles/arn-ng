@@ -270,12 +270,12 @@ describe('preset references', () => {
       const { tokens } = runPreset({
         semantic: { primary: 'red; x' },
         extend: { x: '{primary}' },
-        components: { button: { default: { bg: '{primary}' } } },
+        components: { button: { primary: { bg: '{primary}' } } },
       });
 
       expect(tokens.has('--arn-primary')).toBe(false);
       expect(tokens.get('--app-x')).toBe('var(--arn-primary)');
-      expect(tokens.get('--arn-button-default-bg')).toBe('var(--arn-primary)');
+      expect(tokens.get('--arn-button-primary-bg')).toBe('var(--arn-primary)');
     });
 
     it('is dropped when the target is in a loop', () => {

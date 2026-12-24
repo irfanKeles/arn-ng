@@ -9,16 +9,18 @@
 | Selector | yok (`[arnConfig]`'in `defaults` girdisi) |
 | Entry point | `@arn-ng/ui/core` |
 | Tür | ortak yapı (config alanı + iç inject yardımcısı) |
-| Sınıf adları | tipler `ArnComponentDefaults`, `ArnResolvedComponentDefaults`, `ArnButtonVariant`, `ArnBadgeVariant`; iç export `ɵinjectArnDefault`; servis `setDefaults` |
-| Dosya yolları | `projects/ui/core/src/config/` (`config.types.ts`, `config.defaults.ts`, `config.scope.ts`, `config.merge.ts`, `inject-arn-config.ts`) |
+| Sınıf adları | tipler `ArnComponentDefaults`, `ArnResolvedComponentDefaults`, `ArnSeverity`, `ArnButtonVariant`, `ArnBadgeVariant`; iç export `ɵinjectArnDefault`; servis `setDefaults` |
+| Dosya yolları | `projects/ui/core/src/config/` (`config.types.ts`, `config.defaults.ts`, `config.scope.ts`, `config.merge.ts`, `inject-arn-config.ts`), `projects/ui/core/src/look.types.ts` |
 
 ### Şekil
 
 | Bileşen | Alan | Tip | Verilmezse |
 |---|---|---|---|
 | `button` | `size` | `ArnSize` | global `size` → `md` |
-| `button` | `variant` | `ArnButtonVariant` | `'default'` (`DEFAULT_VARIANTS`) |
-| `badge` | `variant` | `ArnBadgeVariant` | `'default'` |
+| `button` | `severity` | `ArnSeverity` | `'primary'` (`DEFAULT_LOOK`) |
+| `button` | `variant` | `ArnButtonVariant` | `'solid'` (`DEFAULT_LOOK`) |
+| `badge` | `severity` | `ArnSeverity` | `'primary'` |
+| `badge` | `variant` | `ArnBadgeVariant` | `'solid'` |
 | `input` | `size` | `ArnSize` | global `size` → `md`; input-group da bunu okur |
 
 Verilir: `provideArn({ defaults })`, `ArnConfigService.setDefaults(defaults)`, `<div arnConfig [defaults]="…">`. Okunur: `injectArnConfig().defaults()` (her yaprak dolu).
@@ -29,10 +31,12 @@ Verilir: `provideArn({ defaults })`, `ArnConfigService.setDefaults(defaults)`, `
 
 | Sıra | Seviye |
 |---|---|
-| 1 | Bileşen girdisi (`size="lg"`, `variant="ghost"`, `inputSize`) |
+| 1 | Bileşen girdisi (`size="lg"`, `severity="success"`, `variant="ghost"`, `inputSize`) |
 | 2 | Bileşen varsayılanı (`defaults.button.size`; en yakın bölüm, eksik alan üstten) |
 | 3 | Global `size` (en yakın bölüm → kök) |
-| 4 | Kütüphane varsayılanı (`md`, variant `'default'`) |
+| 4 | Kütüphane varsayılanı (`md`, `'primary'`, `'solid'`) |
+
+`severity` ve `variant` ayrı alanlardır, ayrı çözülür: bölüm yalnız `variant` verirse `severity` üst seviyeden gelir.
 
 ### Kapsam zinciri (`config.scope.ts`)
 
@@ -47,8 +51,8 @@ Verilir: `provideArn({ defaults })`, `ArnConfigService.setDefaults(defaults)`, `
 
 | Bileşen | Çağrı | Host |
 |---|---|---|
-| `ArnButton` | `('button', 'variant', this.variant)`, `('button', 'size', this.size)` | `data-variant`, `data-size` |
-| `ArnBadge` | `('badge', 'variant', this.variant)` | `data-variant` |
+| `ArnButton` | `('button', 'severity', this.severity)`, `('button', 'variant', this.variant)`, `('button', 'size', this.size)` | `data-severity`, `data-variant`, `data-size` |
+| `ArnBadge` | `('badge', 'severity', this.severity)`, `('badge', 'variant', this.variant)` | `data-severity`, `data-variant` |
 | `ArnInput` | `('input', 'size', this.inputSize)` | `data-size` |
 | `ArnInputGroup` | `('input', 'size', this.size)` | `data-size` |
 
@@ -56,7 +60,7 @@ Public `injectArnConfig` değişmedi. `ɵ` iç export: tüketici anahtar ekleyem
 
 ### Tipler neden core'da
 
-`ArnButtonVariant` / `ArnBadgeVariant` core'da tanımlı; `button.types.ts` / `badge.types.ts` yeniden export eder (import yolu değişmedi). button ve badge core'a bağlı olduğu için ters yön döngü olurdu. Yeni bileşene varsayılan eklemek core'a dokunur: tip (`ArnComponentDefaults`, `ArnResolvedComponentDefaults`), `DEFAULT_VARIANTS` / `resolveDefaults`, `defaultValidators`.
+`ArnSeverity`, `ArnButtonVariant`, `ArnBadgeVariant` core'da tanımlı (`look.types.ts`, [tokens-severity.md](tokens-severity.md)); `button.types.ts` / `badge.types.ts` yeniden export eder (import yolu değişmedi). button ve badge core'a bağlı olduğu için ters yön döngü olurdu. Yeni bileşene varsayılan eklemek core'a dokunur: tip (`ArnComponentDefaults`, `ArnResolvedComponentDefaults`), `DEFAULT_LOOK` / `resolveDefaults`, `defaultValidators`.
 
 ## 3. Token'lar
 
@@ -64,8 +68,8 @@ Yok. `round` bilinçli olarak `defaults`'ta değil; aynı sonucu token verir: `-
 
 ## 4. Override rehberi
 
-- **Global:** `provideArn({ defaults: { button: { size: 'sm', variant: 'outline' } } })`; çalışma zamanında `setDefaults`.
-- **Container:** `<section arnConfig [defaults]="{ badge: { variant: 'secondary' } }">`; eksik alanlar üst seviyeden.
+- **Global:** `provideArn({ defaults: { button: { size: 'sm', severity: 'secondary', variant: 'outline' } } })`; çalışma zamanında `setDefaults`.
+- **Container:** `<section arnConfig [defaults]="{ badge: { severity: 'secondary' } }">`; eksik alanlar üst seviyeden.
 - **Tek örnek:** bileşen girdisi.
 - **Geri alma yok:** `setDefaults` yalnız birleştirir; bir alanı "kütüphaneye dön" diye silmenin yolu yok. Geçici çözüm istenen değeri açıkça vermek (ROADMAP "Açık kararlar").
 
@@ -81,22 +85,22 @@ Yok.
 
 - **Doğrulama yaprak bazında** (`sanitizeDefaults`, `config.merge.ts`): bilinmeyen bileşen / alan (`unknown config key "defaults.card"`, `"defaults.button.round"`) ve geçersiz değer (`invalid value "huge" for "defaults.button.size"`) tek tek düşer, kardeşleri kalır. Obje olmayan bileşen yalnız kendisi, obje olmayan `defaults` tamamen düşer. Düşen değer bir alt öncelikten çözülür: `provideArn({ size: 'lg', defaults: { button: { size: 'huge' } } })` → `lg` + uyarı.
 - **Anahtar araması** her seviyede `Object.hasOwn`: `constructor`, `toString`, `__proto__` (JSON.parse ile) üst seviye, bileşen ve alan adında düşer, prototip kirlenmez.
-- **Kilit:** `defaultValidators` `satisfies { [C in keyof ArnComponentDefaults]-?: Record<keyof …, Validator> }`; variant listeleri `Record<ArnButtonVariant, true>` anahtarlarından. Tipe alan eklenip tablo unutulursa derleme düşer.
+- **Kilit:** `defaultValidators` `satisfies { [C in keyof ArnComponentDefaults]-?: Record<keyof …, Validator> }`; severity ve variant listeleri `Record<…, true>` anahtarlarından. Eski varyant adları (`'default'`, `'destructive'` …) geçersiz değerdir: uyarı ve düşme. Tipe alan eklenip tablo unutulursa derleme düşer.
 - `setDefaults` → `update()` → `sanitizeConfig(…, 'ArnConfigService')` (`setForms` / `setMessages` ile aynı yol). Direktif girdisi sanitize edilmez (şablon derleyicisi denetler).
-- **Public değişiklik:** `ArnButton.variant()` / `ArnBadge.variant()` girdisi varsayılansız; verilmezse `undefined`. Çözülmüş değer `data-variant`'ta.
+- **Public değişiklik:** `ArnButton` / `ArnBadge`'in `severity()` ve `variant()` girdileri varsayılansız; verilmezse `undefined`. Çözülmüş değer `data-severity` ve `data-variant`'ta.
 - **Kapsam dışı:** `round` (token), `iconOnly`, `dot`, `showZero`, `max`, `rippleCentered`: örneğe özgü, uygulama geneli anlamı yok. input-group'un ayrı anahtarı yok.
 - `forms` bugün alan bazında düşüyor; ileride yaprak bazına taşınabilir.
-- Karar: [../decisions/2026-12.md](../decisions/2026-12.md) "Bileşen varsayılanları".
+- Karar: [../decisions/2026-12.md](../decisions/2026-12.md) "Bileşen varsayılanları", "Severity ve variant".
 
 ## 8. Testler
 
 | Spec | Kapsam |
 |---|---|
-| `core/src/config/config.defaults.spec.ts` (15) | Öncelik matrisi kökte ve bölümde, iç içe (kök varsayılanı kazanır, doldurulmuş değer devralınmaz, en yakın bölüm), `setDefaults`, bölüm girdisinin `undefined`'a dönüşü, global size değişimi, context dışı hata |
+| `core/src/config/config.defaults.spec.ts` (16) | Öncelik matrisi kökte ve bölümde, iç içe (kök varsayılanı kazanır, doldurulmuş değer devralınmaz, en yakın bölüm), `setDefaults`, bölüm girdisinin `undefined`'a dönüşü, global size değişimi, context dışı hata |
 | `config.merge.spec.ts` | İki seviyeli kardeş koruma (`deepMerge`), `defaults` yaprak bazında düşme, prototip anahtarları üç seviyede, obje olmayan bileşen / alan |
 | `config.service.spec.ts` | `setDefaults` deepMerge ve doğrulama, `provideArn` huge → `lg` + uyarı |
 | `config.types.spec.ts` | Bilinmeyen bileşen / alan / değer `@ts-expect-error` (kullanılmayan direktif `ng test`'i düşürür, ölçüldü) |
-| `button.defaults.spec.ts` (13), `badge.defaults.spec.ts` (7), `input.defaults.spec.ts` (7), `input-group.defaults.spec.ts` (6) | Host `data-*` üzerinden matris; değerler kütüphane ve global size'dan farklı; her senaryoda kontrol iddiası; OnPush'ta `setDefaults`; `round` token eşitliği (button); grup `size` içteki input'a geçmez (input-group) |
+| `button.defaults.spec.ts` (14), `badge.defaults.spec.ts` (8), `input.defaults.spec.ts` (7), `input-group.defaults.spec.ts` (6) | Host `data-*` üzerinden matris; değerler kütüphane ve global size'dan farklı; her senaryoda kontrol iddiası; OnPush'ta `setDefaults`; `round` token eşitliği (button); grup `size` içteki input'a geçmez (input-group) |
 
 Kırmızı-önce (decisions): R1 doldurulmuş değeri devralmak, R2 `in`, R3 tüm alanı düşürmek, R4 / R5 derleme kilitleri, R6-R10 bileşen fallback'leri.
 

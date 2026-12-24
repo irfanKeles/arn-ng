@@ -4,7 +4,7 @@ import { ArnBadge } from '@arn-ng/ui/badge';
 import { ArnConfigService, provideArn } from '@arn-ng/ui/core';
 import badgeCss from '../../../../../ui/badge/src/badge.css?source' with { loader: 'text' };
 import { expectNoA11yViolations } from '../../../../../ui/testing/a11y';
-import { cssFallbacks } from '../../api/testing/css-fallbacks';
+import { cssFallbacks, normalizeCss } from '../../api/testing/css-fallbacks';
 import { expectApiMatchesComponent } from '../../api/testing/expect-api';
 import { componentTokenMismatches } from '../../api/testing/token-mismatches';
 import { query, resetDocument, text } from '../../testing/dom';
@@ -19,54 +19,25 @@ import {
   BADGE_MOTION_TOKENS,
   BADGE_SIZE_TOKENS,
   BADGE_SLOTS,
+  BADGE_SEVERITY_TOKENS,
   BADGE_VARIANT_TOKENS,
+  BADGE_WAYS,
 } from './badge.api';
 import { BadgePageComponent } from './badge-page.component';
 import { exampleOptions } from '../../testing/example-card';
 
-const VARIANT_ROWS = BADGE_VARIANT_TOKENS.flatMap((table) => table.rows);
-/** Every Styling row, in the order of the page: Size, Color, one table per variant, Motion. */
+const LOOK_ROWS = [...BADGE_SEVERITY_TOKENS, ...BADGE_VARIANT_TOKENS].flatMap(
+  (table) => table.rows,
+);
+/** Every Styling row, in the order of the page: Size, Color, the severities, the variants, Motion. */
 const ALL_TOKENS = [
   ...BADGE_SIZE_TOKENS,
   ...BADGE_COLOR_TOKENS,
-  ...VARIANT_ROWS,
+  ...LOOK_ROWS,
   ...BADGE_MOTION_TOKENS,
 ];
-const VARIANTS = ['default', 'secondary', 'destructive', 'success', 'warning', 'info', 'outline'];
-
-/** The two colors of `light-dark(a, b)`; any other value is the same in both color schemes. */
-function schemeColors(value: string): readonly [light: string, dark: string] {
-  if (!value.startsWith('light-dark(')) {
-    return [value, value];
-  }
-
-  const inner = value.slice('light-dark('.length, -1);
-  let depth = 0;
-
-  for (let index = 0; index < inner.length; index++) {
-    const char = inner[index];
-
-    depth += char === '(' ? 1 : char === ')' ? -1 : 0;
-
-    if (char === ',' && depth === 0) {
-      return [inner.slice(0, index).trim(), inner.slice(index + 1).trim()];
-    }
-  }
-
-  return [value, value];
-}
-
-/**
- * A documented default with `<bg>` written out as the stylesheet does: the fill in effect, in the
- * first <bg> with the light library value and in the second with the dark one (the destructive
- * fill is written once per color scheme).
- */
-function withFill(value: string, fill: (bg: string) => string, bg: string): string {
-  const [light, dark] = schemeColors(bg);
-  let seen = 0;
-
-  return value.replaceAll('<bg>', () => fill(seen++ === 0 ? light : dark));
-}
+const SEVERITIES = ['primary', 'secondary', 'success', 'info', 'warning', 'destructive'];
+const VARIANTS = ['soft', 'outline'];
 
 describe('BadgePageComponent', () => {
   interface Page {
@@ -112,6 +83,7 @@ describe('BadgePageComponent', () => {
           .map((section) => section.id()),
       ).toEqual([
         'import',
+        'severity',
         'variants',
         'count',
         'dot',
@@ -120,6 +92,7 @@ describe('BadgePageComponent', () => {
         'as-a-link',
         'disabled-link',
         'on-a-button',
+        'your-own-class',
         'accessibility',
         'api',
         'styling',
@@ -138,24 +111,40 @@ describe('BadgePageComponent', () => {
       ).not.toBeNull();
     });
 
-    it('says why the secondary and outline dots use --arn-muted-foreground (WCAG 1.4.11)', async () => {
+    it('says why a secondary dot uses --arn-muted-foreground (WCAG 1.4.11)', async () => {
       const section = text(query(await create(), 'docs-section:has(#dot)'));
 
       expect(section).toContain('WCAG 1.4.11');
       expect(section).toContain('--arn-muted-foreground');
     });
 
-    it('names the status variants and says the color is not the only sign (WCAG 1.4.1)', async () => {
+    it('names the status severities and says the color is not the only sign (WCAG 1.4.1)', async () => {
       const element = await create();
-      const variants = text(query(element, 'docs-section:has(#variants)'));
+      const severities = text(query(element, 'docs-section:has(#severity)'));
 
-      for (const variant of ['success', 'warning', 'info']) {
-        expect(variants).toContain(variant);
+      for (const severity of ['success', 'warning', 'info']) {
+        expect(severities).toContain(severity);
       }
-      expect(text(query(element, 'docs-section:has(#variants) .docs-note'))).toContain(
+      expect(text(query(element, 'docs-section:has(#severity) .docs-note'))).toContain(
         'WCAG 1.4.1',
       );
       expect(text(query(element, 'docs-section:has(#accessibility)'))).toContain('WCAG 1.4.1');
+    });
+
+    it('shows the three ways side by side and the two notes on --arn-badge-color', async () => {
+      const section = query(await create(), 'docs-section:has(#your-own-class)');
+
+      expect(Array.from(section.querySelectorAll('tbody th')).map((cell) => text(cell))).toEqual(
+        BADGE_WAYS.rows.map((row) => row.name),
+      );
+      expect(text(section)).toContain('light-dark(light, dark)');
+      expect(text(section)).toContain('is not computed from the color');
+
+      for (const code of [':root {', '.profile {', 'provideArnTheme({']) {
+        expect(
+          Array.from(section.querySelectorAll('pre')).some((block) => text(block).includes(code)),
+        ).toBe(true);
+      }
     });
 
     it('documents the start-icon limit of loading and that there is no end position', async () => {
@@ -173,14 +162,16 @@ describe('BadgePageComponent', () => {
   });
 
   describe('examples', () => {
-    it('shows eight examples, each with HTML, TS and CSS options, the last from the Button page', async () => {
+    it('shows eleven examples, each with HTML, TS and CSS options, one from the Button page', async () => {
       const { element, fixture } = await render();
       const examples = Array.from(element.querySelectorAll('docs-example'));
 
       expect(
         examples.map((example) => example.firstElementChild?.firstElementChild?.tagName),
       ).toEqual([
+        'DOCS-BADGE-SEVERITY-EXAMPLE',
         'DOCS-BADGE-VARIANTS-EXAMPLE',
+        'DOCS-BADGE-LOOKS-EXAMPLE',
         'DOCS-BADGE-COUNT-EXAMPLE',
         'DOCS-BADGE-DOT-EXAMPLE',
         'DOCS-BADGE-ICONS-EXAMPLE',
@@ -188,6 +179,7 @@ describe('BadgePageComponent', () => {
         'DOCS-BADGE-LINK-EXAMPLE',
         'DOCS-BADGE-DISABLED-LINK-EXAMPLE',
         'DOCS-BUTTON-BADGE-EXAMPLE',
+        'DOCS-BADGE-OWN-CLASS-EXAMPLE',
       ]);
 
       for (const example of examples) {
@@ -230,7 +222,9 @@ describe('BadgePageComponent', () => {
         default: 'undefined',
         source: [true, true],
       });
-      expect(cell('variant', 'defaults.badge.variant', "'default'")).toBe(true);
+      expect(cell('variant', 'defaults.badge.variant', "'solid'")).toBe(true);
+      expect(row('severity')).toEqual({ default: 'undefined', source: [true, true] });
+      expect(cell('severity', 'defaults.badge.severity', "'primary'")).toBe(true);
     });
 
     it('documents exactly the inputs of ArnBadge', () => {
@@ -247,63 +241,138 @@ describe('BadgePageComponent', () => {
       ).toEqual([]);
     });
 
-    it('gives each token, as its default, a fallback the stylesheet really writes', () => {
-      const plain = ALL_TOKENS.filter((row) => !row.default.includes('<'));
-
+    it('has one table per severity and one per variant with tokens, in the order of the inputs', () => {
       expect(
-        plain
-          .filter((row) => !cssFallbacks(badgeCss, row.name).includes(row.default))
-          .map(
-            (row) =>
-              `${row.name}: ${row.default} is not in [${cssFallbacks(badgeCss, row.name).join(' | ')}]`,
+        BADGE_SEVERITY_TOKENS.map((table) => [table.severity, table.rows.map((row) => row.name)]),
+      ).toEqual(
+        SEVERITIES.map((severity) => [
+          severity,
+          ['color', 'bg', 'fg', 'bg-hover'].map(
+            (property) => `--arn-badge-${severity}-${property}`,
           ),
-      ).toEqual([]);
-    });
-
-    it('has one table of four tokens per variant, in the order of the variant input', () => {
-      expect(BADGE_VARIANT_TOKENS.map((table) => table.variant)).toEqual(VARIANTS);
-      expect(BADGE_VARIANT_TOKENS.map((table) => table.rows.map((row) => row.name))).toEqual(
-        VARIANTS.map((variant) =>
-          ['bg', 'fg', 'border-color', 'bg-hover'].map(
-            (property) => `--arn-badge-${variant}-${property}`,
-          ),
-        ),
+        ]),
+      );
+      expect(
+        BADGE_VARIANT_TOKENS.map((table) => [table.variant, table.rows.map((row) => row.name)]),
+      ).toEqual(
+        (
+          [
+            ['soft', ['border-color']],
+            ['outline', ['bg', 'border-color', 'bg-hover']],
+          ] as const
+        ).map(([variant, properties]) => [
+          variant,
+          properties.map((property) => `--arn-badge-${variant}-${property}`),
+        ]),
       );
     });
 
-    it('a general color token falls back to the token of every variant (<variant>)', () => {
-      expect(
-        BADGE_COLOR_TOKENS.filter((row) => row.default.includes('<variant>')).flatMap((row) => {
-          const written = cssFallbacks(badgeCss, row.name);
+    // The stylesheet writes the severity steps through private names (--_arn-badge-*)
+    it('a general color token falls back to the step the table names', () => {
+      const css = normalizeCss(badgeCss);
 
-          return VARIANTS.map((variant) =>
-            row.default.replace('<variant>', variant).replace(', …)', ','),
-          )
-            .filter((prefix) => !written.some((value) => value.startsWith(prefix)))
-            .map((prefix) => `${row.name}: no fallback starts with ${prefix}`);
+      expect(
+        BADGE_COLOR_TOKENS.flatMap((row) => {
+          const written = cssFallbacks(badgeCss, row.name);
+          const property = /<severity>-([a-z-]+)/.exec(row.default)?.[1];
+
+          if (property) {
+            const name = `--_arn-badge-severity${property === 'color' ? '' : `-${property}`}`;
+
+            return [
+              ...(written.some((value) => value.includes(`var(${name}`)) ? [] : [row.name]),
+              ...SEVERITIES.filter(
+                (severity) => !css.includes(`${name}: var(--arn-badge-${severity}-${property}`),
+              ).map((severity) => `${row.name}: ${severity} is not bound`),
+            ];
+          }
+
+          const start = row.default.replace(', …)', ',');
+
+          return written.some((value) => value.startsWith(start)) ||
+            css.includes(`--_arn-badge-ring: ${row.default};`)
+            ? []
+            : [`${row.name}: ${row.default} is not in [${written.join(' | ')}]`];
         }),
       ).toEqual([]);
     });
 
-    it('a derived link hover is written with <bg>, the fill in effect', () => {
+    it('each formula is one the stylesheet writes; <bg> is the fill, <color> the color in effect', () => {
+      const css = normalizeCss(badgeCss);
+
       expect(
-        BADGE_VARIANT_TOKENS.flatMap(({ variant, rows }) => {
-          const bg = rows.find((row) => row.name.endsWith(`-${variant}-bg`))?.default ?? '';
-          const fill = (value: string): string =>
-            `var(--arn-badge-bg, var(--arn-badge-${variant}-bg, ${value}))`;
-
-          return rows
-            .filter((row) => row.default.includes('<bg>'))
-            .flatMap((row) => {
-              const written = cssFallbacks(badgeCss, row.name);
-              const value = withFill(row.default, fill, bg);
-
-              return written.includes(value)
-                ? []
-                : [`${row.name}: ${value} is not in [${written.join(' | ')}]`];
-            });
-        }),
+        [
+          ...BADGE_SEVERITY_TOKENS.flatMap(({ rows }) =>
+            rows.map((row) => [row, '--_arn-badge-severity'] as const),
+          ),
+          ...BADGE_VARIANT_TOKENS.flatMap(({ rows }) =>
+            rows.map((row) => [row, '--_arn-badge-tone'] as const),
+          ),
+        ]
+          .filter(([row]) => row.default.includes('<'))
+          .map(
+            ([row, color]) =>
+              [
+                row.name,
+                row.default
+                  .replaceAll('<bg>', 'var(--_arn-badge-fill)')
+                  .replaceAll('<color>', `var(${color})`),
+              ] as const,
+          )
+          .filter(([, value]) => !css.includes(value))
+          .map(([name, value]) => `${name}: ${value} is not in the stylesheet`),
       ).toEqual([]);
+    });
+
+    // What the words of the table mean on the element: a token set to its documented value, with
+    // <color> and <bg> written out, paints what the library paints
+    it('a token set to its documented default changes nothing', async () => {
+      const host = document.createElement('div');
+
+      document.body.append(host);
+
+      try {
+        const changed: string[] = [];
+
+        await create();
+
+        for (const { severity, rows } of BADGE_SEVERITY_TOKENS) {
+          for (const row of rows.filter((entry) => !/hover|active/.test(entry.name))) {
+            for (const scheme of ['light', 'dark']) {
+              host.className = scheme;
+              host.innerHTML = ['solid', 'outline']
+                .map(
+                  (variant) =>
+                    `<span class="arn-badge" data-severity="${severity}" data-variant="${variant}">x</span>`,
+                )
+                .join('');
+
+              const paint = (): string =>
+                Array.from(host.children, (element) => {
+                  const style = getComputedStyle(element);
+
+                  return [style.backgroundColor, style.color, style.borderTopColor].join(' ');
+                }).join(' | ');
+              const before = paint();
+
+              if (row.default !== 'none') {
+                host.style.setProperty(
+                  row.name,
+                  row.default.replaceAll('<color>', `var(--arn-${severity})`),
+                );
+              }
+              if (paint() !== before) {
+                changed.push(`${scheme} ${row.name}`);
+              }
+              host.removeAttribute('style');
+            }
+          }
+        }
+
+        expect(changed).toEqual([]);
+      } finally {
+        host.remove();
+      }
     });
 
     it('documents every size and motion fallback of the stylesheet, in the default or the description', () => {
@@ -333,7 +402,7 @@ describe('BadgePageComponent', () => {
       expect(section).toContain('no outputs and no public methods');
     });
 
-    it('renders Keyboard, Inputs, Templates, Size, Color, one table per variant and Motion', async () => {
+    it('renders Keyboard, Inputs, Templates, Size, Color, one table per severity and variant, Motion', async () => {
       const element = await create();
       const captions = Array.from(element.querySelectorAll('caption')).map((caption) =>
         text(caption),
@@ -342,11 +411,13 @@ describe('BadgePageComponent', () => {
         Array.from(root.querySelectorAll('tbody th')).map((cell) => text(cell));
 
       expect(captions).toEqual([
+        'Three ways to change a color',
         'Keyboard',
         'Inputs',
         'Templates',
         'Size',
         'Color',
+        ...SEVERITIES.map((severity) => `${severity} severity`),
         ...VARIANTS.map((variant) => `${variant} variant`),
         'Motion',
       ]);

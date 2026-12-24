@@ -1,6 +1,5 @@
 /**
- * The look of an `ArnBadge`; the names follow shadcn/ui. A link is `a[arnBadge]`, not a variant.
- * Defined in `@arn-ng/ui/core` (so that `ArnConfig.defaults.badge.variant` can name it) and
- * exported here too.
+ * The color (`ArnSeverity`) and the style (`ArnBadgeVariant`) of an `ArnBadge`. Defined in
+ * `@arn-ng/ui/core` (so that `ArnConfig.defaults.badge` can name them) and exported here too.
  */
-export type { ArnBadgeVariant } from '@arn-ng/ui/core';
+export type { ArnBadgeVariant, ArnSeverity } from '@arn-ng/ui/core';

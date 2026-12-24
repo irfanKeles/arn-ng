@@ -1,5 +1,5 @@
 /**
- * The look of an `ArnButton`; the names follow shadcn/ui. Defined in `@arn-ng/ui/core` (so that
- * `ArnConfig.defaults.button.variant` can name it) and exported here too.
+ * The color (`ArnSeverity`) and the style (`ArnButtonVariant`) of an `ArnButton`. Defined in
+ * `@arn-ng/ui/core` (so that `ArnConfig.defaults.button` can name them) and exported here too.
  */
-export type { ArnButtonVariant } from '@arn-ng/ui/core';
+export type { ArnButtonVariant, ArnSeverity } from '@arn-ng/ui/core';

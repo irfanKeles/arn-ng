@@ -8,27 +8,16 @@ describe('BadgeVariantsExampleComponent', () => {
     resetDocument(document);
   });
 
-  it('shows the seven variants, default first', async () => {
+  it('shows the variants in order, solid first, all primary', async () => {
     const { element } = await renderExample(BadgeVariantsExampleComponent);
+    const all = badges(element);
+    const names = ['solid', 'soft', 'outline'];
 
-    expect(badges(element).map((badge) => badge.getAttribute('data-variant'))).toEqual([
-      'default',
-      'secondary',
-      'destructive',
-      'success',
-      'warning',
-      'info',
-      'outline',
-    ]);
-    expect(badges(element).map((badge) => text(badge))).toEqual([
-      'Badge',
-      'Secondary',
-      'Destructive',
-      'Success',
-      'Warning',
-      'Info',
-      'Outline',
-    ]);
+    expect(all.map((item) => item.getAttribute('data-variant'))).toEqual(names);
+    expect(all.map((item) => text(item).toLowerCase())).toEqual(names);
+    expect(new Set(all.map((item) => item.getAttribute('data-severity')))).toEqual(
+      new Set(['primary']),
+    );
   });
 
   for (const mode of A11Y_MODES) {

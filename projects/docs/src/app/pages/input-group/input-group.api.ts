@@ -34,7 +34,7 @@ export const INPUT_GROUP_CONTENT: readonly DocsApiSlot[] = [
   {
     name: 'button[arnButton]',
     description:
-      'An action: variant="ghost" size="xs" iconOnly, type="button" and an aria-label. It keeps its own focus ring.',
+      'An action: severity="secondary" variant="ghost" size="xs" iconOnly, type="button" and an aria-label. It keeps its own focus ring.',
   },
   {
     name: '.arn-input-group-spinner',

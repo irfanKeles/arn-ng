@@ -42,7 +42,7 @@ describe('Greeting (Installation, "Your first component")', () => {
     expect(input.getAttribute('data-size')).toBe('md');
     expect(button.classList.contains('arn-button')).toBe(true);
     expect(button.getAttribute('data-size')).toBe('md');
-    expect(button.getAttribute('data-variant')).toBe('default');
+    expect(button.getAttribute('data-variant')).toBe('solid');
   });
 
   it('greets the name typed in, and the world when it is empty', async () => {

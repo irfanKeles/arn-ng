@@ -3,4 +3,4 @@
  */
 
 export { ArnBadge } from './badge';
-export type { ArnBadgeVariant } from './badge.types';
+export type { ArnBadgeVariant, ArnSeverity } from './badge.types';

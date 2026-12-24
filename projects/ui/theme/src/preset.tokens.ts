@@ -1,4 +1,4 @@
-import type { ArnBadgeVariant, ArnButtonVariant, ArnSize } from '@arn-ng/ui/core';
+import type { ArnBadgeVariant, ArnButtonVariant, ArnSeverity, ArnSize } from '@arn-ng/ui/core';
 
 /*
  * The one source of truth of the preset: every key the preset accepts and the kind of value it
@@ -64,46 +64,56 @@ export const CONTROL_PROPS = {
   gap: 'value',
 } as const satisfies Record<string, 'value'>;
 
-const BUTTON_VARIANT_SET = {
-  default: true,
+const SEVERITY_SET = {
+  primary: true,
   secondary: true,
-  destructive: true,
-  outline: true,
-  ghost: true,
-  link: true,
-} as const satisfies Record<ArnButtonVariant, true>;
-
-const BADGE_VARIANT_SET = {
-  default: true,
-  secondary: true,
-  destructive: true,
   success: true,
-  warning: true,
   info: true,
-  outline: true,
-} as const satisfies Record<ArnBadgeVariant, true>;
+  warning: true,
+  destructive: true,
+} as const satisfies Record<ArnSeverity, true>;
 
-export const BUTTON_VARIANTS = Object.keys(BUTTON_VARIANT_SET) as readonly ArnButtonVariant[];
-export const BADGE_VARIANTS = Object.keys(BADGE_VARIANT_SET) as readonly ArnBadgeVariant[];
+export const SEVERITIES = Object.keys(SEVERITY_SET) as readonly ArnSeverity[];
 
-/** --arn-button-<variant>-<property>: colors only, under a variant (decisions 2026-12). */
-export const BUTTON_VARIANT_PROPS = {
+/** The same properties under every severity. */
+const perSeverity = <T extends Readonly<Record<string, 'color'>>>(
+  props: T,
+): Readonly<Record<ArnSeverity, T>> =>
+  Object.fromEntries(SEVERITIES.map((severity) => [severity, props])) as Record<ArnSeverity, T>;
+
+/**
+ * --arn-button-<severity>-<property>: color is what outline, ghost and link are painted with (and
+ * solid, without a bg); the rest is solid only (decisions 2026-12, "Renk token'ları iki eksende").
+ */
+export const BUTTON_SEVERITY_PROPS = {
+  color: 'color',
   bg: 'color',
   fg: 'color',
-  borderColor: 'color',
   bgHover: 'color',
   bgActive: 'color',
 } as const satisfies Record<string, 'color'>;
 
-/** --arn-badge-<variant>-<property> */
-export const BADGE_VARIANT_PROPS = {
+/** --arn-button-<variant>-<property>: in every severity. */
+export const BUTTON_VARIANT_PROPS = {
+  outline: { bg: 'color', borderColor: 'color', bgHover: 'color', bgActive: 'color' },
+  ghost: { bg: 'color', bgHover: 'color', bgActive: 'color' },
+} as const satisfies Partial<Record<ArnButtonVariant, Record<string, 'color'>>>;
+
+/** --arn-badge-<severity>-<property> */
+export const BADGE_SEVERITY_PROPS = {
+  color: 'color',
   bg: 'color',
   fg: 'color',
-  borderColor: 'color',
   bgHover: 'color',
 } as const satisfies Record<string, 'color'>;
 
-/** The tokens of the components without variants: the ones that do not depend on the size. */
+/** --arn-badge-<variant>-<property> */
+export const BADGE_VARIANT_PROPS = {
+  outline: { bg: 'color', borderColor: 'color', bgHover: 'color' },
+  soft: { borderColor: 'color' },
+} as const satisfies Partial<Record<ArnBadgeVariant, Record<string, 'color'>>>;
+
+/** The tokens of the components without a severity: the ones that do not depend on the size. */
 export const INPUT = {
   bg: 'color',
   fg: 'color',
@@ -143,7 +153,7 @@ export const FIELD = {
   requiredColor: 'color',
 } as const satisfies Record<string, PresetKind>;
 
-/** The components without variants, by preset key, with their CSS name (--arn-<name>-…). */
+/** The components without a severity, by preset key, with their CSS name (--arn-<name>-…). */
 export const FLAT_COMPONENTS = {
   input: { name: 'input', props: INPUT },
   inputGroup: { name: 'input-group', props: INPUT_GROUP },
@@ -151,11 +161,20 @@ export const FLAT_COMPONENTS = {
   field: { name: 'field', props: FIELD },
 } as const;
 
-/** The components with variants. radius is the one key outside a variant. */
-export const VARIANT_COMPONENTS = {
-  button: { name: 'button', variants: BUTTON_VARIANTS, props: BUTTON_VARIANT_PROPS },
-  badge: { name: 'badge', variants: BADGE_VARIANTS, props: BADGE_VARIANT_PROPS },
-} as const;
+/** The color keys of one component: a severity or a variant, each with its own properties. */
+type ColorGroups = Readonly<Record<string, Readonly<Record<string, 'color'>>>>;
+
+/** The components with a severity and a variant. radius is the one key outside a group. */
+export const LOOK_COMPONENTS = {
+  button: {
+    name: 'button',
+    groups: { ...perSeverity(BUTTON_SEVERITY_PROPS), ...BUTTON_VARIANT_PROPS },
+  },
+  badge: {
+    name: 'badge',
+    groups: { ...perSeverity(BADGE_SEVERITY_PROPS), ...BADGE_VARIANT_PROPS },
+  },
+} as const satisfies Record<string, { readonly name: string; readonly groups: ColorGroups }>;
 
 /** --arn-z-<key>: integers. */
 export const Z_INDEX = {

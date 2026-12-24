@@ -5,7 +5,7 @@ Doküman sitesi aynı workspace'te ayrı bir Angular uygulamasıdır ve kütüph
 **Her bileşen sayfasının bölümleri (bu sırayla)**
 1. Kısa açıklama
 2. **Import** (kopyalanabilir kod)
-3. **Basic** (en basit kullanım). İstisna: varyantı olan bileşende (button) ayrı Basic bölümü yoktur, **Variants** bölümünün ilk örneği onun yerine geçer
+3. **Basic** (en basit kullanım). İstisna: `severity` ve `variant`'ı olan bileşende (button, badge) ayrı Basic bölümü yoktur, **Severity** bölümünün ilk örneği onun yerine geçer; ardından **Variants** (severity × variant tablosuyla)
 4. **ngModel ile kullanım** (form elemanıysa)
 5. **Reactive Forms ile kullanım** (form elemanıysa)
 6. **Disabled**
@@ -18,7 +18,7 @@ Doküman sitesi aynı workspace'te ayrı bir Angular uygulamasıdır ve kütüph
 13. **API tabloları:** Inputs, Outputs, Templates/Slots, Methods (olmayanlar için "no outputs and no public methods" gibi tek cümle)
 14. **Styling:** bu bileşenin tüm CSS token'ları (isim, varsayılan, açıklama); çoksa gruplu tablolar (ör. Size, Color)
 
-Import başta; Accessibility, API, Styling sonda ve bu sırada sabittir. Arada yalnız bileşene özgü bölümler değişir. Örnek: Button sayfası Import, Variants, Disabled, Sizes, Icons, Icon only and round, As a link, Badge, Ripple, Custom colors, Accessibility, API, Styling ([karar](../decisions/2026-11.md); Custom colors: [2026-12](../decisions/2026-12.md) "Varyant token'ları").
+Import başta; Accessibility, API, Styling sonda ve bu sırada sabittir. Arada yalnız bileşene özgü bölümler değişir. Örnek: Button sayfası Import, Severity, Variants, Disabled, Sizes, Icons, Icon only and round, As a link, Badge, Ripple, Custom colors, Accessibility, API, Styling ([karar](../decisions/2026-11.md); Custom colors: [2026-12](../decisions/2026-12.md) "Varyant token'ları").
 
 **Her örneğin biçimi (örnek kartı)**
 - Canlı çalışan demo kartın üstünde ortada; altında aynı çerçevede kod alanı. Etiket yok.

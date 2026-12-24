@@ -14,10 +14,10 @@ import {
   provideArn,
 } from '@arn-ng/ui/core';
 import { ArnButton } from './button';
-import type { ArnButtonVariant } from './button.types';
+import type { ArnButtonVariant, ArnSeverity } from './button.types';
 
 /*
- * ArnConfig.defaults.button. The values differ from the library default (md, default) and from
+ * ArnConfig.defaults.button. The values differ from the library default (md, primary, solid) and from
  * the global size (lg): xs / ghost as the default, xl / outline as the input.
  */
 @Component({
@@ -29,6 +29,7 @@ import type { ArnButtonVariant } from './button.types';
 })
 class Host {
   readonly size = signal<ArnSize | undefined>(undefined);
+  readonly severity = signal<ArnSeverity | undefined>(undefined);
   readonly variant = signal<ArnButtonVariant | undefined>(undefined);
   readonly sectionSize = signal<ArnSize | undefined>(undefined);
   readonly sectionDefaults = signal<ArnComponentDefaults | undefined>(undefined);
@@ -37,7 +38,7 @@ class Host {
 const TEMPLATE = `
   <button arnButton type="button" class="at-root">Root</button>
   <div arnConfig [size]="sectionSize()" [defaults]="sectionDefaults()">
-    <button arnButton type="button" class="in-section" [size]="size()" [variant]="variant()">In</button>
+    <button arnButton type="button" class="in-section" [size]="size()" [severity]="severity()" [variant]="variant()">In</button>
   </div>`;
 
 describe('ArnButton component defaults', () => {
@@ -66,11 +67,11 @@ describe('ArnButton component defaults', () => {
     return found;
   }
 
-  /** [data-size, data-variant] of an element. */
-  function look(root: Element, selector: string): [string | null, string | null] {
+  /** [data-size, data-severity, data-variant] of an element. */
+  function look(root: Element, selector: string): (string | null)[] {
     const button = el(root, selector);
 
-    return [button.getAttribute('data-size'), button.getAttribute('data-variant')];
+    return ['data-size', 'data-severity', 'data-variant'].map((name) => button.getAttribute(name));
   }
 
   const height = (element: Element): number =>
@@ -87,17 +88,17 @@ describe('ArnButton component defaults', () => {
   });
 
   describe('at the root (provideArn)', () => {
-    it('control: without any config, md and default', async () => {
+    it('control: without any config, md, primary and solid', async () => {
       const { root } = await render();
 
-      expect(look(root, '.at-root')).toEqual(['md', 'default']);
+      expect(look(root, '.at-root')).toEqual(['md', 'primary', 'solid']);
       expect(height(el(root, '.at-root'))).toBe(2.25 * rem);
     });
 
-    it('control: the global size alone gives lg and the library variant', async () => {
+    it('control: the global size alone gives lg and the library look', async () => {
       const { root } = await render([provideArn({ size: 'lg' })]);
 
-      expect(look(root, '.at-root')).toEqual(['lg', 'default']);
+      expect(look(root, '.at-root')).toEqual(['lg', 'primary', 'solid']);
     });
 
     it('the component default wins over the global size, and the CSS follows it', async () => {
@@ -111,7 +112,7 @@ describe('ArnButton component defaults', () => {
       ]);
       const button = el(root, '.at-root');
 
-      expect(look(root, '.at-root')).toEqual(['xs', 'ghost']);
+      expect(look(root, '.at-root')).toEqual(['xs', 'primary', 'ghost']);
       expect(height(button)).toBe(1.5 * rem);
       expect(getComputedStyle(button).backgroundColor).not.toBe(controlBackground);
     });
@@ -125,13 +126,25 @@ describe('ArnButton component defaults', () => {
       host.variant.set('outline');
       await fixture?.whenStable();
 
-      expect(look(root, '.in-section')).toEqual(['xl', 'outline']);
+      expect(look(root, '.in-section')).toEqual(['xl', 'primary', 'outline']);
 
       host.size.set(undefined);
       host.variant.set(undefined);
       await fixture?.whenStable();
 
-      expect(look(root, '.in-section')).toEqual(['xs', 'ghost']);
+      expect(look(root, '.in-section')).toEqual(['xs', 'primary', 'ghost']);
+    });
+
+    it('severity and variant are two defaults: the input of one leaves the other', async () => {
+      const { host, root } = await render([
+        provideArn({ defaults: { button: { severity: 'secondary', variant: 'outline' } } }),
+      ]);
+
+      host.severity.set('destructive');
+      await fixture?.whenStable();
+
+      expect(look(root, '.in-section')).toEqual(['md', 'destructive', 'outline']);
+      expect(look(root, '.at-root')).toEqual(['md', 'secondary', 'outline']);
     });
 
     it('a default of another component does not apply to the button', async () => {
@@ -142,22 +155,23 @@ describe('ArnButton component defaults', () => {
         }),
       ]);
 
-      expect(look(root, '.at-root')).toEqual(['lg', 'default']);
+      expect(look(root, '.at-root')).toEqual(['lg', 'primary', 'solid']);
     });
   });
 
   describe('in an arnConfig section', () => {
     it('the section default wins over the section size and over provideArn', async () => {
       const { host, root } = await render([
-        provideArn({ size: 'lg', defaults: { button: { variant: 'secondary' } } }),
+        provideArn({ size: 'lg', defaults: { button: { severity: 'secondary' } } }),
       ]);
 
       host.sectionSize.set('sm');
       host.sectionDefaults.set({ button: { size: 'xs', variant: 'ghost' } });
       await fixture?.whenStable();
 
-      expect(look(root, '.in-section')).toEqual(['xs', 'ghost']);
-      expect(look(root, '.at-root')).toEqual(['lg', 'secondary']);
+      // severity is not given in the section: it comes from the root
+      expect(look(root, '.in-section')).toEqual(['xs', 'secondary', 'ghost']);
+      expect(look(root, '.at-root')).toEqual(['lg', 'secondary', 'solid']);
     });
 
     it('a component default at the root wins over a size given in a nearer section', async () => {
@@ -166,7 +180,7 @@ describe('ArnButton component defaults', () => {
       host.sectionSize.set('lg');
       await fixture?.whenStable();
 
-      expect(look(root, '.in-section')).toEqual(['sm', 'default']);
+      expect(look(root, '.in-section')).toEqual(['sm', 'primary', 'solid']);
     });
 
     it('control: without a component default the section size applies', async () => {
@@ -175,7 +189,7 @@ describe('ArnButton component defaults', () => {
       host.sectionSize.set('lg');
       await fixture?.whenStable();
 
-      expect(look(root, '.in-section')).toEqual(['lg', 'default']);
+      expect(look(root, '.in-section')).toEqual(['lg', 'primary', 'solid']);
     });
   });
 
@@ -184,12 +198,12 @@ describe('ArnButton component defaults', () => {
       const { root } = await render([provideArn({ size: 'lg' })]);
 
       TestBed.inject(ArnConfigService).setDefaults({
-        button: { size: 'xs', variant: 'destructive' },
+        button: { size: 'xs', severity: 'destructive' },
       });
       await fixture?.whenStable();
 
-      expect(look(root, '.at-root')).toEqual(['xs', 'destructive']);
-      expect(look(root, '.in-section')).toEqual(['xs', 'destructive']);
+      expect(look(root, '.at-root')).toEqual(['xs', 'destructive', 'solid']);
+      expect(look(root, '.in-section')).toEqual(['xs', 'destructive', 'solid']);
       expect(height(el(root, '.at-root'))).toBe(1.5 * rem);
     });
 
@@ -201,7 +215,7 @@ describe('ArnButton component defaults', () => {
       TestBed.inject(ArnConfigService).setDefaults(untyped);
       await fixture?.whenStable();
 
-      expect(look(root, '.at-root')).toEqual(['xs', 'default']);
+      expect(look(root, '.at-root')).toEqual(['xs', 'primary', 'solid']);
       expect(warn).toHaveBeenCalledTimes(1);
     });
 
@@ -210,7 +224,7 @@ describe('ArnButton component defaults', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
       const { root } = await render([provideArn(untyped)]);
 
-      expect(look(root, '.at-root')).toEqual(['lg', 'default']);
+      expect(look(root, '.at-root')).toEqual(['lg', 'primary', 'solid']);
       expect(warn).toHaveBeenCalledTimes(1);
     });
   });

@@ -3,4 +3,4 @@
  */
 
 export { ArnButton } from './button';
-export type { ArnButtonVariant } from './button.types';
+export type { ArnButtonVariant, ArnSeverity } from './button.types';

@@ -9,7 +9,7 @@
 | Selector | Yok. DOM: `<style data-arn-theme>` (head'in sonunda) |
 | Entry point | `@arn-ng/ui/theme` (JS; `theme.css`'ten ayrı, onun yerine geçmez) |
 | Tür | ortak yapı (fonksiyon + environment provider) |
-| Sınıf adları | Fonksiyonlar `defineArnPreset`, `provideArnTheme`; tipler `ArnPreset`, `ArnPresetColor`, `ArnPresetSemantic`, `ArnPresetControl`, `ArnPresetComponents`, `ArnPresetButton(Variant)`, `ArnPresetBadge(Variant)`, `ArnPresetInput`, `ArnPresetInputGroup`, `ArnPresetCheckbox`, `ArnPresetField`, `ArnPresetZIndex`, `ArnPresetExtend` |
+| Sınıf adları | Fonksiyonlar `defineArnPreset`, `provideArnTheme`; tipler `ArnPreset`, `ArnPresetColor`, `ArnPresetSemantic`, `ArnPresetControl`, `ArnPresetComponents`, `ArnPresetButton`, `ArnPresetButtonSeverity` / `Outline` / `Ghost`, `ArnPresetBadge`, `ArnPresetBadgeSeverity` / `Outline` / `Soft`, `ArnPresetInput`, `ArnPresetInputGroup`, `ArnPresetCheckbox`, `ArnPresetField`, `ArnPresetZIndex`, `ArnPresetExtend` |
 | Dosya yolları | `projects/ui/theme/src/` (`preset.tokens.ts` tek doğruluk kaynağı, `preset.types.ts`, `preset.merge.ts`, `preset.css.ts`, `preset.validate.ts`, `provide-arn-theme.ts`) |
 
 ```ts
@@ -22,20 +22,21 @@ export const appConfig: ApplicationConfig = {
 
 ## 2. Mimari
 
-- **Eşlemeler** (`preset.tokens.ts`): her anahtar ve değer türü (`color` = string ya da `{ light, dark }`, `value` = string, `weight` = string | number). CSS adı anahtardan türer (camelCase → kebab). Tipler bu eşlemelerden türer; varyant ve boyut listeleri `satisfies Record<ArnButtonVariant | ArnBadgeVariant | ArnSize, true>` ile tamdır.
+- **Eşlemeler** (`preset.tokens.ts`): her anahtar ve değer türü (`color` = string ya da `{ light, dark }`, `value` = string, `weight` = string | number). CSS adı anahtardan türer (camelCase → kebab). Tipler bu eşlemelerden türer; severity ve boyut listeleri `satisfies Record<ArnSeverity | ArnSize, true>` ile tamdır. button ve badge'in renk grupları (`LOOK_COMPONENTS`) grup başına kendi özellik listesini taşır.
 - **Alan → token:**
 
 | Alan | CSS adı |
 |---|---|
 | `semantic.<renk>` (25, theme.css'teki her `light-dark()` token'ı; `success`, `warning`, `info` ve `-Foreground`'ları dahil), `radius`, `spacing`, `fontSans`, `fontMono` | `--arn-<ad>` |
 | `control.<height \| paddingInline \| fontSize \| iconSize \| gap>.<xs-xl>` | `--arn-control-<özellik>-<boyut>` |
-| `components.button.<varyant>.<bg \| fg \| borderColor \| bgHover \| bgActive>`, `.radius` | `--arn-button-<varyant>-<özellik>`, `--arn-button-radius` |
-| `components.badge.<varyant>.<bg \| fg \| borderColor \| bgHover>` (7 varyant, durum renkleri dahil), `.radius` | `--arn-badge-…` |
+| `components.button.<severity>.<color \| bg \| fg \| bgHover \| bgActive>`, `.radius` | `--arn-button-<severity>-<özellik>`, `--arn-button-radius` |
+| `components.button.outline.<bg \| borderColor \| bgHover \| bgActive>`, `.ghost.<bg \| bgHover \| bgActive>` | `--arn-button-outline-<özellik>`, `--arn-button-ghost-<özellik>` |
+| `components.badge.<severity>.<color \| bg \| fg \| bgHover>`, `.outline.<bg \| borderColor \| bgHover>`, `.soft.borderColor`, `.radius` | `--arn-badge-…` |
 | `components.input` / `inputGroup` / `checkbox` / `field` (boyut dışı token'lar) | `--arn-<bileşen>-<özellik>` |
 | `zIndex.<overlay \| dropdown \| popover \| modal \| toast \| tooltip>` (tam sayı) | `--arn-z-<ad>` |
 | `extend` (serbest ağaç) | `--app-<yol>` |
 
-- **Bilerek dışarıda:** genel bileşen token'ları (`--arn-button-bg`, `-height` …: bütün varyant / boyları eşitler), `--arn-button-ring-color` / `--arn-badge-ring-color` (varyant basamağı yok; `semantic.ring`), boyuta bağlı token'lar (input `font-size`, input-group `gap` …), ham palet, yazı ölçeği, gölge.
+- **Bilerek dışarıda:** genel bileşen token'ları (`--arn-button-color`, `-bg`, `-height` …: bütün severity, variant ya da boyları eşitler), `--arn-button-ring-color` / `--arn-badge-ring-color` (severity basamağı yok; `semantic.ring`), boyuta bağlı token'lar (input `font-size`, input-group `gap` …), ham palet, yazı ölçeği, gölge.
 - **Birleştirme** (`defineArnPreset`): soldan sağa, sağdaki kazanır; düz objeler derin birleşir. `{ light, dark }` yalnız tam bu iki anahtar ve iki string ise renktir, bölünmez; değilse alt ağaçtır (extend'de `light` / `dark` dalları bozulmaz). `undefined` atlanır, girdi değişmez, `__proto__` / `constructor` / `prototype` atlanır.
 - **CSS üretimi** (`presetToCss`, provide anında bir kez): `@layer arn.preset { :root { … } }`. Renk çifti `light-dark(L, D)`; kullanıldığı elemanda çözülür, iç içe `.dark` / `.light` çalışır.
 
@@ -74,17 +75,17 @@ Yok.
 
 ## 7. Kısıtlar ve kararlar
 
-- **Kapsam dışı:** çalışırken tema değiştirme, palet üretme, hazır temalar, success / warning / info.
+- **Kapsam dışı:** çalışırken tema değiştirme, palet üretme, hazır temalar.
 - **Paket boyutu** (2026-12-23, `build:ui` sonrası esbuild minify): fesm 14.9 KB ham, 8.7 KB minify, 3.6 KB gzip (uyarı metinleri dahil; import edilmezse 0).
 - **SSR:** `@angular/platform-server` kurulu değil; sunucu ayrı bir `Document` + `PLATFORM_ID: 'server'` ile, hydration da serileşen HTML'in yeni belgeye parse edilmesiyle taklit edildi. Gerçek SSR koşusu ROADMAP 0.1.0 SSR maddesinde.
-- Karar maddeleri: decisions 2026-12 "TypeScript tema preset", "Overlay container z-index".
+- Karar maddeleri: decisions 2026-12 "TypeScript tema preset", "Renk token'ları iki eksende", "Overlay container z-index".
 
 ## 8. Testler
 
 | Spec | Kapsam |
 |---|---|
-| `preset.types.spec.ts` | `@ts-expect-error`: yazım hatası, bilinmeyen varyant, varyantsız `button.bg`, `badge.bgActive` (iki biçim), ring-color, boyut token'ı, string zIndex, bilinmeyen boyut, radius çifti |
-| `preset.coverage.spec.ts` | Tam preset uyarısız; her ad `theme.css` `:root`'ta tanımlı ya da bileşen CSS'inde okunuyor (`testing/sources.ts`, `?source`); semantic renkler = theme.css'in `light-dark()` token'ları, control ve `--arn-z-*` iki yönlü |
+| `preset.types.spec.ts` | `@ts-expect-error`: yazım hatası, eski varyant adı, severity'siz `button.color`, `button.link`, `outline.fg`, `soft.bg`, `badge.bgActive`, ring-color, boyut token'ı, string zIndex, bilinmeyen boyut, radius çifti |
+| `preset.coverage.spec.ts` | Tam preset uyarısız; her ad `theme.css` `:root`'ta tanımlı ya da bileşen CSS'inde okunuyor (`testing/sources.ts`, `?source`); CSS'in okuduğu her severity / variant token'ı preset'te var; semantic renkler = theme.css'in `light-dark()` token'ları, control ve `--arn-z-*` iki yönlü |
 | `preset.merge.spec.ts` | Derin birleşme, çift bölünmez, light / dark alt ağacı, `undefined`, mutasyon yok, `__proto__` |
 | `preset.validate.spec.ts` | Her kural için bir red + bir kabul; yalnız o token düşer; ad, çakışma, zIndex, bilinmeyen anahtar; `ɵdevWarn` |
 | `preset.references.spec.ts` | Arama sırası, çift ayrımı, döngüler (`{…}`, düz `var()`, karışık, yedekli, radius), serbest `var()`, düşen token'a bağımlılık |
@@ -97,5 +98,5 @@ Overlay'e karşı sayfa: `core/src/overlay/overlay.page.spec.ts` ([overlay.md](o
 ## 9. Bağlantılar
 
 - Kod: `projects/ui/theme/`, `projects/ui/theme.css` (`arn.preset` katmanı)
-- İlgili: [tokens.md](tokens.md), [tokens-sizes.md](tokens-sizes.md), [overlay.md](overlay.md), [../rules/styling.md](../rules/styling.md)
+- İlgili: [tokens-severity.md](tokens-severity.md), [tokens.md](tokens.md), [tokens-sizes.md](tokens-sizes.md), [overlay.md](overlay.md), [../rules/styling.md](../rules/styling.md)
 - Doküman sayfası: `/theming` "TypeScript preset", `/installation` CSP notu ([docs-site-pages-guides.md](../../arn-docs-site/components/docs-site-pages-guides.md))

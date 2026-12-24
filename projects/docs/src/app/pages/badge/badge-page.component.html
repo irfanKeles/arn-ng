@@ -15,13 +15,13 @@
   </p>
 </docs-section>
 
-<docs-section sectionId="variants" heading="Variants">
+<docs-section sectionId="severity" heading="Severity">
   <p>
-    Seven variants. Four have the shadcn/ui names: without <code>variant</code> the badge is
-    <code>default</code>; use <code>destructive</code> for an error or a state that needs attention,
-    <code>secondary</code> and <code>outline</code> for quieter labels. Three are status colors,
-    which shadcn/ui does not have: <code>success</code> for a finished or healthy state,
-    <code>warning</code> for one that needs a look soon, <code>info</code> for a neutral notice.
+    <code>severity</code> says what the badge means, and gives it its color. Without it the badge is
+    <code>primary</code>; <code>secondary</code> is a quieter label, <code>destructive</code> an
+    error or a state that needs attention. Three are status colors, which shadcn/ui does not have:
+    <code>success</code> for a finished or healthy state, <code>warning</code> for one that needs a
+    look soon, <code>info</code> for a neutral notice.
   </p>
 
   <p class="docs-note" role="note">
@@ -29,8 +29,29 @@
     the badge says the status ("Paid", "Failed"), or the <code>label</code> of a dot does.
   </p>
 
+  <docs-example [html]="severity.html" [ts]="severity.ts" [css]="severity.css">
+    <docs-badge-severity-example />
+  </docs-example>
+</docs-section>
+
+<docs-section sectionId="variants" heading="Variants">
+  <p>
+    <code>variant</code> says how that color is drawn: <code>solid</code> fills the badge (the
+    default), <code>soft</code> gives it a light tint with colored text and border,
+    <code>outline</code> only the text and the border.
+  </p>
+
   <docs-example [html]="variants.html" [ts]="variants.ts" [css]="variants.css">
     <docs-badge-variants-example />
+  </docs-example>
+
+  <p>
+    The two inputs are independent: every severity has every variant. <code>secondary</code> has no
+    color of its own, so its <code>soft</code> and <code>outline</code> are neutral.
+  </p>
+
+  <docs-example [html]="looks.html" [ts]="looks.ts" [css]="looks.css">
+    <docs-badge-looks-example />
   </docs-example>
 </docs-section>
 
@@ -54,9 +75,10 @@
   </p>
 
   <p>
-    A dot is a graphic, so it needs 3:1 against the background (WCAG 1.4.11): the secondary and
-    outline dots use <code>--arn-muted-foreground</code>, because <code>--arn-secondary</code> and
-    <code>--arn-border</code> are too faint for that.
+    <code>solid</code> and <code>soft</code> dots are filled, <code>outline</code> is a ring, all in
+    the plain color of the severity. A dot is a graphic, so it needs 3:1 against the background
+    (WCAG 1.4.11): a secondary dot uses <code>--arn-muted-foreground</code>, because
+    <code>--arn-secondary</code> and <code>--arn-border</code> are too faint for that.
   </p>
 
   <docs-example [html]="dot.html" [ts]="dot.ts" [css]="dot.css">
@@ -137,6 +159,48 @@
   </docs-example>
 </docs-section>
 
+<docs-section sectionId="your-own-class" heading="Your own class">
+  <p>
+    There is no class input: put a <code>class</code> on the badge, as on any element, and set
+    tokens in it. Below, a profile badge changed in three steps: only the colors, only the font, and
+    both classes together, on a link. What a class does not name stays the library's: the height,
+    the padding, the corners and the hover of the link, which follows the new color.
+  </p>
+
+  <docs-example [html]="ownClass.html" [ts]="ownClass.ts" [css]="ownClass.css">
+    <docs-badge-own-class-example />
+  </docs-example>
+
+  <ul>
+    <li>
+      <strong>Dark theme.</strong>&ngsp;<code>--arn-badge-color</code> is used as it is in both
+      color schemes. Give two: <code>light-dark(light, dark)</code>.
+    </li>
+    <li>
+      <strong>Text on the fill.</strong> The text of a <code>solid</code> badge is not computed from
+      the color. Give <code>--arn-badge-fg</code> too, at least 4.5:1 on the fill. On
+      <code>soft</code> and <code>outline</code> leave it out: there the color itself is the text.
+    </li>
+    <li>
+      <strong>A larger font.</strong> The height does not grow with the text. When it no longer
+      fits, set <code>--arn-badge-height</code> in the same class.
+    </li>
+  </ul>
+
+  <p>The same color can be written in three places:</p>
+
+  <docs-table [view]="ways" />
+
+  <docs-code-block [code]="rootCode" language="css" label="The whole application" />
+  <docs-code-block [code]="classCode" language="css" label="One class" />
+  <docs-code-block [code]="presetCode" language="typescript" label="A preset" />
+
+  <p>
+    More about presets:
+    <a routerLink="/theming" fragment="preset">TypeScript preset</a>.
+  </p>
+</docs-section>
+
 <docs-section sectionId="accessibility" heading="Accessibility">
   <docs-table [view]="keys" />
 
@@ -156,13 +220,13 @@
     </li>
     <li>
       <strong>Focus ring.</strong> A link badge shows a 3px ring in <code>--arn-ring</code> (in its
-      own color for destructive, success, warning and info) for keyboard focus, and its border takes
+      own color for success, info, warning and destructive) for keyboard focus, and its border takes
       the ring color. In forced-colors mode an outline in the system color takes its place.
     </li>
     <li>
-      <strong>Contrast.</strong> Text against fill is at least 4.5:1 in every variant, and on a link
-      under the pointer, in light and dark. A dot has at least 3:1 against the background. A
-      disabled link is exempt, as every inactive control is.
+      <strong>Contrast.</strong> Text against fill is at least 4.5:1 in every severity and variant,
+      and on a link under the pointer, in light and dark. A dot has at least 3:1 against the
+      background. A disabled link is exempt, as every inactive control is.
     </li>
     <li>
       <strong>Status by color.</strong> The color of <code>destructive</code>, <code>success</code>,
@@ -194,19 +258,38 @@
   </p>
 
   <p>
-    A color is read from the general token (the Color table), else from the token of the badge's
-    variant (one table per variant; <code>&lt;variant&gt;</code> is its name), else the library
-    value: <code>--arn-badge-secondary-bg</code> changes only the secondary badges. In every variant
-    but <code>outline</code> the hover of a link without a token of its own derives from
-    <code>&lt;bg&gt;</code>, the fill in effect: <code>--arn-badge-bg</code>, else the variant's
-    <code>bg</code> token, else its library value in the current color scheme.
-    <code>outline</code> keeps its hover fill: when you change its fill, give
-    <code>bg-hover</code> too. A dot of the secondary or outline variant reads only the general
-    tokens, so it keeps its 3:1 contrast.
+    A color is read from the general token (the Color table), then from the token of the variant,
+    then from <code>--arn-badge-color</code>, then from the token of the severity, else it is the
+    library value. The severity tables hold one color and the solid badge; <code>soft</code> and
+    <code>outline</code> have a table each, for every severity at once. In the values:
   </p>
+
+  <ul>
+    <li><code>&lt;severity&gt;</code> is the badge's severity.</li>
+    <li>
+      <code>&lt;color&gt;</code> is the color in effect: <code>--arn-badge-color</code>, else the
+      severity's <code>color</code> token, else its library value. As a solid fill
+      <code>--arn-badge-color</code> stays as it is; the color of <code>success</code>,
+      <code>info</code>, <code>warning</code> and <code>destructive</code> is mixed darker in dark,
+      also when you set their <code>color</code> token.
+    </li>
+    <li>
+      <code>&lt;bg&gt;</code> is the solid fill in effect; the hover of a link derives from it. With
+      <code>--arn-badge-color</code> that hover is your color with 8% black in light and 15% of the
+      background in dark.
+    </li>
+    <li>
+      A <code>soft</code> badge takes its tint from <code>&lt;color&gt;</code>: 12%, and 20% on a
+      link under the pointer. It has no token for the tint, because one tint for every severity
+      would undo the severities.
+    </li>
+  </ul>
 
   <docs-token-table [rows]="sizeTokens" caption="Size" />
   <docs-token-table [rows]="colorTokens" caption="Color" />
+  @for (table of severityTokens; track table.severity) {
+    <docs-token-table [rows]="table.rows" [caption]="table.severity + ' severity'" />
+  }
   @for (table of variantTokens; track table.variant) {
     <docs-token-table [rows]="table.rows" [caption]="table.variant + ' variant'" />
   }

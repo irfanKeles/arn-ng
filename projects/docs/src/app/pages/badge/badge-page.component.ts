@@ -17,8 +17,10 @@ import {
   BADGE_KEYS,
   BADGE_MOTION_TOKENS,
   BADGE_SIZE_TOKENS,
+  BADGE_SEVERITY_TOKENS,
   BADGE_VARIANT_TOKENS,
   BADGE_SLOTS,
+  BADGE_WAYS,
 } from './badge.api';
 import { BadgeCountExampleComponent } from './examples/count.example';
 import countCss from './examples/count.example.css?source' with { loader: 'text' };
@@ -44,6 +46,18 @@ import { BadgeLoadingExampleComponent } from './examples/loading.example';
 import loadingCss from './examples/loading.example.css?source' with { loader: 'text' };
 import loadingHtml from './examples/loading.example.html?source' with { loader: 'text' };
 import loadingTs from './examples/loading.example.ts?source' with { loader: 'text' };
+import { BadgeSeverityExampleComponent } from './examples/severity.example';
+import severityCss from './examples/severity.example.css?source' with { loader: 'text' };
+import severityHtml from './examples/severity.example.html?source' with { loader: 'text' };
+import severityTs from './examples/severity.example.ts?source' with { loader: 'text' };
+import { BadgeLooksExampleComponent } from './examples/looks.example';
+import looksCss from './examples/looks.example.css?source' with { loader: 'text' };
+import looksHtml from './examples/looks.example.html?source' with { loader: 'text' };
+import looksTs from './examples/looks.example.ts?source' with { loader: 'text' };
+import { BadgeOwnClassExampleComponent } from './examples/own-class.example';
+import ownClassCss from './examples/own-class.example.css?source' with { loader: 'text' };
+import ownClassHtml from './examples/own-class.example.html?source' with { loader: 'text' };
+import ownClassTs from './examples/own-class.example.ts?source' with { loader: 'text' };
 import { BadgeVariantsExampleComponent } from './examples/variants.example';
 import variantsCss from './examples/variants.example.css?source' with { loader: 'text' };
 import variantsHtml from './examples/variants.example.html?source' with { loader: 'text' };
@@ -67,17 +81,45 @@ const OVERRIDE_CODE = `/* Every badge in a table */
   --arn-badge-font-size: 0.6875rem;
 }
 
-/* Only the secondary variant, in the whole app */
+/* Only the solid secondary badges, in the whole app */
 :root {
   --arn-badge-secondary-bg: light-dark(oklch(93% 0.04 255deg), oklch(32% 0.07 255deg));
   --arn-badge-secondary-fg: light-dark(oklch(40% 0.14 255deg), oklch(93% 0.03 255deg));
 }
 
-/* One badge: a single class wins over the library rules; a link's hover follows the fill */
-.beta-badge {
-  --arn-badge-bg: oklch(55% 0.2 260deg);
-  --arn-badge-fg: oklch(98% 0 0deg);
+/* Every soft badge without a border */
+:root {
+  --arn-badge-soft-border-color: transparent;
+}
+
+/* One combination: there is no token for it, the attributes are the hook */
+.arn-badge[data-severity='destructive'][data-variant='outline'] {
+  --arn-badge-border-color: var(--arn-destructive);
 }`;
+
+const ROOT_CODE = `/* styles.css: every primary badge of the application */
+:root {
+  --arn-badge-primary-color: light-dark(oklch(48% 0.19 300deg), oklch(80% 0.11 300deg));
+  --arn-badge-primary-fg: light-dark(oklch(99% 0 0deg), oklch(22% 0.06 300deg));
+}`;
+
+const CLASS_CODE = `/* A class: only the badges that carry it, whatever their severity */
+.profile {
+  --arn-badge-color: light-dark(oklch(48% 0.19 300deg), oklch(80% 0.11 300deg));
+  --arn-badge-fg: light-dark(oklch(99% 0 0deg), oklch(22% 0.06 300deg));
+}`;
+
+const PRESET_CODE = `// app.config.ts: the same as :root, in TypeScript
+provideArnTheme({
+  components: {
+    badge: {
+      primary: {
+        color: { light: 'oklch(48% 0.19 300deg)', dark: 'oklch(80% 0.11 300deg)' },
+        fg: { light: 'oklch(99% 0 0deg)', dark: 'oklch(22% 0.06 300deg)' },
+      },
+    },
+  },
+});`;
 
 @Component({
   selector: 'docs-badge-page',
@@ -89,6 +131,9 @@ const OVERRIDE_CODE = `/* Every badge in a table */
     BadgeIconsExampleComponent,
     BadgeLinkExampleComponent,
     BadgeLoadingExampleComponent,
+    BadgeSeverityExampleComponent,
+    BadgeLooksExampleComponent,
+    BadgeOwnClassExampleComponent,
     BadgeVariantsExampleComponent,
     ButtonBadgeExampleComponent,
     CodeBlockComponent,
@@ -106,7 +151,13 @@ export class BadgePageComponent {
   protected readonly importCode = IMPORT_CODE;
   protected readonly announceCode = ANNOUNCE_CODE;
   protected readonly overrideCode = OVERRIDE_CODE;
+  protected readonly rootCode = ROOT_CODE;
+  protected readonly classCode = CLASS_CODE;
+  protected readonly presetCode = PRESET_CODE;
 
+  protected readonly severity = { html: severityHtml, ts: severityTs, css: severityCss };
+  protected readonly looks = { html: looksHtml, ts: looksTs, css: looksCss };
+  protected readonly ownClass = { html: ownClassHtml, ts: ownClassTs, css: ownClassCss };
   protected readonly variants = { html: variantsHtml, ts: variantsTs, css: variantsCss };
   protected readonly count = { html: countHtml, ts: countTs, css: countCss };
   protected readonly dot = { html: dotHtml, ts: dotTs, css: dotCss };
@@ -123,8 +174,10 @@ export class BadgePageComponent {
   protected readonly inputs: DocsApiTable = { kind: 'inputs', rows: BADGE_INPUTS };
   protected readonly slots: DocsApiTable = { kind: 'slots', rows: BADGE_SLOTS };
   protected readonly keys = BADGE_KEYS;
+  protected readonly ways = BADGE_WAYS;
   protected readonly sizeTokens = BADGE_SIZE_TOKENS;
   protected readonly colorTokens = BADGE_COLOR_TOKENS;
+  protected readonly severityTokens = BADGE_SEVERITY_TOKENS;
   protected readonly variantTokens = BADGE_VARIANT_TOKENS;
   protected readonly motionTokens = BADGE_MOTION_TOKENS;
 }

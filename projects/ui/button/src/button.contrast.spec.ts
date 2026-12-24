@@ -3,43 +3,73 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { contrastRatio, luminance } from '../../testing/contrast';
 import { moveOff, moveOnto, pressAndHold } from '../../testing/pointer';
 import { ArnButton } from './button';
-import type { ArnButtonVariant } from './button.types';
+import type { ArnButtonVariant, ArnSeverity } from './button.types';
 
 @Component({
   imports: [ArnButton],
   template: `
     <div class="arn-test-surface" [class]="scheme()">
-      <button arnButton type="button" [variant]="variant()">Label</button>
+      <button arnButton type="button" [severity]="severity()" [variant]="variant()">Label</button>
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class Host {
   readonly scheme = signal<'light' | 'dark'>('light');
-  readonly variant = signal<ArnButtonVariant>('default');
+  readonly severity = signal<ArnSeverity>('primary');
+  readonly variant = signal<ArnButtonVariant>('solid');
 }
 
 type Pair = readonly [light: number, dark: number];
 
+type State = 'normal' | 'hover' | 'active';
+
 /**
- * Text against fill, painted over --arn-background, per state (decisions 2026-11, "ArnButton
- * uygulaması"). Values the decision fixed: default, secondary (normal), destructive, outline and
- * link (normal). The rest are what the chosen formulas give, locked here.
- *
- * Destructive: the decision is the painted value. Every mix is in oklab (decisions 2026-12, "Renk
- * karışımı oklab"), so the hue of the red does not drift toward the 0deg of the neutral end; in
- * oklch it did, and the dark normal was 6.94 instead of 6.92.
+ * Text against fill, painted over --arn-background, per severity, variant and state (decisions
+ * 2026-12, "Severity ve variant"). The values were calculated from the formulas of the decision
+ * and theme.css, outside the browser; the browser has to paint them.
  */
-const EXPECTED: Readonly<Record<ArnButtonVariant, Record<'normal' | 'hover' | 'active', Pair>>> = {
-  default: { normal: [17.16, 14.22], hover: [12.96, 11.51], active: [9.12, 9.15] },
-  secondary: { normal: [16.42, 14.48], hover: [16.72, 15.52], active: [13.02, 11.23] },
-  destructive: { normal: [4.76, 6.92], hover: [5.75, 8.71], active: [6.95, 10.88] },
-  outline: { normal: [19.79, 18.96], hover: [16.42, 14.48], active: [13.02, 11.23] },
-  ghost: { normal: [19.79, 18.96], hover: [16.42, 14.48], active: [13.02, 11.23] },
-  link: { normal: [17.91, 15.72], hover: [17.91, 15.72], active: [17.91, 15.72] },
+const EXPECTED: Readonly<Record<ArnSeverity, Record<ArnButtonVariant, Record<State, Pair>>>> = {
+  primary: {
+    solid: { normal: [17.16, 14.22], hover: [12.96, 11.51], active: [9.12, 9.15] },
+    outline: { normal: [17.91, 15.72], hover: [15.25, 13.66], active: [12.48, 11.4] },
+    ghost: { normal: [17.91, 15.72], hover: [15.72, 12.95], active: [13.18, 10.26] },
+    link: { normal: [17.91, 15.72], hover: [17.91, 15.72], active: [17.91, 15.72] },
+  },
+  secondary: {
+    solid: { normal: [16.42, 14.48], hover: [16.72, 15.52], active: [13.02, 11.23] },
+    outline: { normal: [19.79, 18.96], hover: [16.42, 14.48], active: [13.02, 11.23] },
+    ghost: { normal: [19.79, 18.96], hover: [16.42, 14.48], active: [13.02, 11.23] },
+    link: { normal: [19.79, 18.96], hover: [19.79, 18.96], active: [19.79, 18.96] },
+  },
+  success: {
+    solid: { normal: [4.94, 4.91], hover: [5.95, 6.53], active: [7.18, 8.71] },
+    outline: { normal: [4.94, 11.15], hover: [6.91, 9.93], active: [6.19, 8.6] },
+    ghost: { normal: [4.94, 11.15], hover: [6.87, 9.68], active: [6.13, 8.11] },
+    link: { normal: [4.94, 11.15], hover: [4.94, 11.15], active: [4.94, 11.15] },
+  },
+  info: {
+    solid: { normal: [5.26, 6.49], hover: [6.3, 8.25], active: [7.57, 10.44] },
+    outline: { normal: [5.26, 7.51], hover: [7.25, 6.84], active: [6.49, 6.13] },
+    ghost: { normal: [5.26, 7.51], hover: [7.18, 6.7], active: [6.36, 5.86] },
+    link: { normal: [5.26, 7.51], hover: [5.26, 7.51], active: [5.26, 7.51] },
+  },
+  warning: {
+    solid: { normal: [5.05, 4.8], hover: [6.07, 6.41], active: [7.31, 8.58] },
+    outline: { normal: [5.05, 11.53], hover: [7.02, 10.25], active: [6.29, 8.84] },
+    ghost: { normal: [5.05, 11.53], hover: [6.98, 9.89], active: [6.22, 8.22] },
+    link: { normal: [5.05, 11.53], hover: [5.05, 11.53], active: [5.05, 11.53] },
+  },
+  destructive: {
+    solid: { normal: [4.76, 6.92], hover: [5.75, 8.71], active: [6.95, 10.88] },
+    outline: { normal: [4.76, 6.84], hover: [6.68, 6.28], active: [5.98, 5.66] },
+    ghost: { normal: [4.76, 6.84], hover: [6.4, 6.19], active: [5.52, 5.49] },
+    link: { normal: [4.76, 6.84], hover: [4.76, 6.84], active: [4.76, 6.84] },
+  },
 };
 
-const VARIANTS = Object.keys(EXPECTED) as ArnButtonVariant[];
+const SEVERITIES = Object.keys(EXPECTED) as ArnSeverity[];
+const VARIANTS = Object.keys(EXPECTED.primary) as ArnButtonVariant[];
 const SCHEMES = ['light', 'dark'] as const;
 
 const TRANSPARENT = 'rgba(0, 0, 0, 0)';
@@ -61,12 +91,14 @@ describe('ArnButton contrast', () => {
 
   async function render(
     scheme: 'light' | 'dark',
+    severity: ArnSeverity,
     variant: ArnButtonVariant,
   ): Promise<{ button: HTMLElement; page: string }> {
     const created = TestBed.createComponent(Host);
 
     fixture = created;
     created.componentInstance.scheme.set(scheme);
+    created.componentInstance.severity.set(severity);
     created.componentInstance.variant.set(variant);
     await created.whenStable();
 
@@ -101,56 +133,65 @@ describe('ArnButton contrast', () => {
     const index = scheme === 'light' ? 0 : 1;
 
     describe(`${scheme} mode`, () => {
-      for (const variant of VARIANTS) {
-        const expected = EXPECTED[variant];
+      for (const severity of SEVERITIES) {
+        for (const variant of VARIANTS) {
+          const expected = EXPECTED[severity][variant];
+          const check = (button: HTMLElement, page: string, state: State): void => {
+            const value = ratio(button, page);
 
-        it(`${variant}: normal ${String(expected.normal[index])}:1`, async () => {
-          const { button, page } = await render(scheme, variant);
+            expect(value.toFixed(2)).toBe(expected[state][index].toFixed(2));
+            expect(value).toBeGreaterThanOrEqual(4.5);
+          };
+          const name = `${severity} ${variant}`;
 
-          expect(ratio(button, page).toFixed(2)).toBe(expected.normal[index].toFixed(2));
-          expect(ratio(button, page)).toBeGreaterThanOrEqual(4.5);
-        });
+          it(`${name}: normal ${String(expected.normal[index])}:1`, async () => {
+            const { button, page } = await render(scheme, severity, variant);
 
-        it(`${variant}: hover ${String(expected.hover[index])}:1`, async () => {
-          const { button, page } = await render(scheme, variant);
-          const before = getComputedStyle(button).backgroundColor;
+            check(button, page, 'normal');
+          });
 
-          await moveOnto(button);
+          it(`${name}: hover ${String(expected.hover[index])}:1`, async () => {
+            const { button, page } = await render(scheme, severity, variant);
+            const before = getComputedStyle(button).backgroundColor;
 
-          try {
-            expect(button.matches(':hover')).toBe(true);
-            expect(ratio(button, page).toFixed(2)).toBe(expected.hover[index].toFixed(2));
-            expect(ratio(button, page)).toBeGreaterThanOrEqual(4.5);
+            await moveOnto(button);
 
-            if (variant !== 'link') {
-              expect(getComputedStyle(button).backgroundColor).not.toBe(before);
+            try {
+              expect(button.matches(':hover')).toBe(true);
+              check(button, page, 'hover');
+
+              // A link has no background in any state, only the underline
+              if (variant === 'link') {
+                expect(getComputedStyle(button).backgroundColor).toBe(TRANSPARENT);
+              } else {
+                expect(getComputedStyle(button).backgroundColor).not.toBe(before);
+              }
+            } finally {
+              await moveOff(button);
             }
-          } finally {
-            await moveOff(button);
-          }
-        });
+          });
 
-        it(`${variant}: active ${String(expected.active[index])}:1`, async () => {
-          const { button, page } = await render(scheme, variant);
-          const release = await pressAndHold(button);
+          it(`${name}: active ${String(expected.active[index])}:1`, async () => {
+            const { button, page } = await render(scheme, severity, variant);
+            const release = await pressAndHold(button);
 
-          try {
-            expect(button.matches(':active')).toBe(true);
-            expect(ratio(button, page).toFixed(2)).toBe(expected.active[index].toFixed(2));
-            expect(ratio(button, page)).toBeGreaterThanOrEqual(4.5);
-          } finally {
-            await release();
-            await moveOff(button);
-          }
-        });
+            try {
+              expect(button.matches(':active')).toBe(true);
+              check(button, page, 'active');
+            } finally {
+              await release();
+              await moveOff(button);
+            }
+          });
+        }
       }
 
       // WCAG 1.4.11: the ring is the focus indicator, against the page background
-      for (const variant of ['default', 'destructive'] as const) {
-        it(`${variant}: the focus ring color has at least 3:1 against the background`, async () => {
-          const { button, page } = await render(scheme, variant);
+      for (const severity of SEVERITIES) {
+        it(`${severity}: the focus ring color has at least 3:1 against the background`, async () => {
+          const { button, page } = await render(scheme, severity, 'solid');
           const ring = getComputedStyle(button).getPropertyValue(
-            variant === 'destructive' ? '--arn-destructive' : '--arn-ring',
+            severity === 'primary' || severity === 'secondary' ? '--arn-ring' : `--arn-${severity}`,
           );
           const probe = document.createElement('span');
 

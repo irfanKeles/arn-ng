@@ -18,7 +18,7 @@ Karar başına bir satır: `YYYY-MM "Ad": <sonuç>; durum`. Ayrıntı ayın dosy
 - 2026-10 #12: CI…: GitHub Actions, Dependabot, trusted publishing; güncellendi (2026-10 #27, 2026-11 "Araç zinciri", 2026-12 "CI ve bağımlılık sonuçları")
 - 2026-10 #13: Sürümleme…: Changesets, npm `workspaces`, ilk yayın 0.1.0; geçerli
 - 2026-10 #14: Yerel paket testi Verdaccio ile…: geçici klasörde, yayın metadata'sı; geçerli
-- 2026-10 #15: shadcn uyumu genişletildi…: katalog, varyant / boyut adları ve ölçüler; geçerli
+- 2026-10 #15: shadcn uyumu genişletildi…: katalog, varyant / boyut adları ve ölçüler; güncellendi (2026-12 "Severity ve variant")
 - 2026-10 #16: Tema…: tek `theme.css`, neutral, `light-dark()`, `.light`; güncellendi (2026-11 "`--arn-input` kontrastı", "ArnButton uygulaması")
 - 2026-10 #17: Boyut ve density…: `--arn-control-*`, `--arn-density`, 24px tabanı; güncellendi (2026-11 "ArnButton uygulaması")
 - 2026-10 #18: Ayar sistemi…: tek `ArnConfig`, `[arnConfig]`, `injectArnConfig`; güncellendi (2026-11 "Kararlılık kuralı", "Signal Forms stratejisi")
@@ -58,7 +58,7 @@ Karar başına bir satır: `YYYY-MM "Ad": <sonuç>; durum`. Ayrıntı ayın dosy
 - 2026-11 "Örnek kartının açık soruları": koşullu CSS seçeneği, TS gerçek dosya; geçerli
 - 2026-11 "Paylaşımlı kontrast helper'ı": tek `testing/contrast.ts`, gamut kırpması; geçerli
 - 2026-11 "Örnek kartı uygulaması": satır numarası, kopya sonucu, renkli palet; güncellendi (2026-11 "Tek başına duran kod bloğu: yüzey ve kopyala düğmesi", 2026-12 "Docs yerleşimi")
-- 2026-11 "ArnButton uygulaması": yedekli token, odak, disabled link; güncellendi (2026-11 "Devre dışı link yardımcısı", 2026-12 "Bileşen varsayılanları", "Varyant token'ları", "Renk karışımı oklab")
+- 2026-11 "ArnButton uygulaması": yedekli token; güncellendi (2026-11 "Devre dışı link yardımcısı", 2026-12 "Bileşen varsayılanları", "Renk karışımı oklab", "Renk token'ları iki eksende")
 - 2026-11 "Tek başına duran kod bloğu: yüzey ve kopyala düğmesi": `--arn-muted` yüzey, `docs-copy-button`; geçerli
 - 2026-11 "Bölüm başlığında odak halkası yok": `h2:focus { outline: none }`; geçerli
 - 2026-11 "On this page scrollspy ve tıklayınca kaydırma": `aria-current="location"`, IntersectionObserver, tıklama kilidi; geçerli
@@ -81,7 +81,7 @@ Karar başına bir satır: `YYYY-MM "Ad": <sonuç>; durum`. Ayrıntı ayın dosy
 - 2026-12 "Docs yerleşimi": 88rem kabuk, sticky header, `setOffset`, dar mod 56rem; güncellendi (2026-12 "Docs yerleşimi elle kontrolü", "Renk karışımı oklab")
 - 2026-12 "Docs yerleşimi elle kontrolü": Edge ve Firefox'ta son hal sorunsuz; geçerli
 - 2026-12 "Cascade katmanları": `arn.theme` / `arn.components` zorunlu, istisnalar katman dışı; güncellendi (2026-12 "TypeScript tema preset")
-- 2026-12 "Bileşen varsayılanları": `ArnConfig.defaults`, girdi > bileşen varsayılanı > `size`; geçerli
+- 2026-12 "Bileşen varsayılanları": `ArnConfig.defaults`, girdi > bileşen varsayılanı > `size`; güncellendi (2026-12 "Severity ve variant")
 - 2026-12 "Faz 4 sırası ve 0.1.0 kapsamı": field → overlay kapanış nedeni → checkbox → Aria spike → select; geçerli
 - 2026-12 "Başlangıç dokümanı": ilk bileşen bölümü, README kilidi, `THIRD_PARTY_NOTICES.md`; geçerli
 - 2026-12 "ArnField uygulaması": tek sahip field, DI kaydı, parça sözleşmesi v1; güncellendi (2026-12 "ArnField form durumu", "Field'da satır içi kontrol")
@@ -93,10 +93,13 @@ Karar başına bir satır: `YYYY-MM "Ad": <sonuç>; durum`. Ayrıntı ayın dosy
 - 2026-12 "Devre dışı linkte orta tık": `auxclick` button 1 iptal, sağ tık iptal edilmez; güncellendi (2026-12 "Ölçüme bağlı skip yok")
 - 2026-12 "CI ve bağımlılık sonuçları": `--with-deps` yok, `main` ruleset'i, `zone.js` kaldırıldı; geçerli
 - 2026-12 "Skill dosyası boyut sınırları": KB sınırları, check-md, ölçüm ve backlog dosyaları, INDEX; geçerli
-- 2026-12 "Varyant token'ları": genel > varyant > kütüphane, dolgulu varyantta durum dolgudan türer, ara katman yok; geçerli
+- 2026-12 "Varyant token'ları": genel > varyant > kütüphane, dolguda durum dolgudan türer; güncellendi (2026-12 "Renk token'ları iki eksende")
 - 2026-12 "Ölçüme bağlı skip yok": ölçülmüş davranış ölçülemedi diye skip edilmez, test düşer; motor koşullu skip serbest; güncellendi (2026-12 "Orta tık testleri Linux'ta")
-- 2026-12 "TypeScript tema preset": `@arn-ng/ui/theme`, `@layer arn.preset`, head sonunda tek `<style>`, nonce, denetim, döngü ve düşen token; geçerli
+- 2026-12 "TypeScript tema preset": `@arn-ng/ui/theme`, `@layer arn.preset`, head sonunda tek `<style>`, nonce, denetim, döngü; güncellendi (2026-12 "Renk token'ları iki eksende")
 - 2026-12 "Overlay container z-index": `--arn-z-overlay` (1000), katmansız `:where()` kuralı, top layer yok; geçerli
 - 2026-12 "Orta tık testleri Linux'ta": PR #34 CI'ında Linux'ta üç motorda geçti; geçerli
 - 2026-12 "Renk karışımı oklab": bütün `color-mix()` `in oklab`, `in oklch` Stylelint'te yasak, fark yalnız destructive'de; geçerli
-- 2026-12 "Durum renkleri": `--arn-success` / `-warning` / `-info`, beyaz foreground, yalnız badge varyantı, koyu %60 kalıbı; geçerli
+- 2026-12 "Durum renkleri": `--arn-success` / `-warning` / `-info`, beyaz foreground, yalnız badge, koyu %60 kalıbı; güncellendi (2026-12 "Severity ve variant")
+- 2026-12 "Severity ve variant": button ve badge'de renk ve stil ayrı girdi, varsayılan `primary` + `solid`, takma ad yok; geçerli
+- 2026-12 "Renk token'ları iki eksende": severity ve variant token'ları, `-color`, `--_arn-*` iç değişkenleri; geçerli
+- 2026-12 "Sınıf girdisi yok": `styleClass` / `customClass` yok, host class'ı; overlay parçasında `panelClass`; geçerli

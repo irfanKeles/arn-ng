@@ -556,7 +556,7 @@ describe('ArnField', () => {
       const { host, root } = await render(
         `<button class="before">Before</button>
          <arn-field [invalid]="true"><label arnFieldLabel>Code</label>
-           <arn-input-group><input arnInput /><button arnButton variant="ghost" class="inside">Go</button></arn-input-group>
+           <arn-input-group><input arnInput /><button arnButton severity="secondary" variant="ghost" class="inside">Go</button></arn-input-group>
            @for (message of messages(); track message) { <p arnFieldError><em>{{ message }}</em></p> }
            <p arnFieldHint><a href="#help" class="help">Help</a></p></arn-field>
          <button class="after">After</button>`,
@@ -807,7 +807,7 @@ describe('ArnField', () => {
              <arn-field [invalid]="true"><label arnFieldLabel>Email</label><input arnInput type="email" required />
                <p arnFieldError>Enter an email address.</p></arn-field>
              <arn-field><label arnFieldLabel>Amount</label>
-               <arn-input-group><input arnInput /><span>TRY</span><button arnButton variant="ghost" aria-label="Clear">×</button></arn-input-group>
+               <arn-input-group><input arnInput /><span>TRY</span><button arnButton severity="secondary" variant="ghost" aria-label="Clear">×</button></arn-input-group>
                <p arnFieldHint>In lira.</p></arn-field>
              <arn-field><label arnFieldLabel>Disabled</label><input arnInput disabled /></arn-field>
              <arn-field><label arnFieldLabel>Notes</label><textarea arnInput></textarea></arn-field>

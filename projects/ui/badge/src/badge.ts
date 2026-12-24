@@ -14,7 +14,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { ɵdevWarn, ɵdisabledLink, ɵinjectArnDefault } from '@arn-ng/ui/core';
-import type { ArnBadgeVariant } from './badge.types';
+import type { ArnBadgeVariant, ArnSeverity } from './badge.types';
 
 /** The default `max`: a larger count shows as "99+". */
 const DEFAULT_MAX = 99;
@@ -35,7 +35,7 @@ const isWholeNumber = (value: number, min: number): boolean =>
  * assistive technology: put the count in the button's name.
  *
  * @example
- * <arn-badge variant="secondary">New</arn-badge>
+ * <arn-badge severity="success" variant="soft">Paid</arn-badge>
  * <arn-badge [count]="unread()" />
  * <arn-badge dot label="Online" />
  * <a arnBadge href="/changelog">v2</a>
@@ -51,6 +51,7 @@ const isWholeNumber = (value: number, min: number): boolean =>
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'arn-badge',
+    '[attr.data-severity]': 'resolvedSeverity()',
     '[attr.data-variant]': 'resolvedVariant()',
     '[attr.data-dot]': 'mode() === "dot" ? "" : null',
     '[attr.data-count]': 'mode() === "count" ? "" : null',
@@ -69,9 +70,15 @@ export class ArnBadge {
   /** On the corner of an `ArnButton`: the button's name carries the count. */
   private readonly corner = this.host.hasAttribute('arnButtonBadge');
 
-  /** The look of the badge. Not given: `defaults.badge.variant` of the config, else `default`. */
+  /**
+   * The color, by meaning. Not given: `defaults.badge.severity` of the config, else `primary`.
+   */
+  readonly severity = input<ArnSeverity>();
+
+  /** How the color is painted. Not given: `defaults.badge.variant` of the config, else `solid`. */
   readonly variant = input<ArnBadgeVariant>();
 
+  protected readonly resolvedSeverity = ɵinjectArnDefault('badge', 'severity', this.severity);
   protected readonly resolvedVariant = ɵinjectArnDefault('badge', 'variant', this.variant);
 
   /**

@@ -1,6 +1,8 @@
-import type { ArnBadgeVariant, ArnButtonVariant, ArnSize } from '@arn-ng/ui/core';
+import type { ArnSeverity, ArnSize } from '@arn-ng/ui/core';
 import type {
+  BADGE_SEVERITY_PROPS,
   BADGE_VARIANT_PROPS,
+  BUTTON_SEVERITY_PROPS,
   BUTTON_VARIANT_PROPS,
   CHECKBOX,
   CONTROL_PROPS,
@@ -38,20 +40,40 @@ export type ArnPresetControl = {
   readonly [K in keyof typeof CONTROL_PROPS]?: Readonly<Partial<Record<ArnSize, string>>>;
 };
 
-/** The colors of one button variant: `--arn-button-<variant>-<property>`. */
-export type ArnPresetButtonVariant = Props<typeof BUTTON_VARIANT_PROPS>;
+/**
+ * One button severity: `--arn-button-<severity>-<property>`. `color` paints outline, ghost and link
+ * (and solid, without a `bg`); `bg`, `fg`, `bgHover` and `bgActive` are the solid button.
+ */
+export type ArnPresetButtonSeverity = Props<typeof BUTTON_SEVERITY_PROPS>;
 
-/** Colors only under a variant; `radius` is the one token outside a variant. */
-export type ArnPresetButton = Readonly<
-  Partial<Record<ArnButtonVariant, ArnPresetButtonVariant>>
-> & {
+/** The outline button, in every severity: `--arn-button-outline-<property>`. */
+export type ArnPresetButtonOutline = Props<(typeof BUTTON_VARIANT_PROPS)['outline']>;
+
+/** The ghost button, in every severity: `--arn-button-ghost-<property>`. */
+export type ArnPresetButtonGhost = Props<(typeof BUTTON_VARIANT_PROPS)['ghost']>;
+
+/** Colors only under a severity or a variant; `radius` is the one token outside them. */
+export type ArnPresetButton = Readonly<Partial<Record<ArnSeverity, ArnPresetButtonSeverity>>> & {
+  readonly outline?: ArnPresetButtonOutline;
+  readonly ghost?: ArnPresetButtonGhost;
   readonly radius?: string;
 };
 
-/** The colors of one badge variant: `--arn-badge-<variant>-<property>`. */
-export type ArnPresetBadgeVariant = Props<typeof BADGE_VARIANT_PROPS>;
+/**
+ * One badge severity: `--arn-badge-<severity>-<property>`. `color` paints soft and outline (and
+ * solid, without a `bg`); `bg`, `fg` and `bgHover` are the solid badge.
+ */
+export type ArnPresetBadgeSeverity = Props<typeof BADGE_SEVERITY_PROPS>;
 
-export type ArnPresetBadge = Readonly<Partial<Record<ArnBadgeVariant, ArnPresetBadgeVariant>>> & {
+/** The outline badge, in every severity: `--arn-badge-outline-<property>`. */
+export type ArnPresetBadgeOutline = Props<(typeof BADGE_VARIANT_PROPS)['outline']>;
+
+/** The soft badge, in every severity: `--arn-badge-soft-border-color`. */
+export type ArnPresetBadgeSoft = Props<(typeof BADGE_VARIANT_PROPS)['soft']>;
+
+export type ArnPresetBadge = Readonly<Partial<Record<ArnSeverity, ArnPresetBadgeSeverity>>> & {
+  readonly outline?: ArnPresetBadgeOutline;
+  readonly soft?: ArnPresetBadgeSoft;
   readonly radius?: string;
 };
 

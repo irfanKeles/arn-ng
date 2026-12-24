@@ -1,12 +1,14 @@
 <!-- Only the secondary buttons inside .brand-secondary change -->
 <div class="button-row brand-secondary">
-  <button arnButton type="button">Default</button>
-  <button arnButton type="button" variant="secondary">Secondary</button>
-  <button arnButton type="button" variant="outline">Outline</button>
+  <button arnButton type="button">Primary</button>
+  <button arnButton type="button" severity="secondary">Secondary</button>
+  <button arnButton type="button" severity="secondary" variant="outline">Outline</button>
 </div>
 
-<!-- One button: hover and press follow its fill -->
+<!-- One class with one color: every variant is painted with it -->
 <div class="button-row">
-  <button arnButton type="button" class="brand-button">Brand</button>
-  <button arnButton type="button">Default</button>
+  <button arnButton type="button" class="brand">Brand</button>
+  <button arnButton type="button" class="brand" variant="outline">Brand outline</button>
+  <button arnButton type="button" class="brand" variant="ghost">Brand ghost</button>
+  <button arnButton type="button">Primary</button>
 </div>

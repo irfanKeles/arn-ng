@@ -48,7 +48,7 @@ const ARN_SECTION_DIRECTIONALITY = new InjectionToken<SignalDirectionality>(
  * @example
  * <div arnConfig size="sm" density="compact">…</div>
  * <div arnConfig direction="rtl">…</div>
- * <div arnConfig [defaults]="{ button: { variant: 'outline' } }">…</div>
+ * <div arnConfig [defaults]="{ button: { severity: 'secondary', variant: 'outline' } }">…</div>
  */
 @Directive({
   selector: '[arnConfig]',

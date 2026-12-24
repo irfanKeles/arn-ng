@@ -333,7 +333,7 @@ describe('ArnInputGroup', () => {
           `<div data-density="${density}">
              <arn-input-group size="xs">
                <input arnInput aria-label="Search" />
-               <button arnButton variant="ghost" size="xs" iconOnly type="button" aria-label="Clear">${ICON}</button>
+               <button arnButton severity="secondary" variant="ghost" size="xs" iconOnly type="button" aria-label="Clear">${ICON}</button>
              </arn-input-group>
            </div>`,
         );
@@ -352,15 +352,15 @@ describe('ArnInputGroup', () => {
       const { root } = await render(
         `<arn-input-group size="xs" class="xs">
            <input arnInput aria-label="Search" />
-           <button arnButton variant="ghost" size="xs" iconOnly type="button" aria-label="Ghost">${ICON}</button>
-           <button arnButton variant="outline" size="xs" iconOnly type="button" aria-label="Outline">${ICON}</button>
-           <button arnButton variant="secondary" size="xs" iconOnly type="button" aria-label="Secondary">${ICON}</button>
+           <button arnButton severity="secondary" variant="ghost" size="xs" iconOnly type="button" aria-label="Ghost">${ICON}</button>
+           <button arnButton severity="secondary" variant="outline" size="xs" iconOnly type="button" aria-label="Outline">${ICON}</button>
+           <button arnButton severity="secondary" size="xs" iconOnly type="button" aria-label="Secondary">${ICON}</button>
          </arn-input-group>
          <arn-input-group size="sm" class="sm">
            <input arnInput aria-label="Search" />
-           <button arnButton variant="ghost" size="xs" iconOnly type="button" aria-label="Ghost">${ICON}</button>
+           <button arnButton severity="secondary" variant="ghost" size="xs" iconOnly type="button" aria-label="Ghost">${ICON}</button>
          </arn-input-group>
-         <button arnButton variant="ghost" size="xs" iconOnly type="button" aria-label="Alone" class="alone">${ICON}</button>`,
+         <button arnButton severity="secondary" variant="ghost" size="xs" iconOnly type="button" aria-label="Alone" class="alone">${ICON}</button>`,
       );
       const clip = (button: Element): string => getComputedStyle(button).backgroundClip;
 
@@ -707,7 +707,7 @@ describe('ArnInputGroup', () => {
   // An action button at the group's edge: the gap on both sides of it
   describe('an action button at the edge', () => {
     const button = (label: string, style = ''): string =>
-      `<button arnButton variant="ghost" size="xs" iconOnly type="button" aria-label="${label}" ${style}>${ICON}</button>`;
+      `<button arnButton severity="secondary" variant="ghost" size="xs" iconOnly type="button" aria-label="${label}" ${style}>${ICON}</button>`;
 
     /** The space before and after `element` in the reading direction, from its neighbours (or the inner edge). */
     function spaces(
@@ -895,7 +895,7 @@ describe('ArnInputGroup', () => {
         ${ICON}
         <input arnInput aria-label="Password" type="password" />
         <span class="addon">TRY</span>
-        <button arnButton variant="ghost" size="xs" iconOnly type="button" aria-label="Show">${ICON}</button>
+        <button arnButton severity="secondary" variant="ghost" size="xs" iconOnly type="button" aria-label="Show">${ICON}</button>
       </arn-input-group>`;
 
     function expectRing(root: HTMLElement, on: boolean): void {
@@ -1021,7 +1021,7 @@ describe('ArnInputGroup', () => {
 
     for (const dir of ['ltr', 'rtl'] as const) {
       it(`a click on the group's own padding or gap after the input puts the caret at the end; before it, not (${dir})`, async () => {
-        const end = `<button arnButton variant="ghost" size="xs" iconOnly type="button" aria-label="Clear">${ICON}</button>`;
+        const end = `<button arnButton severity="secondary" variant="ghost" size="xs" iconOnly type="button" aria-label="Clear">${ICON}</button>`;
         // An input with dir="ltr" in an RTL page: the side still comes from the group
         const inputDir = dir === 'rtl' ? 'dir="ltr"' : '';
         const cases = [
@@ -1316,18 +1316,18 @@ describe('ArnInputGroup', () => {
       const { root } = await render(
         `<arn-input-group class="off">
            <input arnInput disabled aria-label="A" />
-           <button arnButton variant="ghost" size="xs" iconOnly type="button" aria-label="Clear" disabled>${ICON}</button>
+           <button arnButton severity="secondary" variant="ghost" size="xs" iconOnly type="button" aria-label="Clear" disabled>${ICON}</button>
          </arn-input-group>
          <fieldset disabled>
            <legend>Locked</legend>
            <arn-input-group class="in-fieldset">
              <input arnInput aria-label="B" />
-             <button arnButton variant="ghost" size="xs" iconOnly type="button" aria-label="Clear">${ICON}</button>
+             <button arnButton severity="secondary" variant="ghost" size="xs" iconOnly type="button" aria-label="Clear">${ICON}</button>
            </arn-input-group>
          </fieldset>
          <arn-input-group class="on">
            <input arnInput aria-label="C" />
-           <button arnButton variant="ghost" size="xs" iconOnly type="button" aria-label="Clear" disabled>${ICON}</button>
+           <button arnButton severity="secondary" variant="ghost" size="xs" iconOnly type="button" aria-label="Clear" disabled>${ICON}</button>
          </arn-input-group>`,
       );
 
@@ -1355,7 +1355,7 @@ describe('ArnInputGroup', () => {
         `<arn-input-group>
            <input arnInput aria-label="A" />
            <span class="addon">TRY</span>
-           <button arnButton variant="ghost" size="xs" iconOnly type="button" aria-label="Clear" class="arn">${ICON}</button>
+           <button arnButton severity="secondary" variant="ghost" size="xs" iconOnly type="button" aria-label="Clear" class="arn">${ICON}</button>
            <button type="button" class="plain">Go</button>
            <a href="#x" class="link">Help</a>
          </arn-input-group>`,
@@ -1838,7 +1838,7 @@ describe('ArnInputGroup', () => {
              <label for="p">Password</label>
              <arn-input-group>
                <input arnInput id="p" type="password" />
-               <button arnButton variant="ghost" size="xs" iconOnly type="button" aria-label="Show password">${ICON}</button>
+               <button arnButton severity="secondary" variant="ghost" size="xs" iconOnly type="button" aria-label="Show password">${ICON}</button>
              </arn-input-group>
              <label for="r">Read-only</label>
              <arn-input-group><input arnInput id="r" readonly value="1250" aria-describedby="r-cur" /><span id="r-cur">TRY</span></arn-input-group>

@@ -1,11 +1,5 @@
-import type {
-  ArnBadgeVariant,
-  ArnButtonVariant,
-  ArnComponentDefaults,
-  ArnConfig,
-  ArnDeepPartial,
-  ArnSize,
-} from './config.types';
+import type { ArnBadgeVariant, ArnButtonVariant, ArnSeverity } from '../look.types';
+import type { ArnComponentDefaults, ArnConfig, ArnDeepPartial, ArnSize } from './config.types';
 import { devWarn } from './dev-mode';
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -61,30 +55,26 @@ const formErrorTrigger = oneOf(['touched', 'dirty']);
 
 const size = members<ArnSize>({ xs: true, sm: true, md: true, lg: true, xl: true });
 
+const severity = members<ArnSeverity>({
+  primary: true,
+  secondary: true,
+  success: true,
+  info: true,
+  warning: true,
+  destructive: true,
+});
+
 // Thanks to `satisfies`, adding a component or a field to ArnComponentDefaults without adding it
 // here fails the build.
 const defaultValidators = {
   button: {
     size,
-    variant: members<ArnButtonVariant>({
-      default: true,
-      secondary: true,
-      destructive: true,
-      outline: true,
-      ghost: true,
-      link: true,
-    }),
+    severity,
+    variant: members<ArnButtonVariant>({ solid: true, outline: true, ghost: true, link: true }),
   },
   badge: {
-    variant: members<ArnBadgeVariant>({
-      default: true,
-      secondary: true,
-      destructive: true,
-      success: true,
-      warning: true,
-      info: true,
-      outline: true,
-    }),
+    severity,
+    variant: members<ArnBadgeVariant>({ solid: true, soft: true, outline: true }),
   },
   input: { size },
 } satisfies {
