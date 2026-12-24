@@ -113,7 +113,7 @@ Yok.
 | Üst overlay z-index'i açılıştan sonra değişir | İç içe yükseltme anlık değerdir |
 | `ComponentPortal` içerik `viewContainerRef`'siz | `ApplicationRef`'e bağlanır; DI yine `config.injector`'dan |
 | Tüketici `overlay-prebuilt.css` ekliyor | Onun katmansız `.cdk-overlay-container` (0,1,0) kuralı kazanır, `--arn-z-overlay` etkisiz (`overlay.page.spec.ts`) |
-| Tüketici Material 21+ ya da başka bir CDK overlay'ini CDK varsayılanıyla kullanıyor | O overlay'ler top layer'da kalır ve `--arn-z-*` sırasından bağımsız olarak bizimkilerin üstünde görünür (CDK varsayılanından çıkarım; Material ile denenmedi) |
+| Tüketici Material 21+ ya da başka bir CDK overlay'ini CDK varsayılanıyla kullanıyor | O overlay'ler top layer'da kalır ve `--arn-z-*` sırasından bağımsız olarak bizimkilerin üstünde görünür. Ölçüldü (Material 22.3.5, üç motor): `MatDialog` içinden açılan arn paneli altta kalır, fareyle tıklanmaz ([not](../backlog-notes.md#not-material-dialog-içinde-arn-overlay)) |
 
 ## 8. Testler
 

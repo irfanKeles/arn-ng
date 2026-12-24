@@ -34,7 +34,7 @@ Giriş tipi `ArnDirection` = `'ltr' | 'rtl' | 'auto'`. Çıkış (`injectArnConf
 | Parça | Görev |
 |---|---|
 | `ambientDirection(dir)` | Bir `Directionality`'yi signal'e çevirir. `valueSignal` varsa onu döner (CDK 22'nin `Directionality` ve `Dir`'i ile bizim nesnelerimiz taşır); yoksa `change` her yaydığında `dir.value`'yu yeniden okuyan `computed` (CDK 19 için yazılmış yedek yol). Abonelik `DestroyRef` ile temizlenir |
-| `SignalDirectionality` | CDK'nın beklediği biçim: `value` (getter), `change` (`EventEmitter`), `valueSignal`. `sync()` son görülenden farklıysa yayar; ilk çağrı yalnız kaydeder |
+| `SignalDirectionality` | `implements Directionality`: `value` (getter), `change` (`EventEmitter`), `valueSignal` (`WritableSignal`, yazma yok sayılır; §7). `sync()` son görülenden farklıysa yayar; ilk çağrı yalnız kaydeder |
 | `ArnRootDirectionality` | `provideArn` ile kök `Directionality`'nin yerine geçer: `explicit(kök direction) ?? belge yönü`. Belge yönünü, özel token altında `useClass: Directionality` ile kurulan CDK örneğinden alır (CDK'nın kendi okuma mantığı; CDK 22.2'de önce `<body dir>`, yoksa `<html dir>`, `auto` değeri `navigator.language`'a göre çözülür). `ARN_ROOT_OVERRIDES`'a bağlıdır, scope'a değil (döngü yok) |
 | `[arnConfig]` sağlayıcıları | `ARN_CONFIG_SCOPE` (üst scope + `direction: ambientDirection(üst Directionality)`), `ARN_SECTION_DIRECTIONALITY` (`createSectionDirectionality`), `Directionality` → `useExisting` |
 
@@ -73,6 +73,7 @@ Yok.
 ## 7. Kısıtlar ve kararlar
 
 - **`hostDirectives: [Dir]` reddedildi:** `Dir` bulunduğu her elemanda `Directionality`'yi ezer ve değer verilmediğinde `'ltr'` der; RTL sayfadaki `<div arnConfig size="sm">` altını LTR sanardı. Input'u da `effect()` olmadan beslenemez.
+- **`valueSignal`'e yazma yok sayılır:** tip CDK'nınki gibi `WritableSignal`'dır (`asReadonly()` isteyen Aria listbox gibi kod çalışır), ama `set` / `update` değeri değiştirmez, geliştirmede uyarır. Yön yalnız config'ten gelir (decisions 2026-12 "Directionality valueSignal").
 - **`valueSignal`:** CDK 22.2'de `Directionality` ve `Dir` `valueSignal` taşır; kendi nesnelerimiz de sağlar. `ambientDirection`'daki `change` yedeği CDK 19 için yazıldı; peer `^22.0.0` ile CDK nesnelerinde devreye girmez (kaldırılması ayrı kod işi).
 - **`rxjs-interop` yok:** elle abonelik + `DestroyRef.onDestroy`. İlk gerekçe (19'da developer preview) artık geçerli değil: Angular 22'de `takeUntilDestroyed` `@publicApi 19.0`, `ToSignalOptions` `@publicApi 20.0` (`toSignal`'in kendi etiketi `.d.ts`'te yok). Örüntü kalır ([../rules/angular.md](../rules/angular.md)).
 - **`scale`, `transform: scaleX(-1)` değil:** etki aynı; bileşenin kendi `transform`'unu (açılınca dönen chevron) ezmez. Token (`--arn-mirror`) reddedildi: her RTL elemana özellik yazan evrensel kural ister, tüketiciye yine CSS yazdırır.
@@ -92,11 +93,13 @@ Yok.
 | Spec | Kapsam |
 |---|---|
 | `config.direction.spec.ts` (+ `.spec.host.html`) | `auto` → belge (provideArn'lı ve provideArn'sız), açık `auto` üstü izler, CDK `Dir` altında; host `dir` yazımı / kaldırma, statik `dir` korunur; `rtl > ltr > verilmemiş` iç içe; config değeri ile `inject(Directionality).value` her düğümde eşit; `change` yayımı (değişim başına bir kez, kendi yönü olan bölüm yaymaz); kök `provideArn` / `setDirection` / `auto`'ya dönüş; locale zinciri; axe |
+| `config.direction.spec.ts` "valueSignal" | `provideArn` ve `[arnConfig]`: `asReadonly()` yön değişimini izler, `set` yok sayılır ve uyarır; uygulama kapanınca `change` tamamlanır |
+| `direction.spec.ts` | `SignalDirectionality`: CDK tipine atanabilirlik (derleme), yazılabilir signal API'si, kaynağı izleme, yok sayılan yazma |
 | `config.service.spec.ts` | `auto` → `<html dir>`; kök `Directionality` `setDirection`'ı izler ve yayar; `provideArn`'sız uyarı; `lang` yazılmaz |
 | `testing/theme.spec.ts` | `.arn-rtl-mirror`: RTL'de `scale` `-1 1`, LTR'de ve `rtl` içindeki `ltr`'de `none`, sınıfsız eleman, `transform` korunur |
 | `config.types.spec.ts` | Çözülmüş yöne `'auto'` atanamaz |
 
-Boşluklar: SSR'da çalıştırma yok. Spec'ler CDK 22.2 ile koşar; CDK nesnelerinin `valueSignal` yolu için ayrı bir test yok. Gerçek CDK overlay ile sınama: `overlay.inherit.spec.ts`, `overlay.presets.spec.ts` ([overlay.md](overlay.md)).
+Boşluklar: SSR'da çalıştırma yok. Spec'ler CDK 22.2 ile koşar; CDK nesnelerinin `valueSignal` yolu için ayrı bir test yok. Gerçek Aria listbox yalnız lab'da denendi (2026-12-24, üç motor, iki kapsam, yön değişimi); repo'da `@angular/aria` yok. Gerçek CDK overlay ile sınama: `overlay.inherit.spec.ts`, `overlay.presets.spec.ts` ([overlay.md](overlay.md)).
 
 ## 9. Bağlantılar
 

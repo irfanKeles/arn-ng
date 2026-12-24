@@ -1,6 +1,16 @@
 import type { Directionality } from '@angular/cdk/bidi';
-import { computed, DestroyRef, EventEmitter, inject, signal, type Signal } from '@angular/core';
+import {
+  computed,
+  DestroyRef,
+  EventEmitter,
+  inject,
+  linkedSignal,
+  signal,
+  type Signal,
+  type WritableSignal,
+} from '@angular/core';
 import type { ArnDirection, ArnResolvedConfig } from './config.types';
+import { devWarn } from './dev-mode';
 
 /** A direction with `auto` resolved. */
 export type ResolvedDirection = ArnResolvedConfig['direction'];
@@ -39,15 +49,18 @@ export function ambientDirection(directionality: Directionality): Signal<Resolve
 }
 
 /**
- * The shape CDK expects from a `Directionality` (`value`, `change`, and `valueSignal` from CDK 20
- * on), driven by a signal. `sync()` emits `change` when the value differs from the last one seen;
- * the first call only records the value.
+ * A `Directionality` driven by a signal; `implements` keeps it assignable to CDK's type. `sync()`
+ * emits `change` when the value differs from the last one seen; the first call only records the
+ * value.
  */
-export class SignalDirectionality {
+export class SignalDirectionality implements Directionality {
   readonly change = new EventEmitter<ResolvedDirection>();
+  readonly valueSignal: WritableSignal<ResolvedDirection>;
   private seen: ResolvedDirection | undefined;
 
-  constructor(readonly valueSignal: Signal<ResolvedDirection>) {}
+  constructor(direction: Signal<ResolvedDirection>) {
+    this.valueSignal = followOnly(direction);
+  }
 
   get value(): ResolvedDirection {
     return this.valueSignal();
@@ -63,6 +76,28 @@ export class SignalDirectionality {
       this.change.emit(next);
     }
   }
+
+  // A field: Angular rejects a lifecycle method on a class without a decorator (NG2007)
+  readonly ngOnDestroy = (): void => {
+    this.change.complete();
+  };
+}
+
+/**
+ * `source` with the writable signal API that CDK declares for `valueSignal` (CDK-based code calls
+ * `asReadonly()` on it). Writes are ignored, with a warning in development: the direction comes
+ * from the config only, and a written value would disagree with `injectArnConfig().direction` and
+ * the `dir` attribute, then vanish at the next config change.
+ */
+function followOnly(source: Signal<ResolvedDirection>): WritableSignal<ResolvedDirection> {
+  const ignoreWrite = (): void => {
+    devWarn(
+      'Directionality.valueSignal is read-only here, the write is ignored. Set the direction ' +
+        'with [arnConfig], provideArn() or ArnConfigService.setDirection().',
+    );
+  };
+
+  return Object.assign(linkedSignal(source), { set: ignoreWrite, update: ignoreWrite });
 }
 
 /**
@@ -80,7 +115,7 @@ export function createSectionDirectionality(
 
   inject(DestroyRef).onDestroy(() => {
     subscription.unsubscribe();
-    section.change.complete();
+    section.ngOnDestroy();
   });
 
   return section;

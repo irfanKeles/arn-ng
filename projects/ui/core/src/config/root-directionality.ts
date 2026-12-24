@@ -1,5 +1,5 @@
 import { Directionality } from '@angular/cdk/bidi';
-import { computed, inject, Injectable, InjectionToken, type OnDestroy } from '@angular/core';
+import { computed, inject, Injectable, InjectionToken } from '@angular/core';
 import { ARN_ROOT_OVERRIDES } from './config.scope';
 import { explicitDirection, SignalDirectionality } from './direction';
 
@@ -14,17 +14,13 @@ export const ARN_DOCUMENT_DIRECTIONALITY = new InjectionToken<Directionality>(
  * `ArnConfigService` at runtime, so CDK-based parts (overlays etc.) see the change too.
  */
 @Injectable()
-export class ArnRootDirectionality extends SignalDirectionality implements OnDestroy {
+export class ArnRootDirectionality extends SignalDirectionality {
   constructor() {
     const overrides = inject(ARN_ROOT_OVERRIDES);
     const documentDirectionality = inject(ARN_DOCUMENT_DIRECTIONALITY);
 
     super(computed(() => explicitDirection(overrides().direction) ?? documentDirectionality.value));
     this.sync();
-  }
-
-  ngOnDestroy(): void {
-    this.change.complete();
   }
 }
 

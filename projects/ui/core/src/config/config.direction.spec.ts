@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { expectNoA11yViolations } from '../../../testing/a11y';
+import { captureWarnings } from '../../../testing/console';
 import { resetDocument } from '../../../testing/document';
 import { ArnConfigDirective } from './config.directive';
 import { ArnConfigService } from './config.service';
@@ -305,6 +306,51 @@ describe('ArnConfigDirective: direction and locale', () => {
       expect(root.hasAttribute('dir')).toBe(false);
       expect(directionOf(host.rootProbe())).toEqual(['ltr', 'ltr']);
       expect(directionOf(host.leafProbe())).toEqual(['ltr', 'ltr']);
+    });
+  });
+
+  describe('valueSignal, as CDK-based code uses it', () => {
+    it('provideArn: a read-only view follows setDirection; a write is ignored', () => {
+      setup({});
+      const { valueSignal } = host.rootProbe().directionality;
+      const readonly = valueSignal.asReadonly();
+
+      const warnings = captureWarnings(() => {
+        valueSignal.set('rtl');
+      });
+      expect(warnings.length).toBe(1);
+      expect(readonly()).toBe('ltr');
+      expect(directionOf(host.leafProbe())).toEqual(['ltr', 'ltr']);
+
+      TestBed.inject(ArnConfigService).setDirection('rtl');
+      expect(readonly()).toBe('rtl');
+    });
+
+    it('provideArn: change completes when the application is destroyed', () => {
+      setup({});
+      let completed = false;
+      host.rootProbe().directionality.change.subscribe({ complete: () => (completed = true) });
+
+      TestBed.resetTestingModule();
+
+      expect(completed).toBe(true);
+    });
+
+    it('[arnConfig]: a read-only view follows the section; a write is ignored', () => {
+      setup({});
+      const { valueSignal } = host.outerProbe().directionality;
+      const readonly = valueSignal.asReadonly();
+
+      const warnings = captureWarnings(() => {
+        valueSignal.set('rtl');
+      });
+      expect(warnings.length).toBe(1);
+      expect(readonly()).toBe('ltr');
+      expect(directionOf(host.leafProbe())).toEqual(['ltr', 'ltr']);
+
+      host.outerDirection.set('rtl');
+      fixture.detectChanges();
+      expect(readonly()).toBe('rtl');
     });
   });
 
