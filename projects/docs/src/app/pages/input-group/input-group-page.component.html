@@ -27,6 +27,20 @@
   </docs-example>
 </docs-section>
 
+<docs-section sectionId="variants" heading="Variants">
+  <p>
+    <code>variant</code> is <code>outline</code> (the default) or <code>filled</code>, as on the
+    <a routerLink="/input" fragment="variants">input</a>. The group draws the field, so its variant
+    decides the look; the <code>variant</code> of the input inside has no effect. Without it the
+    group follows <code>defaults.input.variant</code> of the configuration. A filled read-only group
+    has a dashed border.
+  </p>
+
+  <docs-example [html]="variants.html" [ts]="variants.ts" [css]="variants.css">
+    <docs-input-group-variants-example />
+  </docs-example>
+</docs-section>
+
 <docs-section sectionId="icons" heading="Icons">
   <p>
     An <code>&lt;svg&gt;</code> directly in the group is sized by the group and takes the muted text
@@ -138,7 +152,8 @@
     Both are native attributes of the input, also through a disabled <code>&lt;fieldset&gt;</code>.
     A disabled group is half opaque and shows the not-allowed cursor; the group does not disable its
     buttons, so disable them yourself. They are not faded a second time. A read-only group takes the
-    <code>--arn-muted</code> fill, and its text addon <code>--arn-foreground</code>.
+    <code>--arn-muted</code> fill, and its text addon <code>--arn-foreground</code>; a filled one
+    has a dashed border too.
   </p>
 
   <docs-example [html]="states.html" [ts]="states.ts" [css]="states.css">

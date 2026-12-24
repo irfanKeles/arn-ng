@@ -12,6 +12,13 @@ export const INPUT_INPUTS: readonly DocsApiInput[] = [
     description:
       'Height, padding and font size. Not given, it comes from defaults.input.size of the configuration, else the size configuration, md by default. Not size: that is the native attribute of <input> (its width in characters), and it keeps working.',
   },
+  {
+    name: 'variant',
+    type: "'outline' | 'filled'",
+    default: 'undefined',
+    description:
+      "A border only, or a neutral fill too. Not given, it comes from defaults.input.variant of the configuration, else 'outline'. Inside an input group the group's variant decides the look.",
+  },
 ];
 
 /** The native attributes the page points out: the element handles them, the component does not. */
@@ -43,7 +50,12 @@ export const INPUT_NATIVE_ATTRIBUTES: DocsTableView = {
     },
     {
       name: 'readonly',
-      cells: [{ text: 'The --arn-muted fill; the value can be selected and copied.', code: false }],
+      cells: [
+        {
+          text: 'The --arn-muted fill (filled: a dashed border too); the value can be selected and copied.',
+          code: false,
+        },
+      ],
     },
     {
       name: 'aria-invalid',
@@ -62,7 +74,7 @@ export const INPUT_NATIVE_ATTRIBUTES: DocsTableView = {
       name: 'placeholder',
       cells: [
         {
-          text: 'An example of the value, in --arn-muted-foreground. Not a replacement for the label.',
+          text: 'An example of the value, in --arn-muted-foreground (darker on a filled or read-only field). Not a replacement for the label.',
           code: false,
         },
       ],
@@ -106,7 +118,13 @@ export const INPUT_COLOR_TOKENS: readonly DocsApiToken[] = [
   {
     name: '--arn-input-bg',
     default: 'transparent',
-    description: 'The fill. Read-only: --arn-muted.',
+    description:
+      'The fill, in every variant and state. Without it, read-only: --arn-muted; filled: --arn-input-filled-bg.',
+  },
+  {
+    name: '--arn-input-filled-bg',
+    default: 'var(--arn-muted)',
+    description: 'The fill of the filled variant, read-only included. An input group reads it too.',
   },
   {
     name: '--arn-input-fg',
@@ -127,7 +145,8 @@ export const INPUT_COLOR_TOKENS: readonly DocsApiToken[] = [
   {
     name: '--arn-input-placeholder-color',
     default: 'var(--arn-muted-foreground)',
-    description: 'The placeholder text.',
+    description:
+      'The placeholder text. On a filled or read-only field: color-mix(in oklab, var(--arn-muted-foreground) 90%, var(--arn-foreground)), at least 4.5:1 on the fill.',
   },
   {
     name: '--arn-input-ring-color',

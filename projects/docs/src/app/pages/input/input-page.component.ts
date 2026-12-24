@@ -27,6 +27,10 @@ import { InputTypesExampleComponent } from './examples/types.example';
 import typesCss from './examples/types.example.css?source' with { loader: 'text' };
 import typesHtml from './examples/types.example.html?source' with { loader: 'text' };
 import typesTs from './examples/types.example.ts?source' with { loader: 'text' };
+import { InputVariantsExampleComponent } from './examples/variants.example';
+import variantsCss from './examples/variants.example.css?source' with { loader: 'text' };
+import variantsHtml from './examples/variants.example.html?source' with { loader: 'text' };
+import variantsTs from './examples/variants.example.ts?source' with { loader: 'text' };
 import {
   INPUT_COLOR_TOKENS,
   INPUT_INPUTS,
@@ -72,6 +76,7 @@ const OVERRIDE_CODE = `/* Every input in a dense form */
     InputSizesExampleComponent,
     InputStatesExampleComponent,
     InputTypesExampleComponent,
+    InputVariantsExampleComponent,
     RouterLink,
     TokenTableComponent,
   ],
@@ -85,6 +90,7 @@ export class InputPageComponent {
   protected readonly formsCode = FORMS_CODE;
   protected readonly overrideCode = OVERRIDE_CODE;
 
+  protected readonly variants = { html: variantsHtml, ts: variantsTs, css: variantsCss };
   protected readonly sizes = { html: sizesHtml, ts: sizesTs, css: sizesCss };
   protected readonly states = { html: statesHtml, ts: statesTs, css: statesCss };
   protected readonly types = { html: typesHtml, ts: typesTs, css: typesCss };

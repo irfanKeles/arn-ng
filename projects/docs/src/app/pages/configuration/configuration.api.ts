@@ -54,7 +54,7 @@ const FIELDS: Record<keyof ArnConfig, Omit<DocsApiInput, 'name'>> = {
     type: 'ArnComponentDefaults',
     default: '{}',
     description:
-      'The look of a component where its own input is not given: button size, severity and variant, badge severity and variant, input size (also the input group). Wins over size; see Component defaults.',
+      'The look of a component where its own input is not given: button size, severity and variant, badge severity and variant, input size and variant (also the input group). Wins over size; see Component defaults.',
   },
 };
 
@@ -91,7 +91,7 @@ export const DEFAULTS_PRECEDENCE: DocsTableView = {
     {
       name: '4. The library default',
       cells: [
-        { text: "'md', 'primary', 'solid'", code: true },
+        { text: "'md', 'primary', 'solid' (input: 'outline')", code: true },
         { text: 'size, severity, variant', code: false },
       ],
     },

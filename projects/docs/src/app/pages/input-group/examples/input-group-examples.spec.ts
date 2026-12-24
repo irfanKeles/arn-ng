@@ -18,6 +18,7 @@ import passwordCss from './password.example.css?source' with { loader: 'text' };
 import { InputGroupRtlExampleComponent } from './rtl.example';
 import { InputGroupSizesExampleComponent } from './sizes.example';
 import { InputGroupStatesExampleComponent } from './states.example';
+import { InputGroupVariantsExampleComponent } from './variants.example';
 import { openExampleCode } from '../../../testing/example-card';
 
 function byId(element: Element, id: string): HTMLInputElement {
@@ -59,6 +60,7 @@ function resolve(root: Element, expression: string): string {
 
 const EXAMPLES: readonly [name: string, type: Type<unknown>][] = [
   ['basic', InputGroupBasicExampleComponent],
+  ['variants', InputGroupVariantsExampleComponent],
   ['icons', InputGroupIconsExampleComponent],
   ['addon', InputGroupAddonExampleComponent],
   ['password', InputGroupPasswordExampleComponent],
@@ -86,6 +88,23 @@ describe('Input group examples', () => {
       expect(icon.getBoundingClientRect().right).toBeLessThanOrEqual(
         input.getBoundingClientRect().left,
       );
+    });
+  });
+
+  describe('variants', () => {
+    it('shows an outline group, a filled one and a filled read-only one, which is dashed', async () => {
+      const { element } = await renderExample(InputGroupVariantsExampleComponent);
+
+      expect(
+        groups(element).map((group) => [
+          group.getAttribute('data-variant'),
+          getComputedStyle(group).borderTopStyle,
+        ]),
+      ).toEqual([
+        ['outline', 'solid'],
+        ['filled', 'solid'],
+        ['filled', 'dashed'],
+      ]);
     });
   });
 

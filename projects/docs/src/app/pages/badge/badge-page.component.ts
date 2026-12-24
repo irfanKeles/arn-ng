@@ -38,6 +38,10 @@ import { BadgeIconsExampleComponent } from './examples/icons.example';
 import iconsCss from './examples/icons.example.css?source' with { loader: 'text' };
 import iconsHtml from './examples/icons.example.html?source' with { loader: 'text' };
 import iconsTs from './examples/icons.example.ts?source' with { loader: 'text' };
+import { BadgeIndicatorExampleComponent } from './examples/indicator.example';
+import indicatorCss from './examples/indicator.example.css?source' with { loader: 'text' };
+import indicatorHtml from './examples/indicator.example.html?source' with { loader: 'text' };
+import indicatorTs from './examples/indicator.example.ts?source' with { loader: 'text' };
 import { BadgeLinkExampleComponent } from './examples/link.example';
 import linkCss from './examples/link.example.css?source' with { loader: 'text' };
 import linkHtml from './examples/link.example.html?source' with { loader: 'text' };
@@ -129,6 +133,7 @@ provideArnTheme({
     BadgeDisabledLinkExampleComponent,
     BadgeDotExampleComponent,
     BadgeIconsExampleComponent,
+    BadgeIndicatorExampleComponent,
     BadgeLinkExampleComponent,
     BadgeLoadingExampleComponent,
     BadgeSeverityExampleComponent,
@@ -161,6 +166,7 @@ export class BadgePageComponent {
   protected readonly variants = { html: variantsHtml, ts: variantsTs, css: variantsCss };
   protected readonly count = { html: countHtml, ts: countTs, css: countCss };
   protected readonly dot = { html: dotHtml, ts: dotTs, css: dotCss };
+  protected readonly indicator = { html: indicatorHtml, ts: indicatorTs, css: indicatorCss };
   protected readonly icons = { html: iconsHtml, ts: iconsTs, css: iconsCss };
   protected readonly loading = { html: loadingHtml, ts: loadingTs, css: loadingCss };
   protected readonly link = { html: linkHtml, ts: linkTs, css: linkCss };

@@ -12,6 +12,13 @@ export const INPUT_GROUP_INPUTS: readonly DocsApiInput[] = [
     description:
       'Height, inline padding, gap, icon and font size of the group and the input in it. Not given, it comes from defaults.input.size of the configuration (the group has no key of its own), else the size configuration, md by default. The inputSize of the input inside has no effect.',
   },
+  {
+    name: 'variant',
+    type: "'outline' | 'filled'",
+    default: 'undefined',
+    description:
+      "A border only, or a neutral fill too. Not given, it comes from defaults.input.variant of the configuration (the group has no key of its own), else 'outline'. The variant of the input inside has no effect.",
+  },
 ];
 
 /** What goes inside the group: content projection, no templates. */
@@ -29,7 +36,7 @@ export const INPUT_GROUP_CONTENT: readonly DocsApiSlot[] = [
   {
     name: 'Text addon',
     description:
-      'Any element with text (a <span>), in --arn-muted-foreground. Link it to the input with aria-describedby when it says something the label does not.',
+      'Any element with text (a <span>), in --arn-muted-foreground (darker on a fill). Link it to the input with aria-describedby when it says something the label does not.',
   },
   {
     name: 'button[arnButton]',
@@ -111,7 +118,8 @@ export const INPUT_GROUP_COLOR_TOKENS: readonly DocsApiToken[] = [
   {
     name: '--arn-input-group-bg',
     default: 'var(--arn-input-bg, transparent)',
-    description: 'The fill. Read-only: var(--arn-input-bg, var(--arn-muted)).',
+    description:
+      'The fill, in every variant and state. Without it, read-only: var(--arn-input-bg, var(--arn-muted)); filled: var(--arn-input-bg, var(--arn-input-filled-bg, var(--arn-muted))).',
   },
   {
     name: '--arn-input-group-border-color',
@@ -141,7 +149,7 @@ export const INPUT_GROUP_COLOR_TOKENS: readonly DocsApiToken[] = [
     name: '--arn-input-group-addon-color',
     default: 'var(--arn-muted-foreground)',
     description:
-      'The text addon and the icons. Read-only: var(--arn-foreground) (--arn-muted-foreground on --arn-muted is below 4.5:1 in the light theme).',
+      'The text addon and the icons. Filled: color-mix(in oklab, var(--arn-muted-foreground) 90%, var(--arn-foreground)). Read-only: var(--arn-foreground) (--arn-muted-foreground on --arn-muted is below 4.5:1 in the light theme).',
   },
 ];
 
@@ -173,7 +181,18 @@ export const INPUT_GROUP_INPUT_TOKENS: readonly DocsApiToken[] = [
   {
     name: '--arn-input-bg',
     default: 'transparent',
-    description: 'The fill. Read-only: var(--arn-muted).',
+    description: 'The fill, in every variant and state.',
+  },
+  {
+    name: '--arn-input-filled-bg',
+    default: 'var(--arn-muted)',
+    description: 'The fill of a filled group, read when no general fill is set.',
+  },
+  {
+    name: '--arn-input-placeholder-color',
+    default: 'var(--arn-muted-foreground)',
+    description:
+      'The placeholder of the input inside. On a filled or read-only group: color-mix(in oklab, var(--arn-muted-foreground) 90%, var(--arn-foreground)).',
   },
   {
     name: '--arn-input-border-color',

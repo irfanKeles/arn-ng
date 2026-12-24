@@ -91,9 +91,9 @@
 <docs-section sectionId="component-defaults" heading="Component defaults">
   <p>
     <code>defaults</code> gives a component its look where its own input is not given: the size,
-    severity and variant of the button, the severity and variant of the badge and the size of the
-    input. The input group has no key of its own: <code>defaults.input.size</code> is its default
-    too.
+    severity and variant of the button, the severity and variant of the badge, and the size and
+    variant of the input. The input group has no key of its own: <code>defaults.input</code> holds
+    its defaults too.
   </p>
 
   <docs-table [view]="defaultsPrecedence" />
@@ -120,8 +120,9 @@
 
   <p class="docs-defaults-group">
     <strong>The input group and the input inside it read the same default</strong>,
-    <code>defaults.input.size</code>, each for itself: the size of a group is not passed to its
-    input. The group draws the box, so a group with its own <code>size</code> still looks right.
+    <code>defaults.input.size</code> and <code>defaults.input.variant</code>, each for itself: the
+    size and variant of a group are not passed to its input. The group draws the box, so a group
+    with its own <code>size</code> or <code>variant</code> still looks right.
   </p>
 
   <p class="docs-defaults-reset">
@@ -137,8 +138,8 @@
     <strong>What has no default.</strong> State and accessibility inputs such as
     <code>disabled</code>, <code>loading</code>, <code>required</code> and <code>aria-*</code>
     describe one element at one moment; a default for them would hide that state from the template.
-    <code>iconOnly</code>, <code>dot</code>, <code>showZero</code> and <code>max</code> belong to
-    one use, not to the application. Round buttons come from the
+    <code>iconOnly</code>, <code>dot</code>, <code>indicator</code>, <code>showZero</code> and
+    <code>max</code> belong to one use, not to the application. Round buttons come from the
     <code>--arn-button-radius</code> token, which looks the same as the <code>round</code> input:
   </p>
 

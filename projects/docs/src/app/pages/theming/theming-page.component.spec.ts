@@ -105,6 +105,7 @@ describe('ThemingPageComponent', () => {
 
       expect(text(section)).toContain('in the arn.preset cascade layer');
       expect(text(section)).toContain('@arn-ng/ui/theme');
+      expect(text(section)).toContain('input.filled.bg');
       expect(section.querySelector('a[href="/installation#configuration"]')).not.toBeNull();
     });
 

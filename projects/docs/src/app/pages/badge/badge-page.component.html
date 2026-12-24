@@ -86,6 +86,25 @@
   </docs-example>
 </docs-section>
 
+<docs-section sectionId="indicator" heading="Indicator">
+  <p>
+    <code>indicator</code> puts a small dot before the text, in the color of the text, with a soft
+    halo around it. It works in every severity and variant and on a link, and does not change the
+    height. It is decoration, with nothing for assistive technology: the text says the state. For a
+    dot without text, use <code>dot</code>.
+  </p>
+
+  <docs-example [html]="indicator.html" [ts]="indicator.ts" [css]="indicator.css">
+    <docs-badge-indicator-example />
+  </docs-example>
+
+  <p>
+    It is ignored on a <code>dot</code> badge and with <code>count</code>. While
+    <code>loading</code>, the spinner takes its place. A start icon is drawn next to it: use one or
+    the other.
+  </p>
+</docs-section>
+
 <docs-section sectionId="icons" heading="Icons">
   <p>
     There is no icon input: put an <code>&lt;svg&gt;</code> before the text, after it or on both

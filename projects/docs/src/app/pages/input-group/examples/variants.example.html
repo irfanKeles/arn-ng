@@ -1,0 +1,31 @@
+<div class="input-stack">
+  <div class="field">
+    <label for="variants-outline">Outline</label>
+    <arn-input-group>
+      <input arnInput id="variants-outline" placeholder="0.00" aria-describedby="variants-try-1" />
+      <span id="variants-try-1">TRY</span>
+    </arn-input-group>
+  </div>
+
+  <div class="field">
+    <label for="variants-filled">Filled</label>
+    <arn-input-group variant="filled">
+      <input arnInput id="variants-filled" placeholder="0.00" aria-describedby="variants-try-2" />
+      <span id="variants-try-2">TRY</span>
+    </arn-input-group>
+  </div>
+
+  <div class="field">
+    <label for="variants-readonly">Filled, read-only</label>
+    <arn-input-group variant="filled">
+      <input
+        arnInput
+        id="variants-readonly"
+        value="1250.00"
+        readonly
+        aria-describedby="variants-try-3"
+      />
+      <span id="variants-try-3">TRY</span>
+    </arn-input-group>
+  </div>
+</div>

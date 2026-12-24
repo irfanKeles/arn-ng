@@ -53,6 +53,13 @@ export const BADGE_INPUTS: readonly DocsApiInput[] = [
       'The name of a dot for assistive technology, as visually hidden text. Used in dot mode only.',
   },
   {
+    name: 'indicator',
+    type: 'boolean',
+    default: 'false',
+    description:
+      'A small dot before the text, in the text color; decoration only. Not with dot or count; while loading the spinner takes its place.',
+  },
+  {
     name: 'loading',
     type: 'boolean',
     default: 'false',
@@ -111,6 +118,11 @@ export const BADGE_SIZE_TOKENS: readonly DocsApiToken[] = [
     name: '--arn-badge-dot-size',
     default: 'calc(var(--arn-spacing) * 2)',
     description: 'The width and height of a dot, 8px.',
+  },
+  {
+    name: '--arn-badge-indicator-size',
+    default: 'calc(var(--arn-spacing) * 1.5)',
+    description: 'The width and height of the indicator, 6px, without its 2px halo.',
   },
 ];
 
