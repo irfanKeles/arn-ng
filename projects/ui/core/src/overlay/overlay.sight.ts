@@ -6,21 +6,28 @@ const STEPS = [0.5, 0, 1];
 const INSET = 1;
 
 /**
- * Whether `origin` is completely under a sticky element (a table's sticky header or column): it is
- * still inside its container, so no clipping tells. Looks at up to nine points of the origin and
- * stops at the first visible one. `false` when the points cannot tell (an origin with
- * `pointer-events: none` is not hit).
+ * What hit testing says about the origin: `visible`, `covered` (completely under a sticky element,
+ * a table's sticky header or column; it is still inside its container, so no clipping tells), or
+ * `missed`: no point hit it. It is clipped then, unless it takes no pointer events at all.
  */
-export function isCoveredBySticky(origin: Element): boolean {
+export type OriginSight = 'visible' | 'covered' | 'missed';
+
+/**
+ * Looks at up to nine points of the origin and stops at the first visible one. Of an origin larger
+ * than its container all of them can be out of sight while the rest is not: that is `missed`, and
+ * the caller asks the browser.
+ */
+export function sightOf(origin: Element): OriginSight {
   const rect = origin.getBoundingClientRect();
-
-  if (rect.width === 0 || rect.height === 0) {
-    return false;
-  }
-
   const ancestors = renderedAncestors(origin);
   const around = new Set(ancestors);
   const originRoot = origin.getRootNode() as Document | ShadowRoot;
+
+  // Out of the DOM: there is no document to hit
+  if (!('elementsFromPoint' in originRoot)) {
+    return 'missed';
+  }
+
   // Per document / shadow root, the element there that is or holds the origin
   const holders = new Map<Document | ShadowRoot, Element>();
 
@@ -41,19 +48,19 @@ export function isCoveredBySticky(origin: Element): boolean {
       const y = pointAt(rect.top, rect.height, stepY);
       const isOrigin = (element: Element): boolean => origin.contains(element);
 
-      // Clipped here, outside the viewport, or not hit at all: this point says nothing
+      // Clipped here, or not hit at all: this point says nothing
       if (!originRoot.elementsFromPoint(x, y).some(isOrigin)) {
         continue;
       }
 
       const under = [...holders].some(([root, holder]) => {
         for (const element of root.elementsFromPoint(x, y)) {
-          if (holder.contains(element) && !isStickyOver(element, around)) {
-            return false;
-          }
-
           if (isStickyOver(element, around)) {
             return true;
+          }
+
+          if (holder.contains(element)) {
+            return false;
           }
         }
 
@@ -61,14 +68,14 @@ export function isCoveredBySticky(origin: Element): boolean {
       });
 
       if (!under) {
-        return false;
+        return 'visible';
       }
 
       covered = true;
     }
   }
 
-  return covered;
+  return covered ? 'covered' : 'missed';
 }
 
 function pointAt(start: number, size: number, step: number): number {

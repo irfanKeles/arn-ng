@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { userEvent } from 'vitest/browser';
 import {
   at,
   FormContent,
@@ -382,11 +383,20 @@ describe('ArnOverlayService: scrolling', () => {
     });
   });
 
-  describe('focus keeps some panels open', () => {
+  describe('what keeps a panel open while its origin is out of sight', () => {
     const input = (): HTMLInputElement => query(pane(), 'input') as HTMLInputElement;
     const elsewhere =
       '<button class="other" style="position: fixed; inset: 0 auto auto 0">x</button>';
     const page = `<div class="cell" style="padding-block: 200px 3000px"></div>${elsewhere}`;
+    const place = (index = -1): number[] => {
+      const { left, top } = pane(index).getBoundingClientRect();
+
+      return [Math.round(left), Math.round(top)];
+    };
+    const leave = async (): Promise<void> => {
+      find('.other').focus();
+      await frames();
+    };
 
     for (const [kind, markup] of [
       ['a container', ONE + elsewhere],
@@ -395,81 +405,101 @@ describe('ArnOverlayService: scrolling', () => {
       const scroller = (): Element =>
         kind === 'the page' ? document.documentElement : find('.outer');
 
-      it(`popover with focus inside: scrolling ${kind} keeps it open with what was typed, until focus leaves`, async () => {
+      it(`popover nothing was changed in: scrolling ${kind} closes it, also with focus inside`, async () => {
         build(markup);
         const ref = await open('popover', {}, FormContent);
 
-        input().value = 'typed';
         expect(document.activeElement).toBe(input());
         await scroll(scroller(), 1000);
 
-        expect(ref.state()).toBe('open');
-        expect(input().value).toBe('typed');
-        expect(pane().getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
-
-        find('.other').focus();
-        await frames();
         await expectHidden(ref);
-        expect(document.activeElement).toBe(find('.other'));
+        expect(document.activeElement).toBe(button);
+        expect(scroller().scrollTop).toBe(1000);
       });
 
-      it(`popover with focus elsewhere: scrolling ${kind} closes it`, async () => {
+      it(`popover something was typed in: scrolling ${kind} leaves it where it was, with the text, and follows again`, async () => {
         build(markup);
         const ref = await open('popover', {}, FormContent);
 
-        find('.other').focus();
+        await userEvent.type(input(), 'typed');
+        await scroll(scroller(), 10);
+        const last = place();
+
+        await scroll(scroller(), 1000);
+        expect(ref.state()).toBe('open');
+        expect(input().value).toBe('typed');
+        expect(place()).toEqual(last);
+
+        // The other ways a panel is placed again
+        ref.updatePosition();
+        window.dispatchEvent(new Event('resize'));
+        await frames();
+        await scroll(scroller(), 900);
+        expect(place()).toEqual(last);
+
+        await scroll(scroller(), 20);
+        expectAttachedBelow();
+      });
+
+      it(`popover something was typed in, ${kind} scrolled: focus leaving closes it`, async () => {
+        build(markup);
+        const ref = await open('popover', {}, FormContent);
+
+        await userEvent.type(input(), 'typed');
+        await scroll(scroller(), 1000);
+        // Moving inside is not leaving
+        query(pane(), 'button').focus();
         await frames();
         expect(ref.state()).toBe('open');
-        await scroll(scroller(), 1000);
+
+        await leave();
         await expectHidden(ref);
+        expect(document.activeElement).toBe(find('.other'));
       });
     }
 
-    it('focus leaving while the origin is back in sight closes nothing', async () => {
-      build(ONE + elsewhere);
+    it('a value set from code is not a change by the user', async () => {
+      build(ONE);
       const ref = await open('popover', {}, FormContent);
 
+      input().value = 'from code';
       await scroll(find('.outer'), 1000);
-      await scroll(find('.outer'), 0);
-      find('.other').focus();
-      await frames();
-
-      expect(ref.state()).toBe('open');
-      expectAttachedBelow();
-    });
-
-    it('dropdown with focus in a text field: the page keeps it open, until focus leaves', async () => {
-      build(page);
-      const ref = await open('dropdown', { autoFocus: true }, FormContent);
-
-      expect(document.activeElement).toBe(input());
-      await scroll(document.documentElement, 1000);
-      expect(ref.state()).toBe('open');
-
-      find('.other').focus();
-      await frames();
       await expectHidden(ref);
     });
 
-    it('dropdown with focus in a text field: a container closes it', async () => {
+    it('typing outside the panel is not a change in it', async () => {
+      build(`${ONE}<input class="other" style="position: fixed; inset: 0 auto auto 0">`);
+      const ref = await open('popover', {}, FormContent);
+
+      find('.other').focus();
+      await userEvent.keyboard('x');
+      await scroll(find('.outer'), 1000);
+      await expectHidden(ref);
+    });
+
+    it('a change in a shadow root in the panel counts', async () => {
       build(ONE);
-      const ref = await open('dropdown', { autoFocus: true }, FormContent);
+      const ref = await open('popover', {}, FormContent);
+      const root = query(pane(), '.list').attachShadow({ mode: 'open' });
 
-      expect(document.activeElement).toBe(input());
+      root.innerHTML = '<input type="checkbox">';
+      query(root, 'input').click();
       await scroll(find('.outer'), 1000);
-      await expectHidden(ref);
+
+      expect(ref.state()).toBe('open');
     });
 
-    it('dropdown with focus on another element of the panel: the page closes it', async () => {
-      build(page);
-      const ref = await open('dropdown', { autoFocus: true }, FormContent);
+    it('a change event without an input event counts', async () => {
+      build(ONE);
+      const ref = await open('popover', {}, FormContent);
 
-      pane().querySelector('button')?.focus();
-      await scroll(document.documentElement, 1000);
-      await expectHidden(ref);
+      input().dispatchEvent(new Event('change', { bubbles: true }));
+      await scroll(find('.outer'), 1000);
+
+      expect(ref.state()).toBe('open');
     });
 
-    it('focus in an overlay opened from the panel counts as inside', async () => {
+    it('a change in an overlay opened from the panel counts', async () => {
       build(ONE + elsewhere);
       const ref = await open('popover', {}, NestedContent);
       const inner = at(overlayProbes.triggers, -1).open(
@@ -479,43 +509,141 @@ describe('ArnOverlayService: scrolling', () => {
       );
 
       await settle(fixture);
-      expect(document.activeElement).toBe(input());
-      await scroll(find('.outer'), 1000);
+      await userEvent.type(input(), 'x');
+      const last = place(0);
 
+      await scroll(find('.outer'), 1000);
       expect(ref.state()).toBe('open');
       expect(inner.state()).toBe('open');
+      expect(place(0)).toEqual(last);
+
       inner.close();
       await frames();
       expect(ref.state()).toBe('open');
-      find('.other').focus();
-      await frames();
+      await leave();
+      await expectHidden(ref);
+    });
+
+    it('a changed popover under a sticky header does not leave the table', async () => {
+      buildTable();
+      const ref = await open('popover', {}, FormContent);
+
+      await userEvent.type(input(), 'x');
+      const last = place();
+      const covered =
+        button.getBoundingClientRect().top - find('.head').getBoundingClientRect().top - 4;
+
+      await scroll(find('.outer'), covered);
+      expect(ref.state()).toBe('open');
+      expect(place()).toEqual(last);
+      await scroll(find('.outer'), 0);
+      expectAttachedBelow();
+    });
+
+    it('an origin larger than its container is in sight although its middle and edges are not', async () => {
+      build(ONE);
+      button.style.cssText = 'display: block; block-size: 700px; inline-size: 60px';
+      const ref = await open('popover', { side: 'end' }, FormContent);
+
+      await userEvent.type(input(), 'x');
+      const top = at(place(), 1);
+
+      await scroll(find('.outer'), 550);
+
+      expect(ref.state()).toBe('open');
+      // Followed up to the edge of the viewport, not left behind
+      expect(at(place(), 1)).toBeLessThan(top);
+      expect(at(place(), 1)).toBeLessThan(20);
+    });
+
+    it('an origin that a modal <dialog> above made inert is in sight: the panel follows it', async () => {
+      build(ONE);
+      const ref = await open('dropdown');
+      const dialog = document.createElement('dialog');
+
+      stage.appendChild(dialog);
+      dialog.showModal();
+      await scroll(find('.outer'), 40);
+      expectAttached();
+      expect(ref.state()).toBe('open');
+      ref.close();
+    });
+
+    it('focus leaving while the origin is back in sight closes nothing', async () => {
+      build(ONE + elsewhere);
+      const ref = await open('popover', {}, FormContent);
+
+      await userEvent.type(input(), 'x');
+      await scroll(find('.outer'), 1000);
+      await scroll(find('.outer'), 0);
+      await leave();
+
+      expect(ref.state()).toBe('open');
+      expectAttachedBelow();
+    });
+
+    it('dropdown with focus in a text field: the page leaves it where it was, until focus leaves', async () => {
+      build(page);
+      const ref = await open('dropdown', { autoFocus: true }, FormContent);
+
+      expect(document.activeElement).toBe(input());
+      const last = place();
+
+      await scroll(document.documentElement, 1000);
+      expect(ref.state()).toBe('open');
+      expect(place()).toEqual(last);
+
+      await leave();
+      await expectHidden(ref);
+    });
+
+    it('dropdown with focus in a text field: a container closes it, also after typing', async () => {
+      build(ONE);
+      const ref = await open('dropdown', { autoFocus: true }, FormContent);
+
+      await userEvent.type(input(), 'x');
+      await scroll(find('.outer'), 1000);
+      await expectHidden(ref);
+    });
+
+    it('dropdown with focus on another element of the panel: the page closes it', async () => {
+      build(page);
+      const ref = await open('dropdown', { autoFocus: true }, FormContent);
+
+      query(pane(), 'button').focus();
+      await scroll(document.documentElement, 1000);
       await expectHidden(ref);
     });
 
     for (const scrolled of [false, true]) {
       const when = scrolled ? 'after it was scrolled away' : 'while in sight';
 
-      it(`display: none on the origin closes it despite the focus, ${when}`, async () => {
-        build(ONE);
-        const ref = await open('popover', {}, FormContent);
+      for (const [what, hide] of [
+        [
+          'display: none on the origin',
+          () => {
+            button.style.display = 'none';
+          },
+        ],
+        [
+          'an origin removed from the DOM',
+          () => {
+            (fixture.nativeElement as HTMLElement).remove();
+          },
+        ],
+      ] as const) {
+        it(`${what} closes even a changed popover, ${when}`, async () => {
+          build(ONE);
+          const ref = await open('popover', {}, FormContent);
 
-        await scroll(find('.outer'), scrolled ? 1000 : 0);
-        expect(ref.state()).toBe('open');
-        button.style.display = 'none';
-        await frames();
-        await expectHidden(ref);
-      });
-
-      it(`an origin removed from the DOM closes it despite the focus, ${when}`, async () => {
-        build(ONE);
-        const ref = await open('popover', {}, FormContent);
-
-        await scroll(find('.outer'), scrolled ? 1000 : 0);
-        expect(ref.state()).toBe('open');
-        (fixture.nativeElement as HTMLElement).remove();
-        await frames();
-        await expectHidden(ref);
-      });
+          await userEvent.type(input(), 'x');
+          await scroll(find('.outer'), scrolled ? 1000 : 0);
+          expect(ref.state()).toBe('open');
+          hide();
+          await frames();
+          await expectHidden(ref);
+        });
+      }
     }
 
     function expectAttachedBelow(): void {

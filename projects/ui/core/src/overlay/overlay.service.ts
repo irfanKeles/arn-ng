@@ -24,8 +24,16 @@ import {
 } from '@angular/core';
 import { devWarn } from '../config/dev-mode';
 import { ArnOverlayRef, OverlayRefImpl } from './overlay-ref';
-import { rememberOpener, staysOpenWithFocus } from './overlay.focus';
+import {
+  isFocusLost,
+  isInside,
+  rememberOpeners,
+  rememberReturnTarget,
+  returnTarget,
+  staysOpen,
+} from './overlay.focus';
 import { activeElement, applyInheritedSettings, HOST_CLASS, parentZIndex } from './overlay.inherit';
+import { SharedScrollLock } from './overlay.lock';
 import { ARN_REDUCED_MOTION } from './overlay.motion';
 import {
   connectedPositions,
@@ -82,6 +90,7 @@ export class ArnOverlayService {
   private readonly focusTraps = inject(FocusTrapFactory);
   private readonly reducedMotion = inject(ARN_REDUCED_MOTION);
   private readonly location = inject(Location);
+  private readonly scrollLock = new SharedScrollLock(() => this.overlay.scrollStrategies.block());
 
   /**
    * Opens `content` in an overlay.
@@ -131,12 +140,14 @@ export class ArnOverlayService {
           ? new FollowOriginStrategy({
               origin,
               zone: this.zone,
-              staysOpen: (scroller) => staysOpenWithFocus(config.preset, pane, scroller),
+              isInside: (element) => isInside(pane, element),
+              staysOpen: (scroller, changed) => staysOpen(config.preset, pane, scroller, changed),
+              pin: (rect) => positioning?.strategy.setOrigin(rect ?? origin),
               onHidden: () => {
                 ref.destroy('origin-hidden');
               },
             })
-          : this.overlay.scrollStrategies.block(),
+          : this.scrollLock.strategy(),
       hasBackdrop: preset.backdrop,
       // The backdrop color becomes a token with the dialog; until then CDK's own applies
       backdropClass: [
@@ -156,10 +167,13 @@ export class ArnOverlayService {
     const host = overlayRef.hostElement;
     const pane = overlayRef.overlayElement;
     const autoFocus = config.autoFocus ?? preset.autoFocus;
-    const opener = source ?? previouslyFocused;
+    // Without an origin focus tells too: the component may be on the page, its content in a panel
+    const from = [source, origin ? null : previouslyFocused].filter((element) => !!element);
 
-    if (opener) {
-      rememberOpener(pane, opener);
+    rememberOpeners(pane, from);
+
+    if (previouslyFocused) {
+      rememberReturnTarget(pane, previouslyFocused);
     }
 
     // Before attach(), which shows the popover; CDK leaves a host that has a parent where it is
@@ -194,7 +208,11 @@ export class ArnOverlayService {
     });
 
     overlayRef.attach(createPortal(content, config.viewContainerRef, injector));
-    overlayRef.backdropElement?.setAttribute('data-state', 'open');
+
+    if (overlayRef.backdropElement) {
+      overlayRef.backdropElement.setAttribute('data-state', 'open');
+      rememberOpeners(overlayRef.backdropElement, from);
+    }
 
     // In the top layer the order of opening decides, and the backdrop is inside the host: a z-index
     // would put it over the panel
@@ -249,6 +267,7 @@ export class ArnOverlayService {
     const stopWatchingOpener = config.injector.get(DestroyRef).onDestroy(() => {
       ref.destroy('opener-destroyed');
     });
+    const hostParent = host.parentElement;
     let restoreFocus = false;
 
     ref.hooks = {
@@ -258,18 +277,22 @@ export class ArnOverlayService {
       disposing: () => {
         const active = this.isBrowser ? activeElement(this.document) : null;
 
-        // Only when focus would otherwise be lost: it is still in the panel or nowhere
+        // Only when focus would otherwise be lost: it is still in the panel, in one opened from it
+        // (which may close along with it) or nowhere
         restoreFocus =
           (config.restoreFocus ?? preset.restoreFocus) &&
-          (!active || active === this.document.body || pane.contains(active));
+          (!active || isFocusLost(active, host) || isInside(pane, active));
         unsubscribeAll(tracking);
         stopWatchingOpener();
         focusTrap?.destroy();
       },
       disposed: (reason) => {
-        if (restoreFocus && previouslyFocused?.isConnected) {
+        const active = this.isBrowser ? activeElement(this.document) : null;
+
+        // An overlay opened from this one that stays open keeps its focus
+        if (restoreFocus && isFocusLost(active, hostParent)) {
           // Scrolling the origin back into sight would undo the user's own scrolling
-          previouslyFocused.focus({ preventScroll: reason === 'origin-hidden' });
+          returnTarget(pane)?.focus({ preventScroll: reason === 'origin-hidden' });
         }
       },
     };
@@ -345,7 +368,11 @@ export class ArnOverlayService {
     }
   }
 
-  /** Escape and outside click. Nothing is subscribed when both are off (tooltip). */
+  /**
+   * Escape and outside click. CDK gives Escape to the topmost overlay that listens to it: one that
+   * does not close on it listens all the same, or the one below would close. A tooltip is not
+   * something to shield, it lets both through.
+   */
   private listenForDismissal(
     overlayRef: OverlayRef,
     ref: Pick<OverlayRefImpl<unknown>, 'closeWith'>,
@@ -355,37 +382,87 @@ export class ArnOverlayService {
   ): Unsubscribable[] {
     const subscriptions: Unsubscribable[] = [];
 
-    if (config.closeOnEscape ?? preset.closeOnEscape) {
+    const closeOnEscape = config.closeOnEscape ?? preset.closeOnEscape;
+
+    if (closeOnEscape || config.preset !== 'tooltip') {
       subscriptions.push(
         overlayRef.keydownEvents().subscribe((event) => {
           const modified = event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
 
           if (event.key === 'Escape' && !modified) {
             event.preventDefault();
-            ref.closeWith('escape');
+
+            // One press closes one overlay, however long the key is held
+            if (closeOnEscape && !event.repeat) {
+              ref.closeWith('escape');
+            }
           }
         }),
       );
     }
 
     if (config.closeOnOutsideClick ?? preset.closeOnOutsideClick) {
-      subscriptions.push(
-        preset.backdrop
-          ? overlayRef.backdropClick().subscribe(() => {
-              ref.closeWith('outside');
-            })
-          : overlayRef.outsidePointerEvents().subscribe((event) => {
-              const target = event.composedPath()[0] ?? event.target;
-
-              // A click on the origin is left to the component (it toggles the overlay)
-              if (!(origin && target instanceof Node && origin.contains(target))) {
-                ref.closeWith('outside');
-              }
-            }),
-      );
+      if (preset.backdrop) {
+        subscriptions.push(
+          overlayRef.backdropClick().subscribe(() => {
+            ref.closeWith('outside');
+          }),
+        );
+      } else {
+        this.closeOnClickOutside(overlayRef, ref, origin, subscriptions);
+      }
     }
 
     return subscriptions;
+  }
+
+  /**
+   * CDK skips an overlay without an outside-click listener (a modal, a tooltip) and reports the
+   * click in it to the one below as outside. What was opened from the panel is inside here.
+   */
+  private closeOnClickOutside(
+    overlayRef: OverlayRef,
+    ref: Pick<OverlayRefImpl<unknown>, 'closeWith'>,
+    origin: HTMLElement | undefined,
+    subscriptions: Unsubscribable[],
+  ): void {
+    const pane = overlayRef.overlayElement;
+    const targetOf = (event: Event): EventTarget | null => event.composedPath()[0] ?? event.target;
+    // A drag that ends elsewhere (selecting text) sends its click to an element around both ends
+    let pressed: EventTarget | null = null;
+    let start: EventTarget | null = null;
+    const onPress = (event: Event): void => {
+      pressed = targetOf(event);
+    };
+    // Runs before CDK's listener on `<body>`. Every click uses up its press, also one in the panel
+    const onClick = (): void => {
+      start = pressed;
+      pressed = null;
+    };
+
+    this.document.addEventListener('pointerdown', onPress, true);
+    this.document.addEventListener('click', onClick, true);
+    subscriptions.push(
+      {
+        unsubscribe: () => {
+          this.document.removeEventListener('pointerdown', onPress, true);
+          this.document.removeEventListener('click', onClick, true);
+        },
+      },
+      overlayRef.outsidePointerEvents().subscribe((event) => {
+        const target = targetOf(event);
+        const ends = event.type === 'click' ? [target, start] : [target];
+
+        // A click on the origin is left to the component (it toggles the overlay)
+        if (origin && target instanceof Node && origin.contains(target)) {
+          return;
+        }
+
+        if (!ends.some((end) => end instanceof Element && isInside(pane, end))) {
+          ref.closeWith('outside');
+        }
+      }),
+    );
   }
 }
 

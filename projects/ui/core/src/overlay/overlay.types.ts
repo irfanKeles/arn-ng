@@ -31,9 +31,10 @@ export type ArnOverlayState = 'open' | 'closing' | 'closed';
  *   `ViewContainerRef`). Removed at once.
  * - `origin-hidden`: the origin was scrolled out of sight (out of a scroll container or the page, or
  *   completely under a sticky header or column), got `display: none` or left the DOM. Removed at
- *   once. A `popover` with focus inside stays open while its origin is scrolled away, and so does a
- *   `dropdown` with focus in a text field when it is the page that scrolls; they close when focus
- *   leaves the panel.
+ *   once. A `popover` in which the user changed a value (an `input` or `change` event) stays open
+ *   while its origin is scrolled away, and so does a `dropdown` with focus in a text field when it
+ *   is the page that scrolls. They keep their last place until the origin is back, and close when
+ *   focus leaves the panel.
  */
 export type ArnOverlayCloseReason =
   'close' | 'escape' | 'outside' | 'navigation' | 'opener-destroyed' | 'origin-hidden';
