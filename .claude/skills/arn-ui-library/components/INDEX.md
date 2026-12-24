@@ -6,6 +6,7 @@ Her bileşen, directive, servis veya ortak yapının "nasıl yapıldı ve neden"
 |---|---|---|---|
 | tokens (tema, global token'lar) | ortak yapı | `@arn-ng/ui/theme.css` | [tokens.md](tokens.md) |
 | tokens-sizes (boyut xs-xl, density) | ortak yapı | `@arn-ng/ui/theme.css` | [tokens-sizes.md](tokens-sizes.md) |
+| tokens-severity (`severity` × `variant`, renk token'ları, öncelik, türetme formülleri, `--_arn-*` iç değişkenleri) | ortak yapı | `@arn-ng/ui/button`, `@arn-ng/ui/badge` | [tokens-severity.md](tokens-severity.md) |
 | config (`provideArn`, `[arnConfig]`, `ArnConfigService`, `injectArnConfig`) | ortak yapı | `@arn-ng/ui/core` | [config.md](config.md) |
 | config-defaults (`ArnConfig.defaults`, bileşen başına varsayılan, `ɵinjectArnDefault`, öncelik) | ortak yapı | `@arn-ng/ui/core` | [config-defaults.md](config-defaults.md) |
 | config-messages (mesaj şeması, Intl gün/ay adları, `locale` zinciri) | ortak yapı | `@arn-ng/ui/core` | [config-messages.md](config-messages.md) |
@@ -15,8 +16,8 @@ Her bileşen, directive, servis veya ortak yapının "nasıl yapıldı ve neden"
 | overlay-close (kapanış nedeni: `ArnOverlayClosed`, `ArnOverlayCloseReason`, yollar, ilk gelen kazanır) | ortak yapı | `@arn-ng/ui/core` | [overlay-close.md](overlay-close.md) |
 | theme-preset (`defineArnPreset`, `provideArnTheme`, `ArnPreset*` tipleri, `@layer arn.preset`, denetim, döngü, SSR ve nonce) | ortak yapı | `@arn-ng/ui/theme` | [theme-preset.md](theme-preset.md) |
 | ripple (`arnRipple`, `ArnRippleDirective`, ripple token'ları) | directive | `@arn-ng/ui/ripple`, `@arn-ng/ui/theme.css` | [ripple.md](ripple.md) |
-| button (`button[arnButton]`, `a[arnButton]`, `ArnButton`, `--arn-button-*`, rozet yuvası) | directive | `@arn-ng/ui/button` | [button.md](button.md) |
-| badge (`arn-badge`, `a[arnBadge]`, `ArnBadge`, `--arn-badge-*`, sayaç, dot, loading) | element + directive | `@arn-ng/ui/badge` | [badge.md](badge.md) |
+| button (`button[arnButton]`, `a[arnButton]`, `ArnButton`, `severity`, `variant`, `--arn-button-*`, rozet yuvası) | directive | `@arn-ng/ui/button` | [button.md](button.md) |
+| badge (`arn-badge`, `a[arnBadge]`, `ArnBadge`, `severity`, `variant`, `--arn-badge-*`, sayaç, dot, loading) | element + directive | `@arn-ng/ui/badge` | [badge.md](badge.md) |
 | input (`input[arnInput]`, `textarea[arnInput]`, `inputSize`, `--arn-input-*`) | directive | `@arn-ng/ui/input` | [input.md](input.md) |
 | input-group (`arn-input-group`, `ArnInputGroup`, `--arn-input-group-*`, ikon / addon / düğme / spinner) | element | `@arn-ng/ui/input-group` | [input-group.md](input-group.md) |
 | field (`arn-field`, `ArnField`, `arnFieldLabel` / `arnFieldHint` / `arnFieldError`, `--arn-field-*`, tek sahip: id / for / describedby / aria-invalid, `ɵARN_FIELD`) | element + directive | `@arn-ng/ui/field` (token `@arn-ng/ui/core`) | [field.md](field.md) |

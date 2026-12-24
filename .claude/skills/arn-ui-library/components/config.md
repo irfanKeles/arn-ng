@@ -26,7 +26,7 @@ Dışa açılan tipler: `ArnConfig`, `ArnRootConfig`, `ArnResolvedConfig`, `ArnC
 | `locale` | `string` (BCP 47) | Angular `LOCALE_ID` (`en-US`) |
 | `messages` | `ArnDeepPartial<ArnMessages>` | İngilizce + Intl ([config-messages.md](config-messages.md)); diller [locales.md](locales.md) |
 | `forms` | `{ showErrorsOn?: 'touched' \| 'dirty' }` | `touched` |
-| `defaults` | `ArnComponentDefaults` (button size / variant, badge variant, input size) | yok; boyut global `size`'dan, variant `'default'` ([config-defaults.md](config-defaults.md)) |
+| `defaults` | `ArnComponentDefaults` (button size / severity / variant, badge severity / variant, input size) | yok; boyut global `size`'dan, severity `'primary'`, variant `'solid'` ([config-defaults.md](config-defaults.md)) |
 
 `ArnRootConfig` = `ArnConfig` + `applyToDocument?: boolean` (yalnızca `provideArn`). Görsel ayar (renk, font, kenarlık) buraya girmez, CSS token'ıdır; TS'den yazmak için `provideArnTheme` ([theme-preset.md](theme-preset.md)).
 

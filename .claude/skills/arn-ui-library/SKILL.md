@@ -18,6 +18,7 @@ Tablo asgari okuma listesidir; yeni bileşen [tam akışı](#yeni-bileşen-tam-a
 | Yeni bileşen: form, klavye, a11y, metinler | `rules/forms-a11y.md`, `rules/config-i18n-overlay.md`, `components/config-messages.md` |
 | Form davranışını değiştiren iş | `rules/forms-a11y.md`, `rules/forms-measurements.md` |
 | Bileşen referans dosyasını yazma / güncelleme | `rules/component-files.md`, `components/_TEMPLATE.md`, `components/INDEX.md` |
+| Renk (`severity`) ve stil (`variant`) | `components/tokens-severity.md` |
 | Mevcut bileşeni değiştirme | `components/INDEX.md`, `components/<ad>.md`, değişikliğin konusuna ait `rules/` dosyası |
 | Bileşenin doküman sayfasını yazma | `rules/docs-page.md`, `../arn-docs-site/components/docs-site-examples.md`, `../arn-docs-site/components/docs-site-pages.md`, `../arn-docs-site/components/docs-site-toc-api.md` (API/Styling), `../arn-docs-site/components/docs-site.md` (`docs-nav.ts`) |
 | Doküman sitesi kabuğu, arama, "On this page" | `../arn-docs-site/SKILL.md` (kendi yönlendirme tablosuyla) |
@@ -46,7 +47,8 @@ Tablo asgari okuma listesidir; yeni bileşen [tam akışı](#yeni-bileşen-tam-a
 - Minimum Angular: **22**; peer aralığı: `rules/architecture.md`. Minimum sürümde `@experimental` / `@developerPreview` olan API'ye bağımlı olunmaz; kararlılık kuralı: `rules/angular.md`.
 - Form elemanları yalnız `FormValueControl` / `FormCheckboxControl` uygular, `ControlValueAccessor` yok (`rules/forms-a11y.md`).
 - Headless katman: **Angular CDK**. Başka bir headless kütüphane (Spartan brain, ng-primitives vb.) EKLENMEZ. Eksik bileşenler CDK primitifleri (overlay, a11y, listbox, menu, dialog, bidi, scrolling) üzerine yazılır.
-- Görsel ve bileşen dili referansı: **shadcn/ui** (Spartan UI gibi: headless taban CDK, üstüne stil). Yalnızca renk değil; bileşen kataloğu, varyant adları (button: `default`, `secondary`, `destructive`, `outline`, `ghost`, `link`), boyut adları ve ölçüler (radius, boşluk, focus ring) shadcn'i izler.
+- Görsel ve bileşen dili referansı: **shadcn/ui** (Spartan UI gibi: headless taban CDK, üstüne stil). Yalnızca renk değil; bileşen kataloğu, boyut adları ve ölçüler (radius, boşluk, focus ring) shadcn'i izler.
+  - Renk ve stil shadcn'den farklı olarak iki girdidir: `severity` ve `variant` (`components/tokens-severity.md`).
   - Kod kopyalanmaz, referans alınır; kendi token'larımızla Angular'a çevrilir. Her sapma bileşenin referans dosyasına (`rules/component-files.md`) gerekçesiyle yazılır. Bizim eklerimiz: `xl` boyutu (xs-lg shadcn'de var), density, ileride mask vb.
 - Hedef: PrimeNG kadar profesyonel, kararlı, tutarlı; kullanıcıya ve geliştiriciye sorun çıkarmayan bir kütüphane. Hız değil sağlamlık önceliklidir.
 - Hedef tarayıcı (minimum): Chrome 123, Edge 123, Firefox 121, Safari 17.5 (macOS ve iOS). Chrome, Edge ve Safari tabanını `light-dark()`, Firefox tabanını `:has()` (input-group) belirler; `oklch`, `color-mix` ve kullanılan diğer özellikler bunların altında.

@@ -63,6 +63,7 @@ Her karar, yanında yazan bileşenlere başlamadan ÖNCE verilir. button bu kara
 - [ ] Docs: Forms rehber sayfası (0.1.0 ÖNCESİ ZORUNLU) ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-forms-rehber-sayfası))
 - [x] checkbox: decisions 2026-12 "ArnCheckbox uygulaması", "Field'da satır içi kontrol"
 - [x] Durum renkleri (`success` / `warning` / `info`; yalnız badge varyantı) ve bütün karışımlar `in oklab`: decisions 2026-12 "Durum renkleri", "Renk karışımı oklab"
+- [x] button ve badge: renk (`severity`) ile stil (`variant`) ayrı, badge `soft`, renk token'ları iki eksende: decisions 2026-12 "Severity ve variant", "Renk token'ları iki eksende", "Sınıf girdisi yok"
 - [ ] Geliştirme modunda `arnInput`'un checkbox / radio / range / color / hidden / submit türlerinde kullanılmasına uyarı (ArnButton'daki dev-mode uyarı deseni) değerlendirilecek
 - [ ] Angular Aria: select'ten ÖNCE ölçüm spike'ı (lab'da) ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-angular-aria-spike))
 - [ ] select ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-select))
