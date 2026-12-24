@@ -1,0 +1,9 @@
+/* Layout of the preview only: a select is as wide as its container */
+.box {
+  inline-size: 16rem;
+  max-inline-size: 100%;
+}
+
+.load {
+  margin-block-start: calc(var(--arn-spacing) * 3);
+}

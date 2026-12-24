@@ -94,6 +94,7 @@ import { ArnInput } from '@arn-ng/ui/input';
 import { ArnInputGroup } from '@arn-ng/ui/input-group';
 import { ArnField, ArnFieldError, ArnFieldHint, ArnFieldLabel } from '@arn-ng/ui/field';
 import { ArnCheckbox } from '@arn-ng/ui/checkbox';
+import { ArnSelect } from '@arn-ng/ui/select';
 import { ArnRippleDirective } from '@arn-ng/ui/ripple';
 import { defineArnPreset, provideArnTheme } from '@arn-ng/ui/theme';
 import { ARN_MESSAGES_TR } from '@arn-ng/ui/locales/tr';`;

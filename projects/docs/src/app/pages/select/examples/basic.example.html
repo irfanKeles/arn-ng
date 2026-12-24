@@ -1,0 +1,7 @@
+<!-- Shows the name, gives the id -->
+<arn-field class="box">
+  <label arnFieldLabel>City</label>
+  <arn-select [options]="cities" optionLabel="name" optionValue="id" [(value)]="cityId" />
+</arn-field>
+
+<p class="state">cityId: {{ cityId() ?? 'null' }}</p>

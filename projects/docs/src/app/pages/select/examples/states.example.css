@@ -1,0 +1,7 @@
+/* Layout of the preview only */
+.grid {
+  display: grid;
+  gap: calc(var(--arn-spacing) * 3);
+  inline-size: 16rem;
+  max-inline-size: 100%;
+}

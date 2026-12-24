@@ -1,0 +1,11 @@
+<arn-field class="box">
+  <label arnFieldLabel>Product</label>
+  <arn-select
+    [options]="products"
+    optionLabel="name"
+    optionValue="sku"
+    optionGroup="kind"
+    [optionDisabled]="soldOut"
+    [(value)]="sku"
+  />
+</arn-field>

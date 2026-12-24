@@ -1,0 +1,9 @@
+<div class="grid">
+  @for (size of sizes; track size) {
+    <arn-select [options]="plans" [size]="size" [placeholder]="size" [aria-label]="size" />
+  }
+  <arn-select [options]="plans" variant="filled" placeholder="filled" aria-label="Filled" />
+  <arn-select [options]="plans" value="Team" readonly aria-label="Read-only" />
+  <arn-select [options]="plans" value="Team" disabled aria-label="Disabled" />
+  <arn-select [options]="plans" invalid placeholder="invalid" aria-label="Invalid" />
+</div>

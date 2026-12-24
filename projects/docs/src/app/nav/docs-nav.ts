@@ -286,6 +286,26 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
         loadComponent: () =>
           import('../pages/checkbox/checkbox-page.component').then((m) => m.CheckboxPageComponent),
       },
+      {
+        slug: 'select',
+        title: 'Select',
+        description: 'One value from a list of any shape, with groups and your own templates.',
+        sections: [
+          { id: 'import', heading: 'Import' },
+          { id: 'basic', heading: 'Basic' },
+          { id: 'label-and-value', heading: 'Label and value' },
+          { id: 'groups', heading: 'Groups and disabled options' },
+          { id: 'templates', heading: 'Templates' },
+          { id: 'loading', heading: 'Loading, empty and clearable' },
+          { id: 'states', heading: 'Sizes, variants and states' },
+          { id: 'forms', heading: 'Forms' },
+          { id: 'accessibility', heading: 'Accessibility' },
+          { id: 'api', heading: 'API' },
+          { id: 'styling', heading: 'Styling' },
+        ],
+        loadComponent: () =>
+          import('../pages/select/select-page.component').then((m) => m.SelectPageComponent),
+      },
     ],
   },
   {
