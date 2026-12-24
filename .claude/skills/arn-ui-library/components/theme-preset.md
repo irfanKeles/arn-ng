@@ -99,5 +99,5 @@ Overlay'e karşı sayfa: `core/src/overlay/overlay.page.spec.ts` ([overlay.md](o
 ## 9. Bağlantılar
 
 - Kod: `projects/ui/theme/`, `projects/ui/theme.css` (`arn.preset` katmanı)
-- İlgili: [tokens-severity.md](tokens-severity.md), [tokens.md](tokens.md), [tokens-sizes.md](tokens-sizes.md), [overlay.md](overlay.md), [../rules/styling.md](../rules/styling.md)
+- İlgili: [tokens-severity.md](tokens-severity.md), [tokens.md](tokens.md), [tokens-sizes.md](tokens-sizes.md), [overlay.md](overlay.md), [../rules/styling.md](../rules/styling.md), [../rules/component-css.md](../rules/component-css.md)
 - Doküman sayfası: `/theming` "TypeScript preset", `/installation` CSP notu ([docs-site-pages-guides.md](../../arn-docs-site/components/docs-site-pages-guides.md))

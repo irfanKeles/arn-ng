@@ -42,7 +42,7 @@ Eski kayıtlarda ve kodda geçen `§N` / "bölüm N" atıfları, bölünmeden ö
 | §2 | Bileşen mimarisi | [rules/architecture.md](../rules/architecture.md) |
 | §3 | Paket ve import yapısı | [rules/architecture.md](../rules/architecture.md) |
 | §4 | Angular kodlama kuralları | [rules/angular.md](../rules/angular.md) |
-| §5 | Token, tema, stil | [rules/styling.md](../rules/styling.md) |
+| §5 | Token, tema, stil | [rules/styling.md](../rules/styling.md), [rules/component-css.md](../rules/component-css.md) |
 | §6 | Merkezi ayar | [rules/config-i18n-overlay.md](../rules/config-i18n-overlay.md) |
 | §7 | Form uyumu | [rules/forms-a11y.md](../rules/forms-a11y.md) |
 | §8 | Erişilebilirlik | [rules/forms-a11y.md](../rules/forms-a11y.md) |

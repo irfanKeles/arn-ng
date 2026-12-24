@@ -1,0 +1,19 @@
+# Bileşen CSS'i ve stil sözleşmesi
+
+- **Bileşen token'ı tanımlanmaz, yedekli okunur** ([karar](../decisions/2026-11.md) "ArnButton uygulaması"): `background: var(--arn-button-bg, var(--arn-primary))`.
+  - Yedek ifade kullanıldığı elemanda (host'ta) çözülür; host'ta tanım yapılsaydı container'da verilen `--arn-button-*` ezilirdi. `:root`'ta da tanımlanmaz.
+  - `:root`'ta türetilen adımlar (`--arn-radius-sm` vb.) container'da taban değişince güncellenmez; yalnızca global değişir, tüketicinin kendi CSS'i için yardımcıdır, bileşende KULLANILMAZ (yedek ifade tabandan hesaplar: `calc(var(--arn-radius) * 0.8)`).
+  - Bileşen seçicileri `:where()` içinde (özgüllük 0; katman içindeki sıralama için).
+  - İstisna: başka bir bileşenin elemanını (içteki input, düğme) yeniden biçimleyen kural `.<bileşen> > :where(…)` (0,1,0) yazılır, aynı katmandaki öbür bileşenin (0) kurallarını yükleme sırasından bağımsız yensin diye (input-group; [karar](../decisions/2026-12.md)).
+  - İkinci, daha dar istisna (field; [karar](../decisions/2026-12.md) "Field'da satır içi kontrol"): yatay field (`data-orientation="horizontal"`) işaretsiz doğrudan çocuklarına (`:not([data-field-control='inline'])`) YALNIZ `grid-column` yazar, seçici tamamı `:where()` (0,0,0); başka özellik, başka seçici, (0,1,0) yok. Kapsamı genişletmek yeni karar ister.
+  - Docs Styling tablosu `componentTokenMismatches` ile doğrulanır.
+  - Host'ta yalnız `--_arn-<bileşen>-*` iç değişkeni tanımlanabilir: API değildir, her host kendisi yazar ([karar](../decisions/2026-12.md) "Renk token'ları iki eksende").
+- **Cascade katmanları** ([karar](../decisions/2026-12.md) "Cascade katmanları"): `theme.css` ilk kuralı `@layer arn.theme, arn.preset, arn.components;`. `arn.theme`'de yalnız `:root` token'ları ve `color-scheme: light dark`; `arn.preset` boş, `provideArnTheme` doldurur ([theme-preset.md](../components/theme-preset.md)).
+  - Eleman boyayan her kural `arn.components`'ta: her bileşen CSS'inin tamamı `@layer arn.components { … }` (başlık yorumu dışarıda), ripple ve `.arn-rtl-mirror` da.
+  - Katman DIŞINDA kalanlar ve nedeni: `.dark` / `.light` ve `[data-density]` (zorlama sınıfı / özniteliği tüketicinin layer dışı eleman kuralından bağımsız kazanmalı; D1 / D3), overlay z-index kuralları (nedeni: [config-i18n-overlay.md](config-i18n-overlay.md), Overlay).
+  - Yeni kural bu ayrıma uyar; katman adları public API'dir. Kapatma seçeneği yok. Tüketici sırası (docs tarifleri): reset / base → `cdk-overlay` → `arn` → utility'ler. Kilitler: `projects/ui/testing/cascade.spec.ts` (üç motor).
+- **Stil kancaları:** `data-severity`, `data-variant` (button, badge; input, input-group yalnız variant) ve `data-size` (button, input, input-group; girdi, yoksa config) stil sözleşmesidir; grup bunları içtekilere aktarmaz, gruptaki input `.arn-input-group[data-size='lg'] > .arn-input` ile seçilir; adı ve değerleri değişirse kırıcıdır. Yeni bileşen aynı adları yazar.
+- **Parça sözleşmesi v1** ([karar](../decisions/2026-12.md) "ArnField uygulaması"): parça = `arn-<bileşen>-<parça>` sınıfı (kararlı, belgeli, docs "Parts" tablosunda listelenir; adı değişirse kırıcı).
+  - Varyant / boyut / durum = host'ta `data-*` (field: `data-invalid`, `data-disabled`, `data-required`, `data-orientation`; satır içi field kontrolü kendi host'unda `data-field-control="inline"`, yalnız field içinde, kontrol türünden bağımsız ad: checkbox, ileride radio / switch).
+  - Davranış (klavye, odak, olay, kayıt) sınıfa ya da öznitelik aramasına bağlanmaz: parçalar ana bileşene DI ile kaydolur, referans / signal ile çalışır (field: `ɵARN_FIELD`, `FieldRegistry`).
+  - Sınıf girdisi yok (`styleClass`, `customClass`, `pt`): host class'ı yeter; overlay parçasında `panelClass` ([karar](../decisions/2026-12.md) "Sınıf girdisi yok"). Örnek: [components/field.md](../components/field.md).

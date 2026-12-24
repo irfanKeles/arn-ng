@@ -14,7 +14,7 @@ Tablo asgari okuma listesidir; yeni bileşen [tam akışı](#yeni-bileşen-tam-a
 | İş | Oku |
 |---|---|
 | Yeni bileşen: iskelet, paket yeri, Angular kodu | `rules/architecture.md`, `rules/angular.md`, `components/_TEMPLATE.md` |
-| Yeni bileşen: stil, token, boyut, density; tema, dark mode | `rules/styling.md`, `components/tokens.md`, `components/tokens-sizes.md` |
+| Yeni bileşen: stil, token, boyut, density; tema, dark mode | `rules/styling.md`, `rules/component-css.md`, `components/tokens.md`, `components/tokens-sizes.md` |
 | Yeni bileşen: form, klavye, a11y, metinler | `rules/forms-a11y.md`, `rules/config-i18n-overlay.md`, `components/config-messages.md` |
 | Form davranışını değiştiren iş | `rules/forms-a11y.md`, `rules/forms-measurements.md` |
 | Bileşen referans dosyasını yazma / güncelleme | `rules/component-files.md`, `components/_TEMPLATE.md`, `components/INDEX.md` |
@@ -33,7 +33,7 @@ Tablo asgari okuma listesidir; yeni bileşen [tam akışı](#yeni-bileşen-tam-a
 
 ### Yeni bileşen: tam akış
 
-- Zorunlu, sırayla: `../../../ROADMAP.md`, bu dosya ([Değişmez kararlar](#değişmez-kararlar-eski-1), ["Bitti" tanımı](#bileşen-bitti-tanımı-definition-of-done-eski-12)), `components/INDEX.md`, `rules/architecture.md`, `rules/angular.md`, `components/_TEMPLATE.md`, `rules/styling.md`, `components/tokens.md`,
+- Zorunlu, sırayla: `../../../ROADMAP.md`, bu dosya ([Değişmez kararlar](#değişmez-kararlar-eski-1), ["Bitti" tanımı](#bileşen-bitti-tanımı-definition-of-done-eski-12)), `components/INDEX.md`, `rules/architecture.md`, `rules/angular.md`, `components/_TEMPLATE.md`, `rules/styling.md`, `rules/component-css.md`, `components/tokens.md`,
   `rules/forms-a11y.md`, `rules/config-i18n-overlay.md`, `rules/quality.md`, `rules/component-files.md`.
 - Koşullu:
   1. `components/tokens-sizes.md`: bileşenin `size` girdisi ya da density'den etkilenen bir ölçüsü varsa.
@@ -71,7 +71,7 @@ Bir bileşen ancak hepsi tamamsa bitmiştir:
 - [ ] `components/<ad>.md` yazıldı/güncellendi ve `components/INDEX.md`'ye eklendi (`rules/component-files.md`)
 - [ ] Public API gözden geçirildi, gereksiz export yok
 - [ ] Çok parçalı bileşense (select, dialog, menu) ek (a), (b), (c) maddeleri de sağlandı (`rules/quality.md`, "Çok parçalı bileşenin Bitti tanımına ek")
-- [ ] Parçası olan bileşende parça sözleşmesi v1 (`rules/styling.md`) uygulandı; davranış DI / referansla
+- [ ] Parçası olan bileşende parça sözleşmesi v1 (`rules/component-css.md`) uygulandı; davranış DI / referansla
 - [ ] Overview "What exists today" ve README entry point listesi (`../../../projects/ui/README.md` tablosu ve kök `../../../README.md` klasör listesi) güncellendi
 
 ## Yapılmaması gerekenler (özet) (eski §14)

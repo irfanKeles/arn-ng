@@ -44,7 +44,7 @@ Adım 3c-1b ve sonrası. Yardımcılar yalnız spec'lerde kullanılır (`propert
 
 ### Bileşen token'ları: `componentTokenMismatches`
 
-Bileşen token'ı tanımlanmaz, yedekle okunur (`rules/styling.md`). `scanTokenReferences(sheet)` kural metninden (`style.cssText`: `var()`'lı shorthand'in longhand'leri CSSOM'da boş okunur) her `var(--arn-…` adını toplar, `@media` ve iç içe kurallar dahil. `componentTokenMismatches(rows, sheet, inScope)`: tablo = okunan adlar (eksik, bilinmeyen, tekrar, kapsam dışı) ve kapsamdaki hiçbir ad tanımlı değil (tanım bulunursa seçicisiyle). Bileşen CSS'i `?source` ile alınır (Button: `ui/button/src/button.css`). Host directive girdileri `reflectComponentType`'ta görünmez; Button sayfası ripple alias'larını AOT derlenen bir probe şablonuyla sınar.
+Bileşen token'ı tanımlanmaz, yedekle okunur (`rules/component-css.md`). `scanTokenReferences(sheet)` kural metninden (`style.cssText`: `var()`'lı shorthand'in longhand'leri CSSOM'da boş okunur) her `var(--arn-…` adını toplar, `@media` ve iç içe kurallar dahil. `componentTokenMismatches(rows, sheet, inScope)`: tablo = okunan adlar (eksik, bilinmeyen, tekrar, kapsam dışı) ve kapsamdaki hiçbir ad tanımlı değil (tanım bulunursa seçicisiyle). Bileşen CSS'i `?source` ile alınır (Button: `ui/button/src/button.css`). Host directive girdileri `reflectComponentType`'ta görünmez; Button sayfası ripple alias'larını AOT derlenen bir probe şablonuyla sınar.
 
 ### Tablo türü `properties`
 

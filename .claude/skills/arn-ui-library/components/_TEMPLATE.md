@@ -30,7 +30,7 @@ Kapanış ref.closed'tan { reason, result } olarak okunur (overlay-close.md); ne
 ## 3. Token'lar
 
 <!--
-Bileşen token'ı TANIMLANMAZ (ne host'ta ne :root'ta), özellik onu yedekle okur (../rules/styling.md, örnek: button.md). Örüntü (tokens-sizes.md §2):
+Bileşen token'ı TANIMLANMAZ (ne host'ta ne :root'ta), özellik onu yedekle okur (../rules/component-css.md, örnek: button.md). Örüntü (tokens-sizes.md §2):
   block-size: var(--arn-<ad>-height, max(var(--arn-control-min-size), calc(var(--arn-control-height-<boyut>) * var(--arn-density))));
   padding-inline: var(--arn-<ad>-padding-inline, calc(var(--arn-control-padding-inline-<boyut>) * var(--arn-density)));
   font-size: var(--arn-<ad>-font-size, var(--arn-control-font-size-<boyut>));   (density uygulanmaz)
