@@ -1,4 +1,4 @@
-import type { ArnBadgeVariant } from '@arn-ng/ui/badge';
+import type { ArnBadgeVariant, ArnSeverity } from '@arn-ng/ui/badge';
 import type { DocsApiInput, DocsApiSlot, DocsApiToken } from '../../api/docs-api';
 import type { DocsTableView } from '../../api/docs-table';
 
@@ -8,11 +8,18 @@ import type { DocsTableView } from '../../api/docs-table';
 
 export const BADGE_INPUTS: readonly DocsApiInput[] = [
   {
-    name: 'variant',
-    type: "'default' | 'secondary' | 'destructive' | 'success' | 'warning' | 'info' | 'outline'",
+    name: 'severity',
+    type: "'primary' | 'secondary' | 'success' | 'info' | 'warning' | 'destructive'",
     default: 'undefined',
     description:
-      "The look of the badge. Not given, it comes from defaults.badge.variant of the configuration, else 'default'. A link is not a variant: put arnBadge on an <a>.",
+      "What the badge means: its color, in every variant. Not given, it comes from defaults.badge.severity of the configuration, else 'primary'.",
+  },
+  {
+    name: 'variant',
+    type: "'solid' | 'soft' | 'outline'",
+    default: 'undefined',
+    description:
+      "How the color is drawn. Not given, it comes from defaults.badge.variant of the configuration, else 'solid'. A link is not a variant: put arnBadge on an <a>.",
   },
   {
     name: 'count',
@@ -108,130 +115,162 @@ export const BADGE_SIZE_TOKENS: readonly DocsApiToken[] = [
 ];
 
 /**
- * The general color tokens: each wins over the variant tokens below. `<variant>` is the badge's
- * variant; its own token holds the library value as the fallback.
+ * The general color tokens: each wins over the severity and variant tokens below. `<severity>` is
+ * the badge's severity; its own token holds the library value as the fallback.
  */
 export const BADGE_COLOR_TOKENS: readonly DocsApiToken[] = [
   {
-    name: '--arn-badge-bg',
-    default: 'var(--arn-badge-<variant>-bg, …)',
+    name: '--arn-badge-color',
+    default: 'var(--arn-badge-<severity>-color, …)',
     description:
-      'The fill of every variant, dots included. In every variant but outline the hover of a link derives from it.',
+      'One color for the whole badge: the fill of solid and of a dot, the text, border and tint of the others. Used as it is in both color schemes: give light-dark(light, dark). It does not set the text of solid: give --arn-badge-fg too.',
+  },
+  {
+    name: '--arn-badge-bg',
+    default: 'var(--arn-badge-color, …)',
+    description:
+      'The fill of every variant, dots included. In solid the hover of a link derives from it. outline: else --arn-badge-outline-bg.',
   },
   {
     name: '--arn-badge-fg',
-    default: 'var(--arn-badge-<variant>-fg, …)',
-    description: 'The text of every variant.',
+    default: 'var(--arn-badge-<severity>-fg, …)',
+    description: 'The text of every variant. Without it, soft and outline use <color>.',
   },
   {
     name: '--arn-badge-border-color',
-    default: 'var(--arn-badge-<variant>-border-color, …)',
-    description: 'The 1px border every variant has, and the ring of an outline dot.',
+    default: 'transparent',
+    description:
+      'The 1px border every variant has, and the ring of an outline dot. soft and outline: else their own border-color token.',
   },
   {
     name: '--arn-badge-bg-hover',
-    default: 'var(--arn-badge-<variant>-bg-hover, …)',
+    default: 'var(--arn-badge-<severity>-bg-hover, …)',
     description:
-      'The fill of a link under a hovering pointer, only where the device can hover, in every variant.',
+      'The fill of a link under a hovering pointer, only where the device can hover, in every variant. soft: else 20% of <color>; outline: else --arn-badge-outline-bg-hover.',
   },
   {
     name: '--arn-badge-ring-color',
     default: 'var(--arn-ring)',
     description:
-      'The 3px focus ring of a link and its border while focused. destructive, success, warning, info: --arn-<variant>.',
+      'The 3px focus ring of a link and its border while focused. success, info, warning, destructive: --arn-<severity>. It does not follow --arn-badge-color.',
   },
 ];
 
-/** One variant's colors: the library values, read when neither the general token nor this is set. */
-interface VariantColors {
+/** One severity's colors: the library values, read when no token of a stronger step is set. */
+interface SeverityColors {
+  readonly color: string;
   readonly bg: string;
-  readonly fg: string;
-  readonly border: string;
   readonly hover: string;
-  /** The link hover derives from the fill in effect (<bg>). */
-  readonly derived: boolean;
-  /** What a dot of this variant does with the bg and border-color tokens. */
-  readonly dotBg: string;
-  readonly dotBorder?: string;
+  readonly colorNote?: string;
+  /** What a dot does with the bg token. */
+  readonly dot: string;
 }
 
-function variantTokens(variant: ArnBadgeVariant, colors: VariantColors): readonly DocsApiToken[] {
-  const token = (property: string): string => `--arn-badge-${variant}-${property}`;
+function severityTokens(
+  severity: ArnSeverity,
+  { color, bg, hover, colorNote, dot }: SeverityColors,
+): readonly DocsApiToken[] {
+  const token = (property: string): string => `--arn-badge-${severity}-${property}`;
 
   return [
-    { name: token('bg'), default: colors.bg, description: `The fill. ${colors.dotBg}` },
-    { name: token('fg'), default: colors.fg, description: 'The text.' },
     {
-      name: token('border-color'),
-      default: colors.border,
-      description: colors.dotBorder ? `The 1px border. ${colors.dotBorder}` : 'The 1px border.',
+      name: token('color'),
+      default: color,
+      description:
+        colorNote ??
+        'The color of the severity: the text, border and tint of soft and outline, the fill of solid, and the dot.',
+    },
+    { name: token('bg'), default: bg, description: `The fill of solid. ${dot}` },
+    {
+      name: token('fg'),
+      default: `var(--arn-${severity}-foreground)`,
+      description: 'The text of solid.',
     },
     {
       name: token('bg-hover'),
-      default: colors.hover,
-      description: colors.derived
-        ? 'The fill of a link under a hovering pointer. Without it, derived from <bg>, the fill in effect.'
-        : 'The fill of a link under a hovering pointer. Not derived from the fill: give it too when you change the fill.',
+      default: hover,
+      description:
+        'The fill of a solid link under a hovering pointer. Without it, derived from <bg>, the fill in effect.',
     },
   ];
 }
 
-const NOT_ON_A_DOT = 'A dot does not read it: it stays --arn-muted-foreground (3:1).';
+/** The four tones: the same pattern (decisions 2026-12, "Durum renkleri"). */
+const TONED = ['success', 'info', 'warning', 'destructive'] as const;
 
-/** destructive and the status colors: the same pattern (decisions 2026-12, "Durum renkleri"). */
-const TONED = ['destructive', 'success', 'warning', 'info'] as const;
+const toned = (severity: (typeof TONED)[number]): SeverityColors => ({
+  color: `var(--arn-${severity})`,
+  bg: 'light-dark(<color>, color-mix(in oklab, <color> 60%, var(--arn-background)))',
+  hover:
+    'light-dark(color-mix(in oklab, <bg> 92%, var(--arn-black)), color-mix(in oklab, <bg> 83.3333%, var(--arn-background)))',
+  dot: 'Also the fill of a solid dot, whose library value is the plain <color>.',
+});
 
-function toned(color: (typeof TONED)[number]): VariantColors {
-  return {
-    bg: `light-dark(var(--arn-${color}), color-mix(in oklab, var(--arn-${color}) 60%, var(--arn-background)))`,
-    fg: `var(--arn-${color}-foreground)`,
-    border: 'transparent',
-    hover:
-      'light-dark(color-mix(in oklab, <bg> 92%, var(--arn-black)), color-mix(in oklab, <bg> 83.3333%, var(--arn-background)))',
-    derived: true,
-    dotBg: `Also the fill of a dot, whose library value is the plain --arn-${color}.`,
-  };
-}
+/** One Styling table per severity, in the order of the severity input's type. */
+export const BADGE_SEVERITY_TOKENS: readonly {
+  readonly severity: ArnSeverity;
+  readonly rows: readonly DocsApiToken[];
+}[] = [
+  {
+    severity: 'primary',
+    rows: severityTokens('primary', {
+      color: 'var(--arn-primary)',
+      bg: '<color>',
+      hover: 'color-mix(in oklab, <bg> 85%, var(--arn-background))',
+      dot: 'Also the fill of a solid dot.',
+    }),
+  },
+  {
+    severity: 'secondary',
+    rows: severityTokens('secondary', {
+      color: 'none',
+      colorNote:
+        'None: soft and outline are neutral (--arn-secondary, --arn-foreground, --arn-border). Set, it colors them and the dot as any other severity. The fill of solid does not follow it.',
+      bg: 'var(--arn-secondary)',
+      hover: 'color-mix(in oklab, <bg> 85%, var(--arn-foreground))',
+      dot: 'A dot does not read it: it stays --arn-muted-foreground (3:1).',
+    }),
+  },
+  ...TONED.map((severity) => ({ severity, rows: severityTokens(severity, toned(severity)) })),
+];
 
-/** One Styling table per variant, in the order of the variant input's type. */
+/** The variants with tokens of their own: in every severity. solid is the severity tables. */
 export const BADGE_VARIANT_TOKENS: readonly {
   readonly variant: ArnBadgeVariant;
   readonly rows: readonly DocsApiToken[];
 }[] = [
   {
-    variant: 'default',
-    rows: variantTokens('default', {
-      bg: 'var(--arn-primary)',
-      fg: 'var(--arn-primary-foreground)',
-      border: 'transparent',
-      hover: 'color-mix(in oklab, <bg> 85%, var(--arn-background))',
-      derived: true,
-      dotBg: 'Also the fill of a dot.',
-    }),
+    variant: 'soft',
+    rows: [
+      {
+        name: '--arn-badge-soft-border-color',
+        default: 'color-mix(in oklab, <color> 40%, transparent)',
+        description:
+          'The 1px border; transparent gives a soft badge without one. secondary: var(--arn-border). A dot does not read it.',
+      },
+    ],
   },
-  {
-    variant: 'secondary',
-    rows: variantTokens('secondary', {
-      bg: 'var(--arn-secondary)',
-      fg: 'var(--arn-secondary-foreground)',
-      border: 'transparent',
-      hover: 'color-mix(in oklab, <bg> 85%, var(--arn-foreground))',
-      derived: true,
-      dotBg: NOT_ON_A_DOT,
-    }),
-  },
-  ...TONED.map((variant) => ({ variant, rows: variantTokens(variant, toned(variant)) })),
   {
     variant: 'outline',
-    rows: variantTokens('outline', {
-      bg: 'transparent',
-      fg: 'var(--arn-foreground)',
-      border: 'var(--arn-border)',
-      hover: 'var(--arn-muted)',
-      derived: false,
-      dotBg: 'A dot does not read it.',
-      dotBorder: NOT_ON_A_DOT,
-    }),
+    rows: [
+      {
+        name: '--arn-badge-outline-bg',
+        default: 'transparent',
+        description:
+          'The fill. The hover does not derive from it: give it too. A dot does not read it.',
+      },
+      {
+        name: '--arn-badge-outline-border-color',
+        default: 'color-mix(in oklab, <color> 40%, transparent)',
+        description:
+          'The 1px border. secondary: var(--arn-border). A dot does not read it: its ring is the plain <color>.',
+      },
+      {
+        name: '--arn-badge-outline-bg-hover',
+        default: 'color-mix(in oklab, <color> 12%, transparent)',
+        description: 'The fill of a link under a hovering pointer. secondary: var(--arn-muted).',
+      },
+    ],
   },
 ];
 
@@ -260,6 +299,38 @@ export const BADGE_KEYS: DocsTableView = {
     {
       name: 'Enter',
       cells: [{ text: 'Follows a link badge.', code: false }],
+    },
+  ],
+};
+
+/** "Your own class": the three places a color can be written, side by side. */
+export const BADGE_WAYS: DocsTableView = {
+  caption: 'Three ways to change a color',
+  columns: ['Way', 'Token', 'Changes'],
+  rows: [
+    {
+      name: ':root in your styles',
+      cells: [
+        { text: '--arn-badge-primary-color', code: true },
+        { text: 'Every badge of that severity, in the whole app.', code: false },
+      ],
+    },
+    {
+      name: 'A class',
+      cells: [
+        { text: '--arn-badge-color', code: true },
+        {
+          text: 'Only the badges with the class, in any severity. It wins over the other two.',
+          code: false,
+        },
+      ],
+    },
+    {
+      name: 'A TypeScript preset',
+      cells: [
+        { text: 'components.badge.primary.color', code: true },
+        { text: 'The same as :root; a rule of yours outside a layer wins over it.', code: false },
+      ],
     },
   ],
 };

@@ -161,9 +161,10 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
         slug: 'button',
         title: 'Button',
         description:
-          'Triggers an action, or styles a link as a button, in several variants and sizes.',
+          'Triggers an action, or styles a link as a button, in several severities, variants and sizes.',
         sections: [
           { id: 'import', heading: 'Import' },
+          { id: 'severity', heading: 'Severity' },
           { id: 'variants', heading: 'Variants' },
           { id: 'disabled', heading: 'Disabled' },
           { id: 'sizes', heading: 'Sizes' },
@@ -186,6 +187,7 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
         description: 'A short label, count or status, on its own or on a button.',
         sections: [
           { id: 'import', heading: 'Import' },
+          { id: 'severity', heading: 'Severity' },
           { id: 'variants', heading: 'Variants' },
           { id: 'count', heading: 'Count' },
           { id: 'dot', heading: 'Dot' },
@@ -194,6 +196,7 @@ export const DOCS_NAV: readonly DocsNavCategory[] = [
           { id: 'as-a-link', heading: 'As a link' },
           { id: 'disabled-link', heading: 'Disabled link' },
           { id: 'on-a-button', heading: 'On a button' },
+          { id: 'your-own-class', heading: 'Your own class' },
           { id: 'accessibility', heading: 'Accessibility' },
           { id: 'api', heading: 'API' },
           { id: 'styling', heading: 'Styling' },

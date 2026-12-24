@@ -29,8 +29,9 @@
   </p>
 
   <p>
-    The size and variant of a component have one more step: a component default, which every level
-    can give and which wins over the <code>size</code> setting. See Component defaults below.
+    The size, severity and variant of a component have one more step: a component default, which
+    every level can give and which wins over the <code>size</code> setting. See Component defaults
+    below.
   </p>
 </docs-section>
 
@@ -89,9 +90,10 @@
 
 <docs-section sectionId="component-defaults" heading="Component defaults">
   <p>
-    <code>defaults</code> gives a component its look where its own input is not given: the size and
-    variant of the button, the variant of the badge and the size of the input. The input group has
-    no key of its own: <code>defaults.input.size</code> is its default too.
+    <code>defaults</code> gives a component its look where its own input is not given: the size,
+    severity and variant of the button, the severity and variant of the badge and the size of the
+    input. The input group has no key of its own: <code>defaults.input.size</code> is its default
+    too.
   </p>
 
   <docs-table [view]="defaultsPrecedence" />
@@ -128,7 +130,7 @@
     >
     merges into the current defaults; a value once given stays until another one replaces it. Give
     the value you want, for example
-    <code>setDefaults(&#123; button: &#123; variant: 'default' &#125; &#125;)</code>.
+    <code>setDefaults(&#123; button: &#123; variant: 'solid' &#125; &#125;)</code>.
   </p>
 
   <p class="docs-defaults-excluded">

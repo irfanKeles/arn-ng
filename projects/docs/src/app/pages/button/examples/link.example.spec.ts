@@ -15,7 +15,7 @@ describe('ButtonLinkExampleComponent', () => {
     expect(all.map((link) => link.tagName)).toEqual(['A', 'A', 'A']);
     expect(all.every((link) => link.getAttribute('href')?.startsWith('https://'))).toBe(true);
     expect(all.map((link) => link.getAttribute('data-variant'))).toEqual([
-      'default',
+      'solid',
       'outline',
       'link',
     ]);

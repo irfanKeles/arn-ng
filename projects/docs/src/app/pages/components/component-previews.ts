@@ -32,7 +32,7 @@ const FIELD = `:host {
   imports: [ArnButton],
   template: `
     <button arnButton type="button">Button</button>
-    <button arnButton type="button" variant="outline">Outline</button>
+    <button arnButton type="button" severity="secondary" variant="outline">Outline</button>
   `,
   styles: ROW,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,8 +44,8 @@ export class ButtonPreviewComponent {}
   imports: [ArnBadge],
   template: `
     <arn-badge>Badge</arn-badge>
-    <arn-badge variant="secondary">Secondary</arn-badge>
-    <arn-badge variant="outline">Outline</arn-badge>
+    <arn-badge severity="secondary">Secondary</arn-badge>
+    <arn-badge severity="secondary" variant="outline">Outline</arn-badge>
   `,
   styles: ROW,
   changeDetection: ChangeDetectionStrategy.OnPush,

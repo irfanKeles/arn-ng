@@ -125,9 +125,14 @@ export const PANE_CSS_CODE = `/* Or a rule of yours outside any layer, with more
   display: block;
 }`;
 
-export const HOOKS_CODE = `/* The variant and the size of the component, as attributes on its element */
+export const HOOKS_CODE = `/* The severity, variant and size of the component, as attributes on its element */
 .arn-button[data-variant='outline'] {
   --arn-button-border-color: var(--arn-primary);
+}
+
+/* One combination of the two */
+.arn-badge[data-severity='destructive'][data-variant='soft'] {
+  --arn-badge-border-color: transparent;
 }
 
 .arn-input[data-size='lg'],

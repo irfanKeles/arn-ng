@@ -1,5 +1,5 @@
 /*
- * Only the secondary variant, in this container. In your styles.css, :root works the same way
+ * Only the solid secondary buttons, in this container. In your styles.css, :root works the same way
  * for the whole app.
  */
 .brand-secondary {
@@ -7,9 +7,16 @@
   --arn-button-secondary-fg: light-dark(oklch(40% 0.14 255deg), oklch(93% 0.03 255deg));
 }
 
-/* One button: the hover and pressed fills are derived from this fill */
-.brand-button {
-  --arn-button-bg: light-dark(oklch(42% 0.2 262deg), oklch(80% 0.1 262deg));
+/*
+ * One color for a button. It is used as it is in both color schemes, so give both with light-dark().
+ * The text on a solid fill is not computed from it: give it too, for solid only (on the others
+ * it would replace the brand color of the text).
+ */
+.brand {
+  --arn-button-color: light-dark(oklch(42% 0.2 262deg), oklch(80% 0.1 262deg));
+}
+
+.brand[data-variant='solid'] {
   --arn-button-fg: light-dark(oklch(99% 0 0deg), oklch(22% 0.05 262deg));
 }
 

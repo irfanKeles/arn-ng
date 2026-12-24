@@ -45,8 +45,9 @@
 
   <p>
     Three status colors are our addition: <code>--arn-success</code>, <code>--arn-warning</code> and
-    <code>--arn-info</code>, each with a white <code>-foreground</code>. The badge has a variant for
-    each. A color alone does not tell everyone the status (WCAG 1.4.1): put it in words too.
+    <code>--arn-info</code>, each with a white <code>-foreground</code>. They are severities of the
+    button and the badge. A color alone does not tell everyone the status (WCAG 1.4.1): put it in
+    words too.
   </p>
 
   <p>
@@ -175,9 +176,10 @@
     </li>
     <li><code>control</code>: height, inline padding, font size, icon size and gap, per size.</li>
     <li>
-      <code>components</code>: the colors of the button and the badge, under a variant, and their
-      radius; the tokens of the input, the input group, the checkbox and the field that do not
-      depend on the size.
+      <code>components</code>: the colors of the button and the badge, under a severity
+      (<code>primary</code>, <code>success</code>, …) or a variant (<code>outline</code>,
+      <code>ghost</code>, <code>soft</code>), and their radius; the tokens of the input, the input
+      group, the checkbox and the field that do not depend on the size.
     </li>
     <li>
       <code>zIndex</code>: the overlay layers, and <code>overlay</code>, the overlay container
@@ -248,11 +250,12 @@
 
 <docs-section sectionId="hooks" heading="Styling hooks">
   <p>
-    Components write their variant and size as attributes on their own element, for your selectors:
-    <code>data-variant</code> on the button and the badge, <code>data-size</code> on the button, the
-    input and the input group. Their values are the input values (<code>outline</code>,
-    <code>lg</code>, …); <code>data-size</code> is the component's own size input, else the
-    configuration's. A group does not pass its size on: an input or a button inside
+    Components write their severity, variant and size as attributes on their own element, for your
+    selectors: <code>data-severity</code> and <code>data-variant</code> on the button and the badge,
+    <code>data-size</code> on the button, the input and the input group. Their values are the input
+    values (<code>success</code>, <code>outline</code>, <code>lg</code>, …);
+    <code>data-size</code> is the component's own size input, else the configuration's. A group does
+    not pass its size on: an input or a button inside
     <code>&lt;arn-input-group size="lg"&gt;</code> keeps its own <code>data-size</code>, so select
     it through the group, <code>.arn-input-group[data-size='lg'] &gt; .arn-input</code>. They are
     part of the styling contract: renaming one is a breaking change.

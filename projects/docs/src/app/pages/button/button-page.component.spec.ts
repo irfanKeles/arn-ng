@@ -6,7 +6,7 @@ import { ArnConfigService, provideArn } from '@arn-ng/ui/core';
 import { ArnRippleDirective } from '@arn-ng/ui/ripple';
 import buttonCss from '../../../../../ui/button/src/button.css?source' with { loader: 'text' };
 import { expectNoA11yViolations } from '../../../../../ui/testing/a11y';
-import { cssFallbacks } from '../../api/testing/css-fallbacks';
+import { cssFallbacks, normalizeCss } from '../../api/testing/css-fallbacks';
 import { directiveTemplateNames, expectApiMatchesComponent } from '../../api/testing/expect-api';
 import { componentTokenMismatches } from '../../api/testing/token-mismatches';
 import { query, resetDocument, text } from '../../testing/dom';
@@ -20,18 +20,21 @@ import {
   BUTTON_KEYS,
   BUTTON_SIZE_TOKENS,
   BUTTON_SLOTS,
+  BUTTON_SEVERITY_TOKENS,
   BUTTON_VARIANT_TOKENS,
 } from './button.api';
 import { ButtonPageComponent } from './button-page.component';
 import { exampleOptions } from '../../testing/example-card';
 
-/** Every Styling row, in the order of the page: Size, Color, then one table per variant. */
+/** Every Styling row, in the order of the page: Size, Color, the severities, the variants. */
 const ALL_TOKENS = [
   ...BUTTON_SIZE_TOKENS,
   ...BUTTON_COLOR_TOKENS,
+  ...BUTTON_SEVERITY_TOKENS.flatMap((table) => table.rows),
   ...BUTTON_VARIANT_TOKENS.flatMap((table) => table.rows),
 ];
-const VARIANTS = ['default', 'secondary', 'destructive', 'outline', 'ghost', 'link'];
+const SEVERITIES = ['primary', 'secondary', 'success', 'info', 'warning', 'destructive'];
+const VARIANTS = ['outline', 'ghost'];
 
 /** The ripple inputs the button opens through its host directive, under the button's names. */
 const RIPPLE_ALIASES = ['ripple', 'rippleColor', 'rippleCentered'];
@@ -51,40 +54,6 @@ const RIPPLE_ALIASES = ['ripple', 'rippleColor', 'rippleCentered'];
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class RippleAliasesProbe {}
-
-/** The two colors of `light-dark(a, b)`; any other value is the same in both color schemes. */
-function schemeColors(value: string): readonly [light: string, dark: string] {
-  if (!value.startsWith('light-dark(')) {
-    return [value, value];
-  }
-
-  const inner = value.slice('light-dark('.length, -1);
-  let depth = 0;
-
-  for (let index = 0; index < inner.length; index++) {
-    const char = inner[index];
-
-    depth += char === '(' ? 1 : char === ')' ? -1 : 0;
-
-    if (char === ',' && depth === 0) {
-      return [inner.slice(0, index).trim(), inner.slice(index + 1).trim()];
-    }
-  }
-
-  return [value, value];
-}
-
-/**
- * A documented default with `<bg>` written out as the stylesheet does: the fill in effect, in the
- * first <bg> with the light library value and in the second with the dark one (the destructive
- * fill is written once per color scheme).
- */
-function withFill(value: string, fill: (bg: string) => string, bg: string): string {
-  const [light, dark] = schemeColors(bg);
-  let seen = 0;
-
-  return value.replaceAll('<bg>', () => fill(seen++ === 0 ? light : dark));
-}
 
 describe('ButtonPageComponent', () => {
   interface Page {
@@ -130,6 +99,7 @@ describe('ButtonPageComponent', () => {
           .map((section) => section.id()),
       ).toEqual([
         'import',
+        'severity',
         'variants',
         'disabled',
         'sizes',
@@ -162,6 +132,13 @@ describe('ButtonPageComponent', () => {
       expect(section).toContain('not a fit for a link inside running text');
     });
 
+    it('gives the two notes on --arn-button-color: light-dark() and the text of solid', async () => {
+      const section = text(query(await create(), 'docs-section:has(#custom-colors)'));
+
+      expect(section).toContain('light-dark(light, dark)');
+      expect(section).toContain('is not computed from the color');
+    });
+
     it('documents the ripple limit of a disabled button', async () => {
       const section = text(query(await create(), 'docs-section:has(#accessibility)'));
 
@@ -170,14 +147,16 @@ describe('ButtonPageComponent', () => {
   });
 
   describe('examples', () => {
-    it('shows nine examples, each with HTML, TS and CSS options', async () => {
+    it('shows eleven examples, each with HTML, TS and CSS options', async () => {
       const { element, fixture } = await render();
       const examples = Array.from(element.querySelectorAll('docs-example'));
 
       expect(
         examples.map((example) => example.firstElementChild?.firstElementChild?.tagName),
       ).toEqual([
+        'DOCS-BUTTON-SEVERITY-EXAMPLE',
         'DOCS-BUTTON-VARIANTS-EXAMPLE',
+        'DOCS-BUTTON-LOOKS-EXAMPLE',
         'DOCS-BUTTON-DISABLED-EXAMPLE',
         'DOCS-BUTTON-SIZES-EXAMPLE',
         'DOCS-BUTTON-ICONS-EXAMPLE',
@@ -226,7 +205,9 @@ describe('ButtonPageComponent', () => {
         default: 'undefined',
         source: [true, true],
       });
-      expect(cell('variant', 'defaults.button.variant', "'default'")).toBe(true);
+      expect(cell('variant', 'defaults.button.variant', "'solid'")).toBe(true);
+      expect(row('severity')).toEqual({ default: 'undefined', source: [true, true] });
+      expect(cell('severity', 'defaults.button.severity', "'primary'")).toBe(true);
       expect(row('size')).toEqual({
         default: 'undefined',
         source: [true, true],
@@ -264,15 +245,143 @@ describe('ButtonPageComponent', () => {
       ).toEqual([]);
     });
 
-    it('has one table of five tokens per variant, in the order of the variant input', () => {
-      expect(BUTTON_VARIANT_TOKENS.map((table) => table.variant)).toEqual(VARIANTS);
-      expect(BUTTON_VARIANT_TOKENS.map((table) => table.rows.map((row) => row.name))).toEqual(
-        VARIANTS.map((variant) =>
-          ['bg', 'fg', 'border-color', 'bg-hover', 'bg-active'].map(
-            (property) => `--arn-button-${variant}-${property}`,
+    it('has one table per severity and one per variant with tokens, in the order of the inputs', () => {
+      expect(
+        BUTTON_SEVERITY_TOKENS.map((table) => [table.severity, table.rows.map((row) => row.name)]),
+      ).toEqual(
+        SEVERITIES.map((severity) => [
+          severity,
+          ['color', 'bg', 'fg', 'bg-hover', 'bg-active'].map(
+            (property) => `--arn-button-${severity}-${property}`,
           ),
-        ),
+        ]),
       );
+      expect(
+        BUTTON_VARIANT_TOKENS.map((table) => [table.variant, table.rows.map((row) => row.name)]),
+      ).toEqual(
+        (
+          [
+            ['outline', ['bg', 'border-color', 'bg-hover', 'bg-active']],
+            ['ghost', ['bg', 'bg-hover', 'bg-active']],
+          ] as const
+        ).map(([variant, properties]) => [
+          variant,
+          properties.map((property) => `--arn-button-${variant}-${property}`),
+        ]),
+      );
+    });
+
+    // The stylesheet writes the severity steps through private names (--_arn-button-*)
+    it('a general color token falls back to the step the table names', () => {
+      const css = normalizeCss(buttonCss);
+
+      expect(
+        BUTTON_COLOR_TOKENS.flatMap((row) => {
+          const written = cssFallbacks(buttonCss, row.name);
+          const property = /<severity>-([a-z-]+)/.exec(row.default)?.[1];
+
+          if (property) {
+            const name = `--_arn-button-severity${property === 'color' ? '' : `-${property}`}`;
+
+            return [
+              ...(written.some((value) => value.includes(`var(${name}`)) ? [] : [row.name]),
+              ...SEVERITIES.filter(
+                (severity) => !css.includes(`${name}: var(--arn-button-${severity}-${property}`),
+              ).map((severity) => `${row.name}: ${severity} is not bound`),
+            ];
+          }
+
+          const start = row.default.replace(', …)', ',');
+
+          return written.some((value) => value.startsWith(start)) ||
+            css.includes(`--_arn-button-ring: ${row.default};`)
+            ? []
+            : [`${row.name}: ${row.default} is not in [${written.join(' | ')}]`];
+        }),
+      ).toEqual([]);
+    });
+
+    it('each formula is one the stylesheet writes; <bg> is the fill, <color> the color in effect', () => {
+      const css = normalizeCss(buttonCss);
+
+      expect(
+        [
+          ...BUTTON_SEVERITY_TOKENS.flatMap(({ rows }) =>
+            rows.map((row) => [row, '--_arn-button-severity'] as const),
+          ),
+          ...BUTTON_VARIANT_TOKENS.flatMap(({ rows }) =>
+            rows.map((row) => [row, '--_arn-button-tone'] as const),
+          ),
+        ]
+          .filter(([row]) => row.default.includes('<'))
+          .map(
+            ([row, color]) =>
+              [
+                row.name,
+                row.default
+                  .replaceAll('<bg>', 'var(--_arn-button-fill)')
+                  .replaceAll('<color>', `var(${color})`)
+                  // outline and ghost share one tint, over the fill below it (--_arn-button-under)
+                  .replace(
+                    /^(color-mix\(in oklab, var\(--_arn-button-tone\) 1[08]%, )(var\(--arn-background\)|transparent)\)$/,
+                    '$1var(--_arn-button-under))',
+                  ),
+              ] as const,
+          )
+          .filter(([, value]) => !css.includes(value))
+          .map(([name, value]) => `${name}: ${value} is not in the stylesheet`),
+      ).toEqual([]);
+    });
+
+    // What the words of the table mean on the element: a token set to its documented value, with
+    // <color> and <bg> written out, paints what the library paints
+    it('a token set to its documented default changes nothing', async () => {
+      const host = document.createElement('div');
+
+      document.body.append(host);
+
+      try {
+        const changed: string[] = [];
+
+        await create();
+
+        for (const { severity, rows } of BUTTON_SEVERITY_TOKENS) {
+          for (const row of rows.filter((entry) => !/hover|active/.test(entry.name))) {
+            for (const scheme of ['light', 'dark']) {
+              host.className = scheme;
+              host.innerHTML = ['solid', 'outline']
+                .map(
+                  (variant) =>
+                    `<span class="arn-button" data-severity="${severity}" data-variant="${variant}">x</span>`,
+                )
+                .join('');
+
+              const paint = (): string =>
+                Array.from(host.children, (element) => {
+                  const style = getComputedStyle(element);
+
+                  return [style.backgroundColor, style.color, style.borderTopColor].join(' ');
+                }).join(' | ');
+              const before = paint();
+
+              if (row.default !== 'none') {
+                host.style.setProperty(
+                  row.name,
+                  row.default.replaceAll('<color>', `var(--arn-${severity})`),
+                );
+              }
+              if (paint() !== before) {
+                changed.push(`${scheme} ${row.name}`);
+              }
+              host.removeAttribute('style');
+            }
+          }
+        }
+
+        expect(changed).toEqual([]);
+      } finally {
+        host.remove();
+      }
     });
 
     it('gives each token, as its default, a fallback the stylesheet really writes (every size for <size>)', () => {
@@ -288,45 +397,6 @@ describe('ButtonPageComponent', () => {
           return expected
             .filter((value) => !written.includes(value))
             .map((value) => `${row.name}: ${value} is not in [${written.join(' | ')}]`);
-        }),
-      ).toEqual([]);
-    });
-
-    it('a general color token falls back to the token of every variant (<variant>)', () => {
-      expect(
-        BUTTON_COLOR_TOKENS.flatMap((row) => {
-          const written = cssFallbacks(buttonCss, row.name);
-
-          if (!row.default.includes('<variant>')) {
-            return written.includes(row.default)
-              ? []
-              : [`${row.name}: ${row.default} is not in [${written.join(' | ')}]`];
-          }
-
-          return VARIANTS.map((variant) =>
-            row.default.replace('<variant>', variant).replace(', …)', ','),
-          )
-            .filter((prefix) => !written.some((value) => value.startsWith(prefix)))
-            .map((prefix) => `${row.name}: no fallback starts with ${prefix}`);
-        }),
-      ).toEqual([]);
-    });
-
-    it('a variant token falls back to the library value; <bg> is the fill in effect', () => {
-      expect(
-        BUTTON_VARIANT_TOKENS.flatMap(({ variant, rows }) => {
-          const bg = rows.find((row) => row.name.endsWith(`-${variant}-bg`))?.default ?? '';
-          const fill = (value: string): string =>
-            `var(--arn-button-bg, var(--arn-button-${variant}-bg, ${value}))`;
-
-          return rows.flatMap((row) => {
-            const written = cssFallbacks(buttonCss, row.name);
-            const value = withFill(row.default, fill, bg);
-
-            return written.includes(value)
-              ? []
-              : [`${row.name}: ${value} is not in [${written.join(' | ')}]`];
-          });
         }),
       ).toEqual([]);
     });
@@ -353,6 +423,7 @@ describe('ButtonPageComponent', () => {
         'Templates',
         'Size',
         'Color',
+        ...SEVERITIES.map((severity) => `${severity} severity`),
         ...VARIANTS.map((variant) => `${variant} variant`),
       ]);
       expect(names(api)).toEqual([
@@ -368,8 +439,8 @@ describe('ButtonPageComponent', () => {
   describe('site styles', () => {
     it('leaves a link styled as a button without the text-link color and underline', async () => {
       const element = await create();
-      const link = query(element, 'docs-button-link-example a[data-variant="default"]');
-      const button = query(element, 'docs-button-variants-example button[data-variant="default"]');
+      const link = query(element, 'docs-button-link-example a[data-variant="solid"]');
+      const button = query(element, 'docs-button-variants-example button[data-variant="solid"]');
 
       expect(getComputedStyle(link).textDecorationLine).toBe('none');
       expect(getComputedStyle(link).color).toBe(getComputedStyle(button).color);

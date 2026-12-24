@@ -52,12 +52,12 @@
 
 <docs-section sectionId="show-password" heading="Show password">
   <p>
-    Action buttons are <code>button[arnButton]</code> with <code>variant="ghost"</code>,
-    <code>size="xs"</code>, <code>iconOnly</code>, <code>type="button"</code> and an
-    <code>aria-label</code>. Use <code>ghost</code>: its fill shows only on hover, and it draws no
-    border of its own over the group's. A button first or last in the group has the gap on both
-    sides of it. This one is a toggle: its name stays "Show password" and
-    <code>aria-pressed</code> says whether the password shows.
+    Action buttons are <code>button[arnButton]</code> with <code>severity="secondary"</code>,
+    <code>variant="ghost"</code>, <code>size="xs"</code>, <code>iconOnly</code>,
+    <code>type="button"</code> and an <code>aria-label</code>. Use <code>ghost</code>: its fill
+    shows only on hover, and it draws no border of its own over the group's. A button first or last
+    in the group has the gap on both sides of it. This one is a toggle: its name stays "Show
+    password" and <code>aria-pressed</code> says whether the password shows.
   </p>
 
   <docs-example [html]="password.html" [ts]="password.ts" [css]="password.css">

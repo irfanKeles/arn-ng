@@ -1,0 +1,10 @@
+<ul class="looks">
+  @for (severity of severities; track severity) {
+    <li>
+      <span class="name">{{ severity }}</span>
+      @for (variant of variants; track variant) {
+        <arn-badge [severity]="severity" [variant]="variant">{{ variant }}</arn-badge>
+      }
+    </li>
+  }
+</ul>

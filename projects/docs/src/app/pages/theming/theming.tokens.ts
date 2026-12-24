@@ -131,7 +131,7 @@ export const COLOR_TOKENS: readonly DocsApiToken[] = [
     name: '--arn-success',
     default: 'light-dark(var(--arn-green-700), var(--arn-green-400))',
     description:
-      'A finished or healthy state. Not in shadcn; the badge has a success variant. Never the only sign of the status (WCAG 1.4.1).',
+      'A finished or healthy state. Not in shadcn; a severity of the button and the badge. Never the only sign of the status (WCAG 1.4.1).',
   },
   {
     name: '--arn-success-foreground',
@@ -142,7 +142,7 @@ export const COLOR_TOKENS: readonly DocsApiToken[] = [
     name: '--arn-warning',
     default: 'light-dark(var(--arn-amber-700), var(--arn-amber-400))',
     description:
-      'A state that needs a look soon. Not in shadcn; the badge has a warning variant. Never the only sign of the status.',
+      'A state that needs a look soon. Not in shadcn; a severity of the button and the badge. Never the only sign of the status.',
   },
   {
     name: '--arn-warning-foreground',
@@ -153,7 +153,7 @@ export const COLOR_TOKENS: readonly DocsApiToken[] = [
     name: '--arn-info',
     default: 'light-dark(var(--arn-blue-600), var(--arn-blue-400))',
     description:
-      'A neutral notice. Not in shadcn; the badge has an info variant. Never the only sign of the status.',
+      'A neutral notice. Not in shadcn; a severity of the button and the badge. Never the only sign of the status.',
   },
   {
     name: '--arn-info-foreground',

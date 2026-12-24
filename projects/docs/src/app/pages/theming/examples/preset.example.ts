@@ -28,8 +28,8 @@ const accent: ArnPreset = {
   },
   components: {
     badge: {
-      default: {
-        bg: '{brand.accent}',
+      primary: {
+        color: '{brand.accent}',
         fg: { light: 'var(--arn-white)', dark: 'var(--arn-neutral-950)' },
       },
     },

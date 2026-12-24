@@ -1,0 +1,20 @@
+/* Layout of the preview only; the badges need no CSS of their own */
+.looks {
+  display: grid;
+  gap: calc(var(--arn-spacing) * 3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.looks li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--arn-spacing) * 3);
+  align-items: center;
+}
+
+.name {
+  inline-size: 6rem;
+  font-size: var(--arn-text-sm);
+}

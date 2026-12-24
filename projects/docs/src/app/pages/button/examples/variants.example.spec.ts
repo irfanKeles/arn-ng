@@ -8,27 +8,16 @@ describe('ButtonVariantsExampleComponent', () => {
     resetDocument(document);
   });
 
-  it('shows the six variants in order, as native buttons with a visible name', async () => {
+  it('shows the variants in order, solid first, all primary', async () => {
     const { element } = await renderExample(ButtonVariantsExampleComponent);
     const all = buttons(element);
+    const names = ['solid', 'outline', 'ghost', 'link'];
 
-    expect(all.map((button) => button.getAttribute('data-variant'))).toEqual([
-      'default',
-      'secondary',
-      'destructive',
-      'outline',
-      'ghost',
-      'link',
-    ]);
-    expect(all.map((button) => button.getAttribute('type'))).toEqual(Array(6).fill('button'));
-    expect(all.map((button) => text(button))).toEqual([
-      'Default',
-      'Secondary',
-      'Destructive',
-      'Outline',
-      'Ghost',
-      'Link',
-    ]);
+    expect(all.map((item) => item.getAttribute('data-variant'))).toEqual(names);
+    expect(all.map((item) => text(item).toLowerCase())).toEqual(names);
+    expect(new Set(all.map((item) => item.getAttribute('data-severity')))).toEqual(
+      new Set(['primary']),
+    );
   });
 
   for (const mode of A11Y_MODES) {

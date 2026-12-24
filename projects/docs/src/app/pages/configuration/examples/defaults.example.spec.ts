@@ -6,12 +6,12 @@ import { A11Y_MODES, renderExample } from '../../../testing/render-example';
 import { ConfigurationDefaultsExampleComponent, EXAMPLE_DEFAULTS } from './defaults.example';
 
 describe('ConfigurationDefaultsExampleComponent', () => {
-  /** Per part: the data-size / data-variant of its first button. */
+  /** Per part: data-size, data-severity and data-variant of its first button. */
   function firstButtons(element: HTMLElement): string[] {
     return Array.from(element.querySelectorAll('section')).map((part) => {
       const button = query(part, '.arn-button');
 
-      return `${String(button.getAttribute('data-size'))} ${String(button.getAttribute('data-variant'))}`;
+      return `${String(button.getAttribute('data-size'))} ${String(button.getAttribute('data-severity'))} ${String(button.getAttribute('data-variant'))}`;
     });
   }
 
@@ -29,8 +29,8 @@ describe('ConfigurationDefaultsExampleComponent', () => {
 
   it('the values differ from the library default, so the example shows something', () => {
     expect(EXAMPLE_DEFAULTS).toEqual({
-      button: { size: 'sm', variant: 'outline' },
-      badge: { variant: 'secondary' },
+      button: { size: 'sm', severity: 'secondary', variant: 'outline' },
+      badge: { severity: 'secondary' },
       input: { size: 'sm' },
     });
   });
@@ -38,7 +38,11 @@ describe('ConfigurationDefaultsExampleComponent', () => {
   it('application, section with defaults, size="lg" inside it', async () => {
     const { element } = await renderExample(ConfigurationDefaultsExampleComponent);
 
-    expect(firstButtons(element)).toEqual(['md default', 'sm outline', 'sm outline']);
+    expect(firstButtons(element)).toEqual([
+      'md primary solid',
+      'sm secondary outline',
+      'sm secondary outline',
+    ]);
   });
 
   it('the application part follows the application size; the sections keep their defaults', async () => {
@@ -47,7 +51,11 @@ describe('ConfigurationDefaultsExampleComponent', () => {
     TestBed.inject(ArnConfigService).update({ size: 'xl' });
     await fixture.whenStable();
 
-    expect(firstButtons(element)).toEqual(['xl default', 'sm outline', 'sm outline']);
+    expect(firstButtons(element)).toEqual([
+      'xl primary solid',
+      'sm secondary outline',
+      'sm secondary outline',
+    ]);
   });
 
   for (const mode of A11Y_MODES) {
