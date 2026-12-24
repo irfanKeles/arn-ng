@@ -23,7 +23,7 @@ Karar başına bir satır: `YYYY-MM "Ad": <sonuç>; durum`. Ayrıntı ayın dosy
 - 2026-10 #17: Boyut ve density…: `--arn-control-*`, `--arn-density`, 24px tabanı; güncellendi (2026-11 "ArnButton uygulaması")
 - 2026-10 #18: Ayar sistemi…: tek `ArnConfig`, `[arnConfig]`, `injectArnConfig`; güncellendi (2026-11 "Kararlılık kuralı", "Signal Forms stratejisi")
 - 2026-10 #19: Kaynak kod dili İngilizce…: `projects/ui` JSDoc ve yorumları; güncellendi (2026-11 "İngilizce yorum kuralının kapsamı")
-- 2026-10 #20: Çeviri paketleri ve RTL…: `locales/<dil>`, `<html lang>` yazılmaz, `Directionality`; güncellendi (2026-11 "Kararlılık kuralı")
+- 2026-10 #20: Çeviri paketleri ve RTL…: `locales/<dil>`, `<html lang>` yazılmaz, `Directionality`; güncellendi (2026-11 "Kararlılık kuralı", 2026-12 "Directionality valueSignal")
 - 2026-10 #21: Peer aralıkları daraltıldı…: üstten açık aralık yok; güncellendi (2026-11 "Platform yükseltmesi")
 - 2026-10 #22: Overlay altyapısı…: `ArnOverlayService`, z-index token'ları, `closed` Promise; güncellendi (2026-11 "Overlay ve top layer", 2026-12 "Overlay kapanış nedeni", "Overlay container z-index")
 - 2026-10 #23: Ripple…: `@arn-ng/ui/ripple`, klavyede yok, en fazla 5 dalga; güncellendi (2026-11 "Kararlılık kuralı", "Platform yükseltmesi")
@@ -82,7 +82,7 @@ Karar başına bir satır: `YYYY-MM "Ad": <sonuç>; durum`. Ayrıntı ayın dosy
 - 2026-12 "Docs yerleşimi elle kontrolü": Edge ve Firefox'ta son hal sorunsuz; geçerli
 - 2026-12 "Cascade katmanları": `arn.theme` / `arn.components` zorunlu, istisnalar katman dışı; güncellendi (2026-12 "TypeScript tema preset")
 - 2026-12 "Bileşen varsayılanları": `ArnConfig.defaults`, girdi > bileşen varsayılanı > `size`; güncellendi (2026-12 "Severity ve variant", "Input variant")
-- 2026-12 "Faz 4 sırası ve 0.1.0 kapsamı": field → overlay kapanış nedeni → checkbox → Aria spike → select; geçerli
+- 2026-12 "Faz 4 sırası ve 0.1.0 kapsamı": field → overlay kapanış nedeni → checkbox → Aria spike → select; güncellendi (2026-12 "Select tabanı: CDK")
 - 2026-12 "Başlangıç dokümanı": ilk bileşen bölümü, README kilidi, `THIRD_PARTY_NOTICES.md`; geçerli
 - 2026-12 "ArnField uygulaması": tek sahip field, DI kaydı, parça sözleşmesi v1; güncellendi (2026-12 "ArnField form durumu", "Field'da satır içi kontrol")
 - 2026-12 "Overlay kapanış nedeni": `closed` ayrık birleşim, beş neden, ilk gelen kazanır; geçerli
@@ -105,3 +105,5 @@ Karar başına bir satır: `YYYY-MM "Ad": <sonuç>; durum`. Ayrıntı ayın dosy
 - 2026-12 "Sınıf girdisi yok": `styleClass` / `customClass` yok, host class'ı; overlay parçasında `panelClass`; geçerli
 - 2026-12 "Input variant": `outline` / `filled`, `ArnInputVariant`, grupta grubunki geçerli, `filled` + readonly kesikli; geçerli
 - 2026-12 "Badge indicator": metnin başında `::before` nokta, `dot` / `count` ile yok sayılır; geçerli
+- 2026-12 "Select tabanı: CDK": `@angular/aria` kullanılmaz, kod kısalmadı (407 / 393 satır); select'ten önce Material dialog işi; geçerli
+- 2026-12 "Directionality valueSignal": CDK tipiyle uyumlu `WritableSignal`, dışarıdan yazma yok sayılır ve uyarır; geçerli

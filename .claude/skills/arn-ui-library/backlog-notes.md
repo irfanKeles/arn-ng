@@ -42,11 +42,10 @@ Teknik borç, docs backlog, doğrulama bekleyenler ve ROADMAP maddelerinin ayrı
 - `dev-mode.ts`'teki yerel `ngDevMode` bildiriminin kaldırılabilirliği (Angular 22 global bildiriyor)
 - CDK 22 `Dir`'e `[dir]` ile bağlanan ilk değerin bölümde doğru okunması (spec ile)
 - Docs dokunma geri bildirimi (-webkit-tap-highlight-color kapalı + :active) gerçek Android ve iOS cihazda doğrulandı (sorun yok). Firefox ve Opera mobilde denenmedi.
-- Material 21+ overlay'leriyle etkileşim (top layer'da üstte kalmaları)
+- Material 21+ overlay'leriyle etkileşim: yalnız `MatDialog` ölçüldü (bizim panelin üstünde; [not](#not-material-dialog-içinde-arn-overlay)). Menü, select, tooltip gibi diğer Material overlay'leri ölçülmedi
 - Cascade katmanları: Bootstrap Sass kaynaklarıyla ve Angular Material ile birlikte kullanım ÖLÇÜLMEDİ; tarifler yalnız Playwright motorlarında (gerçek Safari / iOS, macOS yok) ve npm / Angular 22 ile denendi (decisions 2026-12 "Cascade katmanları")
 - Vitest sayfasında `pageOverflow` tabanının gerekliliği ve gerçek tuşla kaydırmanın birim testte üretilemezliği
 - Docs bundle boyutları Angular 22 ile ölçülmedi (eski ölçüm Angular 19'dandı); yeniden ölç
-- `@angular/aria`'nın Angular 22'deki durumu
 - `toSignal`'in `.d.ts` etiketi (yalnız `ToSignalOptions` `@publicApi 20.0` okundu)
 - Docs: Firefox ve WebKit'te bölüm başlığına taşınan odak (fareyle TOC tıklamasında halka çıkıyor mu; `h2:focus` kuralı orada da kapatıyor mu) ve `::selection` vurgusunun iki temada kod bloğunda ve sayfada görünürlüğü. Yalnız Chromium, Chrome ve Edge'de ölçüldü (decisions 2026-11 "Bölüm başlığında odak halkası yok")
 - `arn-field` ekran okuyucu elle kontrol listesi (NVDA + Firefox / Chrome, VoiceOver macOS / iOS, TalkBack): etiket adı, `*`'ın okunmaması, ipucunun ve hatanın describedby ile odakta okunması, hata gelince duyuru olmaması (`role="alert"` yok, karar), input-group içinde addon'un okunmaması; ARIA snapshot yalnız Playwright ağacı
@@ -81,13 +80,87 @@ number, Katman 2: `arn-number-input` (önce spike): `type="text"` + `inputmode="
 
 Docs: Forms rehber sayfası (0.1.0 ÖNCESİ ZORUNLU, input PR'ıyla birlikte). Kapsar: formsuz `[(value)]` kullanımı; özel kontrolde (select, checkbox vb., FVC): Angular 22.3'ten beri (peer alt sınırı) `Validators.required` ve şablon `required` / `[required]` üç klasik yolda (`ngModel`, `formControl`, `formControlName`; ölçüldü) doğrulama üretir, `[formField]`'da kaynak şemadır (örnekli tablo, `rules/forms-a11y.md`); checkbox'ta şablon `required` `false`'u geçerli sayar, zorunlu kutu `requiredTrue` ister; yerel `arnInput`'ta: statik `required` doğrulama üretir, `Validators.required` DOM'a yazmaz; `[formField]` şema yolu ve `NG8022`; reset `null` davranışı; `min` / `max` yalnız number / date; `name` / `readonly` / `hidden` / `pattern` klasik yolda otomatik gelmez; checkbox `required` farkı; `@angular/forms` peer; yerel elemanda (`arnInput`) doğrulama için `required` özniteliği önerilir (`Validators.required` DOM'a yazmaz)
 
-## Not: Angular Aria spike
+## Not: Material dialog içinde arn overlay
 
-Angular Aria: select'ten ÖNCE ölçüm spike'ı (lab'da, kütüphane koduna girmez). Ölçülecek: kararlılık etiketi resmî angular.dev API sayfasından, FormValueControl ile bağlanma, ArnOverlayService ile çakışma, üç motorda klavye ve odak, @layer arn.components altında stil, @angular/aria'nın yalnız select entry point'ine peer olması, paket boyutu. Sonuç decisions'a: kullanılır / yalnız listbox / kullanılmaz.
+`ArnOverlayService` işi, select'ten önce. Lab'da ölçüldü (2026-12-24, Chromium / Firefox / WebKit, Material ve CDK 22.3.5): `MatDialog` içinden açılan `dropdown` paneli dialog'un altında kalıyor, seçenek fareyle tıklanamıyor; klavye ve Escape sırası çalışıyor. arn modalı içinde sorun yok.
+
+- Neden: `MatDialog` CDK varsayılanıyla top layer'da açılıyor, `ArnOverlayService` ise `usePopover: false` veriyor. `--arn-z-overlay`'i yükseltmek çözmez, top layer z-index'ten bağımsız üsttedir.
+- Tüketicinin bugünkü çaresi (üç motorda geçti): `{ provide: OVERLAY_DEFAULT_CONFIG, useValue: { usePopover: false } }`. Bu, uygulamadaki bütün CDK overlay'lerini top layer'dan çıkarır.
+- Karar gerekir: yalnız belgelemek mi, açan eleman top layer'daysa bizim overlay'i de oraya koymak mı. İkincisi decisions 2026-12 "Overlay container z-index"teki "top layer kullanılmaz" kararını günceller.
 
 ## Not: select
 
 select. Gereksinim notu (docs yerleşiminden): grup başlığı, ayırıcı, seçili işareti, uzun listede kaydırma ve ok göstergesi; Edge / Chrome / Firefox'ta aynı görünüm. Docs ayar select'leri (tema, density, dil, yön) bu bileşenle yeniden değerlendirilir; arama modalı dialog'dan sonra. Not: FVC kullanacak ilk özel kontrol; şunlar burada geçerli (`rules/forms-a11y.md`, decisions 2026-11 "Forms spike sonuçları"): ölçülmüş köprü sınırları (klasik yolda `readonly` / `hidden` / `name` / `min` / `max` / `minLength` / `maxLength` / `pattern` / `disabledReasons` ulaşmaz; blur'da `touch`) testle kilitlenir. PR'a dahil: `value` `null` normalizasyonu + statik validator kilit testi (22.3.3 probe'unda ölçüldü, gerçek bileşenle kilitlenecek: statik `required`, `[required]`, `ngModel` + `required` ve `Validators.required` + statik `required` doğrulama üretir, `required` input'u `true`; `rules/forms-a11y.md` tablosu). `minlength` / `maxlength` / `pattern` direktiflerinin özel kontroldeki doğrulaması (#70723) ölçülmedi
+
+Taban CDK (decisions 2026-12 "Select tabanı: CDK"). Lab: repo dışında, `../arn-aria-lab` (git'te değil, SİLİNMEZ; sonuçlar `REPORT.md`, aday `src/select/cdk-select.ts`, ortak taban `src/select/select-base.ts`).
+
+**Odak modeli:** odak tetikleyicide kalır (panelde arama varsa arama kutusunda), aktif seçenek `aria-activedescendant` ile bildirilir. `cdkListbox` kullanılmaz, odağı listeye taşır. PR'da `ActiveDescendantKeyManager`; lab onun üst sınıfı `ListKeyManager`'ı düz veri üzerinde kullandı, `ActiveDescendantKeyManager`'ın kendisi ölçülmedi (öğelerde `setActiveStyles` / `setInactiveStyles` ister).
+
+**Lab'dan taşınacak davranış** (ilk ikisi düşen testle bulundu):
+
+- Enter seçimi render'dan sonra yapar; yoksa aynı anda listeden kalkan seçenek seçilir:
+
+```ts
+const option = this.keys.activeItem;
+afterNextRender(() => {
+  if (option && this.visible().includes(option)) this.pick(option);
+}, { injector: this.injector });
+```
+
+- Arama metni değişince aktif seçenek aynı olayda (senkron) yenilenir; yoksa hemen ardından basılan Enter eski seçeneği seçer.
+- Harfle arama CDK'nın `withTypeAhead`'i değil kendi kodumuz (`find()`, bekleme yok): harften hemen sonra Enter eşleşeni seçmeli. Kapalıyken harf paneli açar.
+- İçerik sonradan gelince ya da boyu değişince panel yeniden konumlanır (sayfa dibinde yukarı açılma buna bağlı):
+
+```ts
+afterRenderEffect(() => {
+  this.visible();
+  this.loading();
+  this.panelRef()?.updatePosition();
+});
+```
+
+- `touch` yalnız odak tetikleyici ve panelden birlikte çıkınca yayılır; kapanırken odak önce tetikleyiciye döner.
+
+**Lab'dan taşınacak testler** (`../arn-aria-lab/src/lab/`; CDK yolunda 97 kapı testi, `forms` iki yolda koşar):
+
+| Dosya | Kapsam |
+|---|---|
+| `keyboard.spec.ts` (20) | kapalıyken ok / Enter / Space / harf ile açma, Home / End, kapalı seçeneği atlama, Escape, Tab, beklemesiz art arda tuş, uzun listede kaydırma, `arn-field` etiketi |
+| `aria.spec.ts` (14) | roller, `aria-expanded` / `-controls` / `-activedescendant` / `-selected` / `-multiselectable`, var olmayan id'ye başvuru yok, axe (açık ve kapalı) |
+| `overlay.spec.ts` (15) | sayfa dibinde yukarı açılma, kaydırma, ekran kenarı, RTL, dışarı tıklama, arn modalı ve Material dialog içinde kullanım, Escape yalnız en üsttekini kapatır |
+| `mouse.spec.ts` (3) | aç, kapat, seç, yeniden seç |
+| `forms.spec.ts` (22) | `[formControl]` ve `[formField]`: değer, touched, disabled, reset, required, `updateOn: 'blur'`, listede olmayan değer, `compareWith`, çoklu |
+| `content.spec.ts` (23) | çoklu seçim, grup, kapalı seçenek, özel şablon, açıkken seçenek değişimi, asenkron yükleme, panelde arama |
+
+Rapor testleri de taşınır: `@layer` (tüketici kuralı kazanır), çıkış animasyonu, `closed` nedeni (`env.spec.ts`, `overlay.spec.ts`).
+
+**Tek tek kırmızı görülmeyenler:** altı grubun hepsinde bilerek bozulmuş kod kırmızı verdi, ama CDK yolunda 97 testin 47'si hiçbir bozmada düşmedi. Taşınırken her biri için önce kırmızı görülmeli:
+
+- keyboard (14): dört tuşla açma (ArrowDown, ArrowUp, Enter, Space); kapalıyken bir harf ve iki hızlı harf; seçili seçenekte açılma; açıkken harfle gezinme; harf + beklemesiz Enter; etiket içindeki boşluk; seçiliyi yeniden seçme; Escape; Tab; `arn-field` etiketi
+- aria (11): `aria-multiselectable`; disabled; bütün axe testleri (9)
+- overlay (4): ekran kenarı; arn modalında panelin üstte olması; arn modalında ve Material dialog'da arama kutusunun odak alması
+- mouse (1): tetikleyicinin açıp kapatması
+- forms (6; üçü iki yolda): ilk ve sonraki değer ile `null`; formdan disabled; reset
+- content (11): grup; kapalı seçeneğe tıklama; seçili ve kapalı seçenek; özel şablon; öne seçenek eklenmesi; eşit içerikli yeni liste; kaldırılan seçenek + aynı anda Enter; seçilinin kaldırılıp dönmesi; aramada süzülen değerin kalması, fareyle seçim, Tab
+
+**Ölçülmeyenler:** `ngModel` ve `formControlName`; ekran okuyucu; gerçek Safari / iOS / dokunmatik; kontrast; density ve 5 boyut; hydration ve panel açıkken SSR; CDK'nın peer aralığındaki eski sürümleri.
+
+**NVDA ile elle deneme: select PR'ında ZORUNLU.** Firefox ve Chrome'da, odak kipinde. Seçenekler: Apple, Banana, Cherry, Date (kapalı), Elderberry. "Beklenen" sütunu ARIA'dan çıkarımdır, ölçülmedi. PR'dan önce lab'da da denenebilir (`npx ng serve`, sağdaki "B" sütunu).
+
+| # | Adım | Beklenen |
+|---|---|---|
+| 1 | Tab ile select'e gel | Ad, açılır kutu, daraltılmış, yer tutucu |
+| 2 | Aşağı ok | Genişletildi; "Apple", 1 / 5 |
+| 3 | Aşağı ok × 3 | Banana, Cherry, sonra Elderberry; "Date" atlanır |
+| 4 | "b" harfi | Banana |
+| 5 | Enter | Daraltıldı; değer Banana |
+| 6 | Yeniden aç | Banana, seçili |
+| 7 | Escape | Daraltıldı; değer değişmez |
+| 8 | Kapalıyken "c" | Açılır, Cherry |
+| 9 | Gruplu select: aç, aşağı in | Grup adı geçişte okunur |
+| 10 | Çoklu select: aç, iki seçenekte Enter | Seçildi / seçili değil duyulur, panel açık kalır |
+| 11 | Aramalı select: Enter ile aç, "ch" yaz | "Search" düzenleme kutusu, sonra Cherry |
+| 12 | Zorunlu select: seçmeden Tab, Shift+Tab ile dön | Gerekli; dönüşte geçersiz giriş ve hata metni |
 
 ## Not: dialog
 

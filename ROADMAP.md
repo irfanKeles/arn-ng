@@ -30,7 +30,6 @@ Her karar, yanında yazan bileşenlere başlamadan ÖNCE verilir. button bu kara
 - [x] Signal forms stratejisi: decisions 2026-11 "Signal Forms stratejisi"
 - [x] `forms.showErrorsOn: 'submitted'` kaldırıldı: decisions 2026-11 "Signal Forms stratejisi" (3), `rules/forms-a11y.md`
 - [x] Top layer kullanılmaz, container z-index'i token: decisions 2026-12 "Overlay container z-index"
-- [ ] Material dialog içinde arn overlay: Material 21+ (top layer'da) bir dialog açıkken içinden açılan arn overlay'i container'da kalır, dialog'un altında görünebilir; denenmedi (`overlay.md` bilinen sınırlar)
 - [x] Native direktif yolu (`required` özniteliği birincil): decisions 2026-11 "arnInput ölçüm spike'ı" (3)
 - [ ] Karar: formsuz bileşen-içi doğrulama ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-formsuz-bileşen-içi-doğrulama))
 - [x] Bileşen docs sayfası şablonu: decisions 2026-11 "Bileşen docs sayfası şablonu"
@@ -66,7 +65,8 @@ Her karar, yanında yazan bileşenlere başlamadan ÖNCE verilir. button bu kara
 - [x] button ve badge: renk (`severity`) ile stil (`variant`) ayrı, badge `soft`, renk token'ları iki eksende: decisions 2026-12 "Severity ve variant", "Renk token'ları iki eksende", "Sınıf girdisi yok"
 - [x] input ve input-group `variant` (`outline`, `filled`), badge `indicator`: decisions 2026-12 "Input variant", "Badge indicator"
 - [ ] Geliştirme modunda `arnInput`'un checkbox / radio / range / color / hidden / submit türlerinde kullanılmasına uyarı (ArnButton'daki dev-mode uyarı deseni) değerlendirilecek
-- [ ] Angular Aria: select'ten ÖNCE ölçüm spike'ı (lab'da) ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-angular-aria-spike))
+- [x] Select tabanı ölçümü (Angular Aria ve CDK): decisions 2026-12 "Select tabanı: CDK"
+- [ ] select'ten ÖNCE: Material dialog içinde arn overlay (`ArnOverlayService` işi). Ölçüldü: panel altta, fareyle tıklanmıyor; klavye çalışıyor (üç motor, Material 22.3.5) ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-material-dialog-içinde-arn-overlay))
 - [ ] select ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-select))
 - [ ] dialog ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-dialog))
 - [ ] tooltip. Not: Esc ile kapanma, üzerine gelince içerik hover'da kalabilmeli (WCAG 1.4.13), `role="tooltip"` ve tetikleyicide `aria-describedby`. Overlay katmanı bunları bilerek yapmaz, bileşenin işidir
@@ -104,6 +104,5 @@ Maddeler: [backlog-notes.md "Doğrulama bekleyenler"](.claude/skills/arn-ui-libr
 - `ArnBadge` sonda spinner (`loading` yalnız başta spinner gösterir; sonda konum 0.1.0 sonrasına ertelendi). Yeniden değerlendirme koşulu: somut ihtiyaç; konum girdisi ve "başlangıç ikonu" sınırıyla birlikte ele alınır (decisions 2026-11 "ArnBadge uygulaması" (10))
 
 ## Açık kararlar
-- Angular Aria'ya geçiş değerlendirmesi (kararlı olunca, min. sürüm şartı 22'yi aşmıyorsa). `@angular/aria` repoda kurulu değil; 22'deki durumu doğrulanmadı. Ölçüm spike'ı yukarıda (Bileşenler ve doğrulama).
 - `chart-*` ve `sidebar-*` token'ları: şimdilik yok, ihtiyaç duyan ilk bileşenle karar verilecek
 - `ArnConfigService` ile verilen bir alanı "varsayılana dön" diye silme yolu (reset) yok; ilk ihtiyaçta karar ver. `setDefaults` da yalnız birleştirir (decisions 2026-12 "Bileşen varsayılanları" (9); docs Configuration "Component defaults").
