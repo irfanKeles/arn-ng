@@ -10,7 +10,7 @@
 export type ArnSeverity = 'primary' | 'secondary' | 'success' | 'info' | 'warning' | 'destructive';
 
 /** Every style name of the library. Not exported: each component exports its own subset. */
-export type ArnVariant = 'solid' | 'soft' | 'outline' | 'ghost' | 'link';
+export type ArnVariant = 'solid' | 'soft' | 'outline' | 'filled' | 'ghost' | 'link';
 
 /** How an `ArnButton` paints its severity: filled, bordered, bare or as a text link. */
 export type ArnButtonVariant = Extract<ArnVariant, 'solid' | 'outline' | 'ghost' | 'link'>;
@@ -20,3 +20,10 @@ export type ArnButtonVariant = Extract<ArnVariant, 'solid' | 'outline' | 'ghost'
  * a variant.
  */
 export type ArnBadgeVariant = Extract<ArnVariant, 'solid' | 'soft' | 'outline'>;
+
+/**
+ * How a text field (`ArnInput`, `ArnInputGroup`) is drawn: with a border only, or with a neutral
+ * fill too. `filled` is not `solid`: a solid component is painted with its severity, and a field
+ * has none.
+ */
+export type ArnInputVariant = Extract<ArnVariant, 'outline' | 'filled'>;

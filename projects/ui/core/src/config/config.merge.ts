@@ -1,4 +1,9 @@
-import type { ArnBadgeVariant, ArnButtonVariant, ArnSeverity } from '../look.types';
+import type {
+  ArnBadgeVariant,
+  ArnButtonVariant,
+  ArnInputVariant,
+  ArnSeverity,
+} from '../look.types';
 import type { ArnComponentDefaults, ArnConfig, ArnDeepPartial, ArnSize } from './config.types';
 import { devWarn } from './dev-mode';
 
@@ -76,7 +81,7 @@ const defaultValidators = {
     severity,
     variant: members<ArnBadgeVariant>({ solid: true, soft: true, outline: true }),
   },
-  input: { size },
+  input: { size, variant: members<ArnInputVariant>({ outline: true, filled: true }) },
 } satisfies {
   [C in keyof ArnComponentDefaults]-?: Record<
     keyof NonNullable<ArnComponentDefaults[C]>,

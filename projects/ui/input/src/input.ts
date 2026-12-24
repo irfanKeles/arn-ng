@@ -8,6 +8,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { type ArnSize, ɵARN_FIELD, ɵinjectArnDefault } from '@arn-ng/ui/core';
+import type { ArnInputVariant } from './input.types';
 
 /**
  * Styles a native `<input>` (text, email, password, search) or `<textarea>`. The element stays the
@@ -23,6 +24,7 @@ import { type ArnSize, ɵARN_FIELD, ɵinjectArnDefault } from '@arn-ng/ui/core';
  * @example
  * <input arnInput type="email" id="email" autocomplete="email" required />
  * <input arnInput inputSize="sm" type="search" aria-label="Search" />
+ * <input arnInput variant="filled" id="city" />
  * <textarea arnInput id="notes"></textarea>
  */
 @Component({
@@ -35,6 +37,7 @@ import { type ArnSize, ɵARN_FIELD, ɵinjectArnDefault } from '@arn-ng/ui/core';
   host: {
     class: 'arn-input',
     '[attr.data-size]': 'resolvedSize()',
+    '[attr.data-variant]': 'resolvedVariant()',
   },
 })
 export class ArnInput {
@@ -45,7 +48,14 @@ export class ArnInput {
    */
   readonly inputSize = input<ArnSize>();
 
+  /**
+   * `outline` (a border only) or `filled` (a neutral fill too). Not given: `defaults.input.variant`
+   * of the config, else `outline`. Inside an `arn-input-group` the group's variant decides the look.
+   */
+  readonly variant = input<ArnInputVariant>();
+
   protected readonly resolvedSize = ɵinjectArnDefault('input', 'size', this.inputSize);
+  protected readonly resolvedVariant = ɵinjectArnDefault('input', 'variant', this.variant);
 
   constructor() {
     // The nearest arn-field, through DI only (decisions 2026-12, "ArnField uygulaması")

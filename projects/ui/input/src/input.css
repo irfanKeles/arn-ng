@@ -121,6 +121,24 @@
     background-color: var(--arn-input-bg, var(--arn-muted));
   }
 
+  /* Filled: a neutral fill; the border stays (3:1 against the page, the fill alone is 1.09:1) */
+  :where(.arn-input[data-variant='filled']) {
+    background-color: var(--arn-input-bg, var(--arn-input-filled-bg, var(--arn-muted)));
+  }
+
+  /* A filled input already has the read-only fill: read-only shows as a dashed border instead */
+  :where(.arn-input[data-variant='filled'][readonly]) {
+    border-style: dashed;
+  }
+
+  /* On --arn-muted: --arn-muted-foreground alone is 4.34:1 in the light theme, the mix 5.16:1 */
+  :where(.arn-input[data-variant='filled'], .arn-input[readonly])::placeholder {
+    color: var(
+      --arn-input-placeholder-color,
+      color-mix(in oklab, var(--arn-muted-foreground) 90%, var(--arn-foreground))
+    );
+  }
+
   /* Hover: only where a pointer can hover; not on a disabled or read-only input */
   @media (hover: hover) {
     :where(.arn-input:not(:disabled, [readonly]):hover) {

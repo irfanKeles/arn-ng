@@ -36,6 +36,7 @@ const isWholeNumber = (value: number, min: number): boolean =>
  *
  * @example
  * <arn-badge severity="success" variant="soft">Paid</arn-badge>
+ * <arn-badge severity="success" variant="soft" indicator>Active</arn-badge>
  * <arn-badge [count]="unread()" />
  * <arn-badge dot label="Online" />
  * <a arnBadge href="/changelog">v2</a>
@@ -54,6 +55,7 @@ const isWholeNumber = (value: number, min: number): boolean =>
     '[attr.data-severity]': 'resolvedSeverity()',
     '[attr.data-variant]': 'resolvedVariant()',
     '[attr.data-dot]': 'mode() === "dot" ? "" : null',
+    '[attr.data-indicator]': 'indicated() ? "" : null',
     '[attr.data-count]': 'mode() === "count" ? "" : null',
     '[attr.data-hidden]': 'hidden() ? "" : null',
     '[attr.data-loading]': 'spinning() ? "" : null',
@@ -98,6 +100,12 @@ export class ArnBadge {
 
   /** The name of a dot for assistive technology, as visually hidden text. Used in dot mode only. */
   readonly label = input<string>();
+
+  /**
+   * A small dot before the text, in the text color: decoration, the text carries the meaning. Not
+   * on a dot badge or a count; while `loading` the spinner takes its place.
+   */
+  readonly indicator = input(false, { transform: booleanAttribute });
 
   /** A spinner in place of the start icon; the text stays. Sets `aria-busy`. Not on a dot. */
   readonly loading = input(false, { transform: booleanAttribute });
@@ -147,6 +155,10 @@ export class ArnBadge {
 
   protected readonly spinning = computed(() => this.loading() && this.mode() !== 'dot');
 
+  protected readonly indicated = computed(
+    () => this.indicator() && this.mode() === 'content' && !this.loading(),
+  );
+
   constructor() {
     // Set once, not bound: a binding would also remove the consumer's own aria-hidden
     if (this.corner) {
@@ -181,6 +193,11 @@ export class ArnBadge {
     }
     if (this.dot() && this.loading()) {
       ɵdevWarn('ArnBadge: loading is ignored on a dot badge.');
+    }
+    if (this.indicator() && this.mode() !== 'content') {
+      ɵdevWarn(
+        `ArnBadge: indicator is ignored on a ${this.dot() ? 'dot badge' : 'badge with a count'}.`,
+      );
     }
     if (!this.isLink && this.disabled()) {
       ɵdevWarn('ArnBadge: disabled applies to a[arnBadge] only; <arn-badge> is not interactive.');

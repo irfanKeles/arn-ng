@@ -3,3 +3,4 @@
  */
 
 export { ArnInput } from './input';
+export type { ArnInputVariant } from './input.types';

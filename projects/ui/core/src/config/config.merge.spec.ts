@@ -163,7 +163,7 @@ describe('sanitizeConfig', () => {
       const defaults = {
         button: { size: 'xs', severity: 'secondary', variant: 'ghost' },
         badge: { severity: 'success', variant: 'soft' },
-        input: { size: 'xl' },
+        input: { size: 'xl', variant: 'filled' },
       };
 
       expect(sanitize({ defaults })).toEqual({ result: { defaults }, warnings: [] });
@@ -177,6 +177,17 @@ describe('sanitizeConfig', () => {
       expect(result).toEqual({ defaults: { button: { variant: 'ghost' }, input: { size: 'lg' } } });
       expect(warnings).toEqual([
         '[@arn-ng/ui] provideArn: invalid value "huge" for "defaults.button.size" was ignored.',
+      ]);
+    });
+
+    it('input.variant takes the input variants only', () => {
+      const { result, warnings } = sanitize({
+        defaults: { input: { size: 'lg', variant: 'solid' } },
+      });
+
+      expect(result).toEqual({ defaults: { input: { size: 'lg' } } });
+      expect(warnings).toEqual([
+        '[@arn-ng/ui] provideArn: invalid value "solid" for "defaults.input.variant" was ignored.',
       ]);
     });
 

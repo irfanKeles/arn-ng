@@ -164,12 +164,36 @@
   }
 
   /*
+   * Filled: a neutral fill, and the addon text as the placeholder of input.css (4.5:1 on it). The
+   * group draws the field, so its own variant decides; the input inside may have another one.
+   */
+  :where(.arn-input-group[data-variant='filled']) {
+    background-color: var(
+      --arn-input-group-bg,
+      var(--arn-input-bg, var(--arn-input-filled-bg, var(--arn-muted)))
+    );
+    color: var(
+      --arn-input-group-addon-color,
+      color-mix(in oklab, var(--arn-muted-foreground) 90%, var(--arn-foreground))
+    );
+  }
+
+  /*
    * Read-only: the --arn-muted fill. The addon text takes --arn-foreground: --arn-muted-foreground
    * on --arn-muted is below 4.5:1 in the light theme (input-group.contrast.spec.ts).
    */
   :where(.arn-input-group:has(> .arn-input[readonly])) {
     background-color: var(--arn-input-group-bg, var(--arn-input-bg, var(--arn-muted)));
     color: var(--arn-input-group-addon-color, var(--arn-foreground));
+  }
+
+  /* A filled group keeps its own fill, so read-only shows as a dashed border (as input.css) */
+  :where(.arn-input-group[data-variant='filled']:has(> .arn-input[readonly])) {
+    border-style: dashed;
+    background-color: var(
+      --arn-input-group-bg,
+      var(--arn-input-bg, var(--arn-input-filled-bg, var(--arn-muted)))
+    );
   }
 
   /* Hover: only where a pointer can hover; not while the input is disabled or read-only */
@@ -283,6 +307,22 @@
     box-shadow: none;
     font-size: inherit;
     opacity: 1;
+  }
+
+  /*
+   * The placeholder follows the fill the group paints, not the variant of the input: the plain
+   * color without a fill, the darker one of input.css on a filled or read-only group.
+   */
+  .arn-input-group > :where(.arn-input)::placeholder {
+    color: var(--arn-input-placeholder-color, var(--arn-muted-foreground));
+  }
+
+  .arn-input-group:where([data-variant='filled']) > :where(.arn-input)::placeholder,
+  .arn-input-group > :where(.arn-input[readonly])::placeholder {
+    color: var(
+      --arn-input-placeholder-color,
+      color-mix(in oklab, var(--arn-muted-foreground) 90%, var(--arn-foreground))
+    );
   }
 
   /*

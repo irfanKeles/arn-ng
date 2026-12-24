@@ -76,6 +76,7 @@ const TOKENS = [
   'gap',
   'radius',
   'dot-size',
+  'indicator-size',
   'spinner-duration',
   'color',
   // The severity and the variant tokens (decisions 2026-12, "Renk token'ları iki eksende")

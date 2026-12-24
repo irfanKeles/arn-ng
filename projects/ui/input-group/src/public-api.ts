@@ -3,3 +3,4 @@
  */
 
 export { ArnInputGroup } from './input-group';
+export type { ArnInputVariant } from '@arn-ng/ui/core';

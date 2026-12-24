@@ -1,11 +1,11 @@
 import { ɵdevWarn as devWarn } from '@arn-ng/ui/core';
 import { isColorPair, isPlainObject, type PlainObject } from './preset.merge';
 import {
+  COMPONENTS,
+  type ComponentSpec,
   CONTROL_PROPS,
-  FLAT_COMPONENTS,
   kebab,
   LIBRARY_DERIVED,
-  LOOK_COMPONENTS,
   type PresetKind,
   SEMANTIC_COLORS,
   SEMANTIC_SCALE,
@@ -118,48 +118,35 @@ function collect(preset: ArnPreset, warn: (message: string) => void): Map<string
     const path = `components.${component}`;
     const values = branch(tokens, path);
 
-    if (has(LOOK_COMPONENTS, component)) {
-      const { name, groups } = LOOK_COMPONENTS[component as keyof typeof LOOK_COMPONENTS];
-
-      for (const [key, raw] of Object.entries(values ?? {})) {
-        if (key === 'radius') {
-          add(`--arn-${name}-radius`, `${path}.radius`, raw, 'value');
-        } else if (has(groups, key)) {
-          const props = groups[key as keyof typeof groups];
-
-          for (const [property, color] of Object.entries(branch(raw, `${path}.${key}`) ?? {})) {
-            if (has(props, property)) {
-              add(
-                `--arn-${name}-${key}-${kebab(property)}`,
-                `${path}.${key}.${property}`,
-                color,
-                'color',
-              );
-            } else {
-              unknown(`${path}.${key}.${property}`);
-            }
-          }
-        } else {
-          unknown(`${path}.${key}`);
-        }
-      }
-    } else if (has(FLAT_COMPONENTS, component)) {
-      const { name, props } = FLAT_COMPONENTS[component as keyof typeof FLAT_COMPONENTS];
-
-      for (const [key, raw] of Object.entries(values ?? {})) {
-        if (has(props, key)) {
-          add(
-            `--arn-${name}-${kebab(key)}`,
-            `${path}.${key}`,
-            raw,
-            (props as Record<string, PresetKind>)[key] ?? 'value',
-          );
-        } else {
-          unknown(`${path}.${key}`);
-        }
-      }
-    } else {
+    if (!has(COMPONENTS, component)) {
       unknown(path);
+      continue;
+    }
+
+    const { name, props, groups }: ComponentSpec = COMPONENTS[component as keyof typeof COMPONENTS];
+
+    for (const [key, raw] of Object.entries(values ?? {})) {
+      const kind = has(props, key) ? props[key] : undefined;
+      const group = has(groups, key) ? groups[key] : undefined;
+
+      if (kind) {
+        add(`--arn-${name}-${kebab(key)}`, `${path}.${key}`, raw, kind);
+      } else if (group) {
+        for (const [property, color] of Object.entries(branch(raw, `${path}.${key}`) ?? {})) {
+          if (has(group, property)) {
+            add(
+              `--arn-${name}-${key}-${kebab(property)}`,
+              `${path}.${key}.${property}`,
+              color,
+              'color',
+            );
+          } else {
+            unknown(`${path}.${key}.${property}`);
+          }
+        }
+      } else {
+        unknown(`${path}.${key}`);
+      }
     }
   }
 

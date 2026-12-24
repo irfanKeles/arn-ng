@@ -125,7 +125,7 @@ describe('ArnConfigService', () => {
       expect(setup({ size: 'lg' }).defaults()).toEqual({
         button: { size: 'lg', severity: 'primary', variant: 'solid' },
         badge: { severity: 'primary', variant: 'solid' },
-        input: { size: 'lg' },
+        input: { size: 'lg', variant: 'outline' },
       });
     });
 
@@ -138,7 +138,7 @@ describe('ArnConfigService', () => {
       expect(config.defaults()).toEqual({
         button: { size: 'xs', severity: 'primary', variant: 'ghost' },
         badge: { severity: 'primary', variant: 'solid' },
-        input: { size: 'xl' },
+        input: { size: 'xl', variant: 'outline' },
       });
     });
 
@@ -212,7 +212,7 @@ describe('ArnConfigService', () => {
       expect(config.defaults()).toEqual({
         button: { size: 'xs', severity: 'primary', variant: 'ghost' },
         badge: { severity: 'primary', variant: 'outline' },
-        input: { size: 'lg' },
+        input: { size: 'lg', variant: 'outline' },
       });
     });
 

@@ -1,10 +1,9 @@
 import { COMPONENT_CSS, THEME_CSS } from '../../testing/sources';
 import {
+  COMPONENTS,
   CONTROL_PROPS,
-  FLAT_COMPONENTS,
   kebab,
   LIBRARY_DERIVED,
-  LOOK_COMPONENTS,
   type PresetKind,
   SEMANTIC_COLORS,
   SEMANTIC_SCALE,
@@ -23,20 +22,16 @@ function fullPreset(): ArnPreset {
     Object.fromEntries(Object.entries(props).map(([key, kind]) => [key, sample(kind)]));
   const components: Record<string, unknown> = {};
 
-  for (const [key, { groups }] of Object.entries(LOOK_COMPONENTS)) {
+  for (const [key, { props, groups }] of Object.entries(COMPONENTS)) {
     components[key] = {
-      radius: '1px',
+      ...fill(props),
       ...Object.fromEntries(
-        Object.entries<Readonly<Record<string, PresetKind>>>(groups).map(([group, props]) => [
+        Object.entries<Readonly<Record<string, PresetKind>>>(groups).map(([group, own]) => [
           group,
-          fill(props),
+          fill(own),
         ]),
       ),
     };
-  }
-
-  for (const [key, { props }] of Object.entries(FLAT_COMPONENTS)) {
-    components[key] = fill(props);
   }
 
   return {
@@ -94,10 +89,12 @@ describe('preset coverage', () => {
         // radius, and the 37 and 28 color tokens (decisions 2026-12, "Renk token'ları iki eksende")
         (1 + 37) +
         (1 + 28) +
-        Object.values(FLAT_COMPONENTS).reduce(
+        // The rest; input has one variant token, filled.bg (decisions 2026-12, "Input variant")
+        [COMPONENTS.input, COMPONENTS.inputGroup, COMPONENTS.checkbox, COMPONENTS.field].reduce(
           (sum, { props }) => sum + Object.keys(props).length,
           0,
         ) +
+        1 +
         Object.keys(Z_INDEX).length,
     );
   });
@@ -115,7 +112,7 @@ describe('preset coverage', () => {
     const read = new Set(
       Array.from(
         componentCss.matchAll(
-          /var\(\s*(--arn-(?:button|badge)-(?:primary|secondary|success|info|warning|destructive|solid|outline|ghost|link|soft)-[a-z-]+)/g,
+          /var\(\s*(--arn-(?:button|badge|input)-(?:primary|secondary|success|info|warning|destructive|solid|outline|ghost|link|soft|filled)-[a-z-]+)/g,
         ),
         (match) => match[1] ?? '',
       ),
@@ -123,7 +120,11 @@ describe('preset coverage', () => {
 
     expect([...read].sort()).toEqual(
       written
-        .filter((name) => /^--arn-(button|badge)-/.test(name) && !name.endsWith('-radius'))
+        .filter(
+          (name) =>
+            (/^--arn-(button|badge)-/.test(name) && !name.endsWith('-radius')) ||
+            name.startsWith('--arn-input-filled-'),
+        )
         .sort(),
     );
   });

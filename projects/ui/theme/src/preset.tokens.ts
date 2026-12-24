@@ -1,4 +1,10 @@
-import type { ArnBadgeVariant, ArnButtonVariant, ArnSeverity, ArnSize } from '@arn-ng/ui/core';
+import type {
+  ArnBadgeVariant,
+  ArnButtonVariant,
+  ArnInputVariant,
+  ArnSeverity,
+  ArnSize,
+} from '@arn-ng/ui/core';
 
 /*
  * The one source of truth of the preset: every key the preset accepts and the kind of value it
@@ -124,6 +130,11 @@ export const INPUT = {
   radius: 'value',
 } as const satisfies Record<string, PresetKind>;
 
+/** --arn-input-<variant>-<property>; an input group reads it too. */
+export const INPUT_VARIANT_PROPS = {
+  filled: { bg: 'color' },
+} as const satisfies Partial<Record<ArnInputVariant, Record<string, 'color'>>>;
+
 export const INPUT_GROUP = {
   bg: 'color',
   borderColor: 'color',
@@ -153,28 +164,34 @@ export const FIELD = {
   requiredColor: 'color',
 } as const satisfies Record<string, PresetKind>;
 
-/** The components without a severity, by preset key, with their CSS name (--arn-<name>-…). */
-export const FLAT_COMPONENTS = {
-  input: { name: 'input', props: INPUT },
-  inputGroup: { name: 'input-group', props: INPUT_GROUP },
-  checkbox: { name: 'checkbox', props: CHECKBOX },
-  field: { name: 'field', props: FIELD },
-} as const;
+/** The one key of button and badge outside a severity or a variant. */
+const LOOK = { radius: 'value' } as const satisfies Record<string, PresetKind>;
 
-/** The color keys of one component: a severity or a variant, each with its own properties. */
-type ColorGroups = Readonly<Record<string, Readonly<Record<string, 'color'>>>>;
+export interface ComponentSpec {
+  readonly name: string;
+  /** The keys directly under the component. */
+  readonly props: Readonly<Record<string, PresetKind>>;
+  /** The keys under a severity or a variant: colors, each group with its own properties. */
+  readonly groups: Readonly<Record<string, Readonly<Record<string, 'color'>>>>;
+}
 
-/** The components with a severity and a variant. radius is the one key outside a group. */
-export const LOOK_COMPONENTS = {
+/** The components by preset key, with their CSS name: --arn-<name>-[<group>-]<property>. */
+export const COMPONENTS = {
   button: {
     name: 'button',
+    props: LOOK,
     groups: { ...perSeverity(BUTTON_SEVERITY_PROPS), ...BUTTON_VARIANT_PROPS },
   },
   badge: {
     name: 'badge',
+    props: LOOK,
     groups: { ...perSeverity(BADGE_SEVERITY_PROPS), ...BADGE_VARIANT_PROPS },
   },
-} as const satisfies Record<string, { readonly name: string; readonly groups: ColorGroups }>;
+  input: { name: 'input', props: INPUT, groups: INPUT_VARIANT_PROPS },
+  inputGroup: { name: 'input-group', props: INPUT_GROUP, groups: {} },
+  checkbox: { name: 'checkbox', props: CHECKBOX, groups: {} },
+  field: { name: 'field', props: FIELD, groups: {} },
+} as const satisfies Record<string, ComponentSpec>;
 
 /** --arn-z-<key>: integers. */
 export const Z_INDEX = {

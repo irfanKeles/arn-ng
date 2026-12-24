@@ -1,4 +1,9 @@
-import type { ArnBadgeVariant, ArnButtonVariant, ArnSeverity } from '../look.types';
+import type {
+  ArnBadgeVariant,
+  ArnButtonVariant,
+  ArnInputVariant,
+  ArnSeverity,
+} from '../look.types';
 import type { ArnMessages } from './messages';
 
 /** Control size. Dimensions come from the `--arn-control-*-<size>` tokens in `theme.css`. */
@@ -36,14 +41,14 @@ export interface ArnComponentDefaults {
   /** `arn-badge`, `a[arnBadge]`. */
   badge?: { severity?: ArnSeverity; variant?: ArnBadgeVariant };
   /** `input[arnInput]`, `textarea[arnInput]`, and `arn-input-group` (it has no key of its own). */
-  input?: { size?: ArnSize };
+  input?: { size?: ArnSize; variant?: ArnInputVariant };
 }
 
 /** The component defaults in effect: every value is filled (sizes from the global `size`). */
 export interface ArnResolvedComponentDefaults {
   button: { size: ArnSize; severity: ArnSeverity; variant: ArnButtonVariant };
   badge: { severity: ArnSeverity; variant: ArnBadgeVariant };
-  input: { size: ArnSize };
+  input: { size: ArnSize; variant: ArnInputVariant };
 }
 
 /**
