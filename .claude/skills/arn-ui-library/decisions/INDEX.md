@@ -112,4 +112,5 @@ Karar başına bir satır: `YYYY-MM "Ad": <sonuç>; durum`. Ayrıntı ayın dosy
 - 2026-12 "Popover kaydırmada: değişiklik": odak değil, `input` / `change` popover'ı açık tutar; açık kalan panel yerinde donar; geçerli
 - 2026-12 "İç içe overlay": üstteki içeride sayılır, Escape yalnız en üste, ortak kaydırma kilidi, odak zinciri; geçerli
 - 2026-12 "ArnSelect API": seçenekler veri, `optionValue` yoksa değer seçeneğin kendisi, boş `null`, tipler CI'da denetlenir; geçerli
-- 2026-12 "ArnSelect davranışı": odak tetikleyicide, çerçeve yalnız klavyede, dile göre arama, `aria-required` field'da; geçerli
+- 2026-12 "ArnSelect davranışı": odak tetikleyicide, çerçeve yalnız klavyede, dile göre arama, `aria-required` field'da; güncellendi (2026-12 "Select yükleme göstergesi")
+- 2026-12 "Select yükleme göstergesi": `loading` iken ok yerine ve panelde spinner, düğmede gizli metin, `aria-busy` yok; geçerli

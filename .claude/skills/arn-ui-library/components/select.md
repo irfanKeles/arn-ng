@@ -1,6 +1,6 @@
 # select (`ArnSelect`)
 
-<!-- En fazla 150 satır. Kurallar: ../rules/component-files.md. Karar: ../decisions/2026-12.md "ArnSelect API", "ArnSelect davranışı". -->
+<!-- En fazla 150 satır. Kurallar: ../rules/component-files.md. Karar: ../decisions/2026-12.md "ArnSelect API", "ArnSelect davranışı", "Select yükleme göstergesi". -->
 
 ## 1. Özet
 
@@ -9,7 +9,7 @@
 | Selector | `arn-select` (element; içinde native `button[role=combobox]`); şablonlar `ng-template[arnSelectOption]`, `ng-template[arnSelectValue]` |
 | Entry point | `@arn-ng/ui/select`: `ArnSelect`, `ArnSelectOptionTemplate`, `ArnSelectValueTemplate` ve tipler `ArnOptionAccessor`, `ArnOptionField`, `ArnSelectValue`, `ArnSelectOptionContext`, `ArnSelectValueContext` (`public-api.spec.ts`) |
 | Tür | element (+ iki şablon directive'i) |
-| Sınıf adları | `.arn-select`, `-trigger`, `-value`, `-icon`, `-clear`; panelde `-panel`, `-list`, `-group`, `-group-label`, `-option`, `-option-label`, `-check`, `-status` |
+| Sınıf adları | `.arn-select`, `-trigger`, `-value`, `-icon`, `-clear`, `-loading` (gizli metin); panelde `-panel`, `-list`, `-group`, `-group-label`, `-option`, `-option-label`, `-check`, `-status`; ikisinde `-spinner` |
 | Durum öznitelikleri | host `data-size`, `data-variant`, `data-placeholder`, `data-clearable`, `data-disabled`, `data-readonly`; panel `data-size`; seçenek `data-active`, `data-focus-visible` (`data-index` iç) |
 | Kapsam (1a) | Tek seçim, grup, kapalı seçenek, iki şablon, yer tutucu, temizleme, yükleniyor / boş. Kapsam dışı: `arn-input-group` içinde kullanım (1b), çoklu seçim, panelde arama, sanal kaydırma |
 | Dosya yolları | `projects/ui/select/src/`: `select.ts/.html/.css`, `select-panel.ts/.html` (iç), `select-keys.ts`, `select-core.ts`, `select-templates.ts`, `select.types.ts` |
@@ -35,6 +35,7 @@ Tanımlanmaz, yedekle okunur; `@layer arn.components`, `:where()`. Tetikleyicini
 | `radius`, `bg`, `fg`, `filled-bg`, `placeholder-color` | `--arn-input-<aynı>`, sonra input'un yedeği |
 | `border-color`, `-hover`, `-invalid`, `ring-color` | `--arn-input-<aynı>`, sonra input'un yedeği |
 | `icon-color`, `group-color` | `--arn-muted-foreground` |
+| `spinner-duration` | `1s`; reduced-motion'da × 3 (preset `spinnerDuration`) |
 | `panel-bg`, `panel-fg`, `panel-border-color` | `--arn-popover`, `--arn-popover-foreground`, `--arn-border` |
 | `panel-radius`, `panel-shadow` | taban × 0.8, `--arn-shadow-md` (yeni global token) |
 | `panel-max-inline-size`, `panel-max-block-size` | `24rem`, `20rem` (yer azsa daha kısa) |
@@ -68,6 +69,9 @@ Tanımlanmaz, yedekle okunur; `@layer arn.components`, `:where()`. Tetikleyicini
 - **Etiket tıklaması** native select gibi odaklar, açmaz: tarayıcının ürettiği tıklama tetikleyicinin dışındaki noktayı taşır (`isFromLabel`); (0, 0) script / ekran okuyucudur, açar.
 - **`mousedown` engellenir ve odak elle verilir:** WebKit düğmeye tıklamada odak vermez, odaklıyı blur eder.
 - **ARIA:** `aria-controls` yalnız açıkken; durum metni `role="status"` listbox'ın DIŞINDA; gruplar `role="group"` + `aria-labelledby`. Temizle düğmesi `tabindex="-1"`.
+- **Yükleme:** `loading` iken okun yerinde aynı ölçüde spinner (kutu, metin ve temizle düğmesi kaymaz), panelde "Loading…" yazısının başında aynısı; "No options"ta yok. Çizim ve hareket badge / input-group'unki. Açma, değer, klavye değişmez. Disabled ve readonly'de de görünür.
+- **Yükleme, ekran okuyucu:** düğmenin içinde görünmeyen `.arn-select-loading` metni (`messages.select.loading`), değerle birlikte okunur; spinner'lar `aria-hidden`. Düğmede `aria-busy` YOK: desteği kısmi, çoğu okuyucu yok sayar, JAWS'ın içeriği gizlediği bildirilmiş. `aria-describedby` de yok: sahibi `arn-field`. Live region yok: sayfadaki her select aynı anda duyururdu.
+- **Spinner kontrastı** (açık / koyu): outline 4.74 / 7.66, filled ve readonly 4.35 / 5.86, panel 4.74 / 6.94. Disabled 1.96 / 2.68: okla aynı soluklaşma, WCAG'de muaf.
 - **Dokunmatik:** `pointer: coarse`'ta seçenek ≥ 2.75rem, yazı 1rem.
 
 ## 6. Form uyumu
@@ -98,9 +102,10 @@ Tanımlanmaz, yedekle okunur; `@layer arn.components`, `:where()`. Tetikleyicini
 
 ## 8. Testler
 
-- 141 test, üç motorda: `select.keyboard`, `.locale`, `.aria`, `.mouse`, `.content`, `.forms`, `.overlay`, `.style`, `select.spec`, `public-api.spec`; ortak kurulum `select.testing.ts`.
+- 155 test, üç motorda: `select.keyboard`, `.locale`, `.aria`, `.mouse`, `.content`, `.forms`, `.overlay`, `.style`, `.loading`, `select.spec`, `public-api.spec`; ortak kurulum `select.testing.ts`.
 - Kırmızı-önce: lab'da hiç düşmemiş 47 testin kapsamdaki 35'i ayrı bir bozmayla kırmızı görüldü; 12'si kapsam dışı ([backlog](../backlog-notes.md#not-select)).
 - Material dialog: gerçek `MatDialog` içinde lab'da üç motorda geçti (üstte, fareyle seçim, Escape yalnız paneli kapatır, odak tetikleyicide); repo testi yok.
+- Yükleme göstergesi: 12 test önce kırmızı; yükleme yokken görünüm önceki hâliyle piksel aynı (docs örnekleri kapalı / açık, iki tema, LTR / RTL, üç motor).
 - Boşluk: ekran okuyucu, gerçek Safari / iOS / Android, gerçek SSR ve hydration elle denenmedi.
 
 ## 9. Bağlantılar

@@ -103,6 +103,8 @@ Lab: repo dışında, `../arn-aria-lab` (git'te değil, SİLİNMEZ; sonuçlar `R
 
 **Ölçülmeyenler:** ekran okuyucu; gerçek Safari / iOS / Android (odakta yakınlaşma, 44px seçenek); hydration ve panel açıkken SSR; CDK'nın peer aralığındaki eski sürümleri; `minlength` / `maxlength` / `pattern` direktiflerinin özel kontroldeki doğrulaması (#70723).
 
+**Yüklenirken listede `aria-busy`:** panelin listbox'ında `aria-busy="true"` var. Seçenekler varken yeniden yükleniyorsa JAWS onları gizleyebilir; JAWS ile denenmedi, gizliyorsa kaldırılacak.
+
 **NVDA ile elle deneme: birleştirmeden önce ZORUNLU.** `npm run serve:docs`, `/select`; Firefox ve Chrome'da, odak kipinde. "Beklenen" sütunu ARIA'dan çıkarımdır, ölçülmedi.
 
 | # | Örnek | Adım | Beklenen |
@@ -117,7 +119,8 @@ Lab: repo dışında, `../arn-aria-lab` (git'te değil, SİLİNMEZ; sonuçlar `R
 | 8 | Basic | Kapalıyken "i" | Açılır, Istanbul |
 | 9 | Groups | Aç, aşağı in | Grup adı ("Fruit", "Vegetable") geçişte okunur; "Banana" atlanır |
 | 10 | Templates | Aç, aşağı in | Ad ve rol birlikte: "Ada Lovelace Owner" |
-| 11 | Loading | Aç; Escape, "Load the countries", yeniden aç | "Loading…" durumu duyulur mu; sonra "Turkey", seçili |
+| 11 | Loading | "Load the countries"e bas, 2 sn dolmadan Shift+Tab ile select'e gel; sonra Aşağı ok | Değerle birlikte "Loading…" okunur; panelde "Turkey", seçili |
+| 11b | Loading | Sayfayı yenile, select'i aç ve bekle | Odak select'teyken "Loading…" ve gelen seçenek kendiliğinden duyulur mu (garanti değil) |
 | 12 | Loading | Kapalıyken Delete | Değer silinir, "Choose a country" |
 | 13 | Forms | Size: seçmeden Tab, Shift+Tab ile dön | Gerekli; dönüşte geçersiz giriş ve "Choose a size." |
 | 14 | States | Read-only ve Disabled | "Read-only" salt okunur, Enter açmaz; Disabled Tab'da atlanır |
