@@ -13,6 +13,7 @@
     "test:webkit": "ng test ui --watch=false --headless --browsers=webkit",
     "build:ui": "ng build ui",
     "check:peers": "node scripts/check-dist-peers.mjs",
+    "check:select-types": "node scripts/check-select-types.mjs",
     "check:md": "node scripts/check-md.mjs",
     "build:ui:watch": "ng build ui --watch --configuration development",
     "build:docs": "ng build docs",

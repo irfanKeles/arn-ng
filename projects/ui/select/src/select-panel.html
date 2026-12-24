@@ -1,0 +1,64 @@
+<div
+  #list
+  role="listbox"
+  tabindex="-1"
+  class="arn-select-list"
+  [id]="listId()"
+  [attr.aria-label]="listLabel()"
+  [attr.aria-busy]="loading() ? 'true' : null"
+>
+  @for (group of groups(); track $index) {
+    <div
+      class="arn-select-group"
+      [attr.role]="group.label === null ? null : 'group'"
+      [attr.aria-labelledby]="group.label === null ? null : listId() + '-group-' + $index"
+    >
+      @if (group.label !== null) {
+        <div class="arn-select-group-label" [id]="listId() + '-group-' + $index">
+          {{ group.label }}
+        </div>
+      }
+      @for (item of group.items; track item.index) {
+        <div
+          role="option"
+          class="arn-select-option"
+          [id]="listId() + '-option-' + item.index"
+          [attr.data-index]="item.index"
+          [attr.aria-selected]="isSelected()(item)"
+          [attr.aria-disabled]="item.disabled ? 'true' : null"
+          [attr.data-active]="item.index === keys().active()?.index ? '' : null"
+          [attr.data-focus-visible]="
+            keys().ring() && item.index === keys().active()?.index ? '' : null
+          "
+        >
+          <span class="arn-select-option-label">
+            @if (optionTemplate(); as template) {
+              <ng-container
+                *ngTemplateOutlet="
+                  template;
+                  context: {
+                    $implicit: item.option,
+                    selected: isSelected()(item),
+                    disabled: item.disabled,
+                  }
+                "
+              />
+            } @else {
+              {{ item.label }}
+            }
+          </span>
+          @if (isSelected()(item)) {
+            <svg class="arn-select-check" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>
+@if (loading()) {
+  <div role="status" class="arn-select-status">{{ loadingText() }}</div>
+} @else if (groups().length === 0) {
+  <div role="status" class="arn-select-status">{{ emptyText() }}</div>
+}

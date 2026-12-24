@@ -119,6 +119,11 @@
     /* shadcn shadow-xs */
     --arn-shadow-xs: 0 1px 2px 0 color-mix(in oklab, var(--arn-black) 5%, transparent);
 
+    /* shadcn shadow-md: what floats over the page (the panel of a select) */
+    --arn-shadow-md:
+      0 4px 6px -1px color-mix(in oklab, var(--arn-black) 10%, transparent),
+      0 2px 4px -2px color-mix(in oklab, var(--arn-black) 10%, transparent);
+
     /* Typography */
     --arn-font-sans:
       ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',

@@ -42,6 +42,7 @@ jobs:
       - run: npm run check:md
       - run: npm run build:ui
       - run: npm run check:peers
+      - run: npm run check:select-types
       - run: npm run build:docs
       - run: npm run test:ci
 

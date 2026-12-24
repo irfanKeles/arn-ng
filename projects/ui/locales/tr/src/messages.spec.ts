@@ -43,6 +43,13 @@ describe('ARN_MESSAGES_TR', () => {
         errorTitle: 'Hata',
         closeLabel: 'Kapat',
       },
+      select: {
+        placeholder: 'Seçin',
+        clearLabel: 'Temizle',
+        empty: 'Seçenek yok',
+        loading: 'Yükleniyor…',
+        listLabel: 'Seçenekler',
+      },
     });
   });
 

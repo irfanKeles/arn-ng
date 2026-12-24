@@ -30,6 +30,20 @@ export interface ArnToastMessages {
   closeLabel: string;
 }
 
+/** Select texts. */
+export interface ArnSelectMessages {
+  /** Shown while nothing is selected. */
+  placeholder: string;
+  /** Accessible name of the clear button. */
+  clearLabel: string;
+  /** Shown in the panel when there are no options. */
+  empty: string;
+  /** Shown in the panel while the options are being loaded. */
+  loading: string;
+  /** Accessible name of the list of options. */
+  listLabel: string;
+}
+
 /**
  * Date picker day and month names. When not given they are generated from the resolved `locale`
  * with `Intl`. In the day arrays index 0 is Sunday (same as `Date.prototype.getDay()`).
@@ -55,6 +69,7 @@ export interface ArnMessages {
   common: ArnCommonMessages;
   dialog: ArnDialogMessages;
   toast: ArnToastMessages;
+  select: ArnSelectMessages;
   datePicker: ArnDatePickerMessages;
 }
 
@@ -78,6 +93,13 @@ export const DEFAULT_MESSAGES: Omit<ArnMessages, 'datePicker'> = {
     warningTitle: 'Warning',
     errorTitle: 'Error',
     closeLabel: 'Close',
+  },
+  select: {
+    placeholder: 'Select an option',
+    clearLabel: 'Clear',
+    empty: 'No options',
+    loading: 'Loading…',
+    listLabel: 'Options',
   },
 };
 

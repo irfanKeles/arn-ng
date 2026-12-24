@@ -90,10 +90,15 @@ describe('preset coverage', () => {
         (1 + 37) +
         (1 + 28) +
         // The rest; input has one variant token, filled.bg (decisions 2026-12, "Input variant")
-        [COMPONENTS.input, COMPONENTS.inputGroup, COMPONENTS.checkbox, COMPONENTS.field].reduce(
-          (sum, { props }) => sum + Object.keys(props).length,
-          0,
-        ) +
+        [
+          COMPONENTS.input,
+          COMPONENTS.inputGroup,
+          COMPONENTS.checkbox,
+          COMPONENTS.field,
+          COMPONENTS.select,
+        ].reduce((sum, { props }) => sum + Object.keys(props).length, 0) +
+        1 +
+        // select.filled.bg
         1 +
         Object.keys(Z_INDEX).length,
     );

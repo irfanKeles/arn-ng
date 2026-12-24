@@ -22,6 +22,8 @@ export type {
   ArnPresetInput,
   ArnPresetInputFilled,
   ArnPresetInputGroup,
+  ArnPresetSelect,
+  ArnPresetSelectFilled,
   ArnPresetSemantic,
   ArnPresetZIndex,
 } from './preset.types';

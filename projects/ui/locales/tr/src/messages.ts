@@ -26,4 +26,11 @@ export const ARN_MESSAGES_TR: ArnDeepPartial<ArnMessages> = {
     errorTitle: 'Hata',
     closeLabel: 'Kapat',
   },
+  select: {
+    placeholder: 'Seçin',
+    clearLabel: 'Temizle',
+    empty: 'Seçenek yok',
+    loading: 'Yükleniyor…',
+    listLabel: 'Seçenekler',
+  },
 };

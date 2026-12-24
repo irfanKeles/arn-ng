@@ -153,6 +153,33 @@ export const CHECKBOX = {
   radius: 'value',
 } as const satisfies Record<string, PresetKind>;
 
+export const SELECT = {
+  bg: 'color',
+  fg: 'color',
+  borderColor: 'color',
+  borderColorInvalid: 'color',
+  placeholderColor: 'color',
+  ringColor: 'color',
+  radius: 'value',
+  iconColor: 'color',
+  panelBg: 'color',
+  panelFg: 'color',
+  panelBorderColor: 'color',
+  panelRadius: 'value',
+  panelShadow: 'value',
+  panelMaxInlineSize: 'value',
+  panelMaxBlockSize: 'value',
+  optionActiveBg: 'color',
+  optionActiveFg: 'color',
+  optionRadius: 'value',
+  groupColor: 'color',
+} as const satisfies Record<string, PresetKind>;
+
+/** --arn-select-<variant>-<property>; without it the select reads the input's. */
+export const SELECT_VARIANT_PROPS = {
+  filled: { bg: 'color' },
+} as const satisfies Partial<Record<ArnInputVariant, Record<string, 'color'>>>;
+
 export const FIELD = {
   gap: 'value',
   labelColor: 'color',
@@ -190,6 +217,7 @@ export const COMPONENTS = {
   input: { name: 'input', props: INPUT, groups: INPUT_VARIANT_PROPS },
   inputGroup: { name: 'input-group', props: INPUT_GROUP, groups: {} },
   checkbox: { name: 'checkbox', props: CHECKBOX, groups: {} },
+  select: { name: 'select', props: SELECT, groups: SELECT_VARIANT_PROPS },
   field: { name: 'field', props: FIELD, groups: {} },
 } as const satisfies Record<string, ComponentSpec>;
 

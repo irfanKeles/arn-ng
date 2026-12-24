@@ -1,0 +1,72 @@
+<button
+  #trigger
+  type="button"
+  role="combobox"
+  class="arn-select-trigger"
+  aria-haspopup="listbox"
+  [disabled]="disabled()"
+  [attr.aria-expanded]="open()"
+  [attr.aria-controls]="open() ? listId : null"
+  [attr.aria-activedescendant]="activeId()"
+  [attr.aria-label]="ariaLabel()"
+  [attr.aria-labelledby]="ariaLabelledby()"
+  [attr.aria-required]="required() ? 'true' : null"
+  [attr.aria-readonly]="readonly() ? 'true' : null"
+  [attr.aria-invalid]="showsError() ? 'true' : null"
+  (mousedown)="onMousedown($event)"
+  (click)="onClick($event)"
+  (keydown)="onKeydown($event)"
+  (focusout)="onFocusout()"
+>
+  <span class="arn-select-value">
+    @if (shown(); as current) {
+      @if (valueTemplate(); as directive) {
+        <ng-container
+          *ngTemplateOutlet="directive.template; context: { $implicit: current.option }"
+        />
+      } @else {
+        {{ current.label }}
+      }
+    } @else {
+      {{ placeholder() ?? messages().select.placeholder }}
+    }
+  </span>
+  <svg class="arn-select-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="m6 9 6 6 6-6" />
+  </svg>
+</button>
+@if (canClear()) {
+  <button
+    type="button"
+    tabindex="-1"
+    class="arn-select-clear"
+    [attr.aria-label]="messages().select.clearLabel"
+    (mousedown)="$event.preventDefault()"
+    (click)="clear()"
+  >
+    <svg class="arn-select-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M18 6 6 18M6 6l12 12" />
+    </svg>
+  </button>
+}
+
+<ng-template #panel>
+  @if (keys(); as current) {
+    <arn-select-panel
+      [trigger]="trigger"
+      [overlayRef]="overlayRef()"
+      [keys]="current"
+      [groups]="groups()"
+      [isSelected]="isSelected"
+      [optionTemplate]="optionTemplate()?.template"
+      [size]="resolvedSize()"
+      [loading]="loading()"
+      [listId]="listId"
+      [listLabel]="messages().select.listLabel"
+      [loadingText]="messages().select.loading"
+      [emptyText]="messages().select.empty"
+      [locked]="disabled() || readonly()"
+      (pick)="pick($event)"
+    />
+  }
+</ng-template>
