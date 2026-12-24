@@ -208,5 +208,5 @@
   position: fixed;
   inset: var(--docs-header-height) 0 0;
   z-index: 1;
-  background: color-mix(in oklch, var(--arn-black) 50%, transparent);
+  background: color-mix(in oklab, var(--arn-black) 50%, transparent);
 }

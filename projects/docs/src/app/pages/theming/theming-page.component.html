@@ -43,6 +43,19 @@
     <code>light-dark()</code>.
   </p>
 
+  <p>
+    Three status colors are our addition: <code>--arn-success</code>, <code>--arn-warning</code> and
+    <code>--arn-info</code>, each with a white <code>-foreground</code>. The badge has a variant for
+    each. A color alone does not tell everyone the status (WCAG 1.4.1): put it in words too.
+  </p>
+
+  <p>
+    Where the library mixes a color, it mixes in <code>oklab</code>:
+    <code>color-mix(in oklab, …)</code>. Mixed with a neutral, a color keeps its hue there; in
+    <code>oklch</code> the neutral's hue would pull a green toward brown. Do the same in your own
+    mixes.
+  </p>
+
   <docs-token-table [rows]="colorTokens" caption="Semantic colors" />
 </docs-section>
 

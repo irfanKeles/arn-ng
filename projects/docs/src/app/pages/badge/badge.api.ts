@@ -9,7 +9,7 @@ import type { DocsTableView } from '../../api/docs-table';
 export const BADGE_INPUTS: readonly DocsApiInput[] = [
   {
     name: 'variant',
-    type: "'default' | 'secondary' | 'destructive' | 'outline'",
+    type: "'default' | 'secondary' | 'destructive' | 'success' | 'warning' | 'info' | 'outline'",
     default: 'undefined',
     description:
       "The look of the badge. Not given, it comes from defaults.badge.variant of the configuration, else 'default'. A link is not a variant: put arnBadge on an <a>.",
@@ -116,7 +116,7 @@ export const BADGE_COLOR_TOKENS: readonly DocsApiToken[] = [
     name: '--arn-badge-bg',
     default: 'var(--arn-badge-<variant>-bg, …)',
     description:
-      'The fill of every variant, dots included. In default, secondary and destructive the hover of a link derives from it.',
+      'The fill of every variant, dots included. In every variant but outline the hover of a link derives from it.',
   },
   {
     name: '--arn-badge-fg',
@@ -138,7 +138,7 @@ export const BADGE_COLOR_TOKENS: readonly DocsApiToken[] = [
     name: '--arn-badge-ring-color',
     default: 'var(--arn-ring)',
     description:
-      'The 3px focus ring of a link and its border while focused. destructive: --arn-destructive.',
+      'The 3px focus ring of a link and its border while focused. destructive, success, warning, info: --arn-<variant>.',
   },
 ];
 
@@ -178,6 +178,21 @@ function variantTokens(variant: ArnBadgeVariant, colors: VariantColors): readonl
 
 const NOT_ON_A_DOT = 'A dot does not read it: it stays --arn-muted-foreground (3:1).';
 
+/** destructive and the status colors: the same pattern (decisions 2026-12, "Durum renkleri"). */
+const TONED = ['destructive', 'success', 'warning', 'info'] as const;
+
+function toned(color: (typeof TONED)[number]): VariantColors {
+  return {
+    bg: `light-dark(var(--arn-${color}), color-mix(in oklab, var(--arn-${color}) 60%, var(--arn-background)))`,
+    fg: `var(--arn-${color}-foreground)`,
+    border: 'transparent',
+    hover:
+      'light-dark(color-mix(in oklab, <bg> 92%, var(--arn-black)), color-mix(in oklab, <bg> 83.3333%, var(--arn-background)))',
+    derived: true,
+    dotBg: `Also the fill of a dot, whose library value is the plain --arn-${color}.`,
+  };
+}
+
 /** One Styling table per variant, in the order of the variant input's type. */
 export const BADGE_VARIANT_TOKENS: readonly {
   readonly variant: ArnBadgeVariant;
@@ -189,7 +204,7 @@ export const BADGE_VARIANT_TOKENS: readonly {
       bg: 'var(--arn-primary)',
       fg: 'var(--arn-primary-foreground)',
       border: 'transparent',
-      hover: 'color-mix(in oklch, <bg> 85%, var(--arn-background))',
+      hover: 'color-mix(in oklab, <bg> 85%, var(--arn-background))',
       derived: true,
       dotBg: 'Also the fill of a dot.',
     }),
@@ -200,23 +215,12 @@ export const BADGE_VARIANT_TOKENS: readonly {
       bg: 'var(--arn-secondary)',
       fg: 'var(--arn-secondary-foreground)',
       border: 'transparent',
-      hover: 'color-mix(in oklch, <bg> 85%, var(--arn-foreground))',
+      hover: 'color-mix(in oklab, <bg> 85%, var(--arn-foreground))',
       derived: true,
       dotBg: NOT_ON_A_DOT,
     }),
   },
-  {
-    variant: 'destructive',
-    rows: variantTokens('destructive', {
-      bg: 'light-dark(var(--arn-destructive), color-mix(in oklch, var(--arn-destructive) 60%, var(--arn-background)))',
-      fg: 'var(--arn-destructive-foreground)',
-      border: 'transparent',
-      hover:
-        'light-dark(color-mix(in oklch, <bg> 92%, var(--arn-black)), color-mix(in oklch, <bg> 83.3333%, var(--arn-background)))',
-      derived: true,
-      dotBg: 'Also the fill of a dot, whose library value is the plain --arn-destructive.',
-    }),
-  },
+  ...TONED.map((variant) => ({ variant, rows: variantTokens(variant, toned(variant)) })),
   {
     variant: 'outline',
     rows: variantTokens('outline', {

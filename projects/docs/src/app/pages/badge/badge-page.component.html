@@ -17,9 +17,16 @@
 
 <docs-section sectionId="variants" heading="Variants">
   <p>
-    Four variants, with the shadcn/ui names. Without <code>variant</code> the badge is
-    <code>default</code>. Use <code>destructive</code> for an error or a state that needs attention,
-    <code>secondary</code> and <code>outline</code> for quieter labels.
+    Seven variants. Four have the shadcn/ui names: without <code>variant</code> the badge is
+    <code>default</code>; use <code>destructive</code> for an error or a state that needs attention,
+    <code>secondary</code> and <code>outline</code> for quieter labels. Three are status colors,
+    which shadcn/ui does not have: <code>success</code> for a finished or healthy state,
+    <code>warning</code> for one that needs a look soon, <code>info</code> for a neutral notice.
+  </p>
+
+  <p class="docs-note" role="note">
+    Do not let the color carry the status alone (WCAG 1.4.1): some people do not see it. The text of
+    the badge says the status ("Paid", "Failed"), or the <code>label</code> of a dot does.
   </p>
 
   <docs-example [html]="variants.html" [ts]="variants.ts" [css]="variants.css">
@@ -148,16 +155,19 @@
       name carries the count. A dot there needs no label of its own.
     </li>
     <li>
-      <strong>Focus ring.</strong> A link badge shows a 3px ring in <code>--arn-ring</code> (<code
-        >--arn-destructive</code
-      >
-      for destructive) for keyboard focus, and its border takes the ring color. In forced-colors
-      mode an outline in the system color takes its place.
+      <strong>Focus ring.</strong> A link badge shows a 3px ring in <code>--arn-ring</code> (in its
+      own color for destructive, success, warning and info) for keyboard focus, and its border takes
+      the ring color. In forced-colors mode an outline in the system color takes its place.
     </li>
     <li>
       <strong>Contrast.</strong> Text against fill is at least 4.5:1 in every variant, and on a link
       under the pointer, in light and dark. A dot has at least 3:1 against the background. A
       disabled link is exempt, as every inactive control is.
+    </li>
+    <li>
+      <strong>Status by color.</strong> The color of <code>destructive</code>, <code>success</code>,
+      <code>warning</code> or <code>info</code> is not the only sign of the status (WCAG 1.4.1): the
+      text, or the <code>label</code> of a dot, says it.
     </li>
   </ul>
 
@@ -186,12 +196,12 @@
   <p>
     A color is read from the general token (the Color table), else from the token of the badge's
     variant (one table per variant; <code>&lt;variant&gt;</code> is its name), else the library
-    value: <code>--arn-badge-secondary-bg</code> changes only the secondary badges. In
-    <code>default</code>, <code>secondary</code> and <code>destructive</code> the hover of a link
-    without a token of its own derives from <code>&lt;bg&gt;</code>, the fill in effect:
-    <code>--arn-badge-bg</code>, else the variant's <code>bg</code> token, else its library value in
-    the current color scheme. <code>outline</code> keeps its hover fill: when you change its fill,
-    give <code>bg-hover</code> too. A dot of the secondary or outline variant reads only the general
+    value: <code>--arn-badge-secondary-bg</code> changes only the secondary badges. In every variant
+    but <code>outline</code> the hover of a link without a token of its own derives from
+    <code>&lt;bg&gt;</code>, the fill in effect: <code>--arn-badge-bg</code>, else the variant's
+    <code>bg</code> token, else its library value in the current color scheme.
+    <code>outline</code> keeps its hover fill: when you change its fill, give
+    <code>bg-hover</code> too. A dot of the secondary or outline variant reads only the general
     tokens, so it keeps its 3:1 contrast.
   </p>
 

@@ -316,6 +316,10 @@ describe('ConfigurationPageComponent', () => {
       expect(text(query(element, '.docs-defaults-reset'))).toContain(
         'There is no way back to "not given".',
       );
+      // A space between the sentence and the code (&ngsp;): the template drops whitespace-only text
+      expect(query(element, '.docs-defaults-reset').textContent).toContain(
+        '"not given". ArnConfigService.setDefaults()',
+      );
       const excluded = text(query(element, '.docs-defaults-excluded'));
 
       for (const name of [

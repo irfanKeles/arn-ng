@@ -8,19 +8,25 @@ describe('BadgeVariantsExampleComponent', () => {
     resetDocument(document);
   });
 
-  it('shows the four variants, default first', async () => {
+  it('shows the seven variants, default first', async () => {
     const { element } = await renderExample(BadgeVariantsExampleComponent);
 
     expect(badges(element).map((badge) => badge.getAttribute('data-variant'))).toEqual([
       'default',
       'secondary',
       'destructive',
+      'success',
+      'warning',
+      'info',
       'outline',
     ]);
     expect(badges(element).map((badge) => text(badge))).toEqual([
       'Badge',
       'Secondary',
       'Destructive',
+      'Success',
+      'Warning',
+      'Info',
       'Outline',
     ]);
   });

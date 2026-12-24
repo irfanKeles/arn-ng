@@ -19,13 +19,13 @@ describe('RippleColorExampleComponent', () => {
 
     expect(text(button)).toBe('Publish');
     expect(container.style.getPropertyValue('--arn-ripple-color')).toBe(
-      'color-mix(in oklch, var(--arn-primary) 30%, transparent)',
+      'color-mix(in oklab, var(--arn-primary) 30%, transparent)',
     );
 
     // The same expression resolved on a probe next to the button
     const probe = document.createElement('span');
 
-    probe.style.background = 'color-mix(in oklch, var(--arn-primary) 30%, transparent)';
+    probe.style.background = 'color-mix(in oklab, var(--arn-primary) 30%, transparent)';
     button.after(probe);
 
     expect(wave && getComputedStyle(wave).backgroundColor).toBe(

@@ -32,7 +32,7 @@ const ALL_TOKENS = [
   ...VARIANT_ROWS,
   ...BADGE_MOTION_TOKENS,
 ];
-const VARIANTS = ['default', 'secondary', 'destructive', 'outline'];
+const VARIANTS = ['default', 'secondary', 'destructive', 'success', 'warning', 'info', 'outline'];
 
 /** The two colors of `light-dark(a, b)`; any other value is the same in both color schemes. */
 function schemeColors(value: string): readonly [light: string, dark: string] {
@@ -143,6 +143,19 @@ describe('BadgePageComponent', () => {
 
       expect(section).toContain('WCAG 1.4.11');
       expect(section).toContain('--arn-muted-foreground');
+    });
+
+    it('names the status variants and says the color is not the only sign (WCAG 1.4.1)', async () => {
+      const element = await create();
+      const variants = text(query(element, 'docs-section:has(#variants)'));
+
+      for (const variant of ['success', 'warning', 'info']) {
+        expect(variants).toContain(variant);
+      }
+      expect(text(query(element, 'docs-section:has(#variants) .docs-note'))).toContain(
+        'WCAG 1.4.1',
+      );
+      expect(text(query(element, 'docs-section:has(#accessibility)'))).toContain('WCAG 1.4.1');
     });
 
     it('documents the start-icon limit of loading and that there is no end position', async () => {
