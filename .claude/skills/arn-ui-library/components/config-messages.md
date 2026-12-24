@@ -9,7 +9,7 @@
 | Selector | Yok |
 | Entry point | `@arn-ng/ui/core` |
 | Tür | ortak yapı |
-| Sınıf adları | Dışa açık tipler: `ArnMessages`, `ArnCommonMessages`. İç (export edilmez): `ArnDialogMessages`, `ArnToastMessages`, `ArnDatePickerMessages`; tüketici `ArnMessages['dialog']` ile erişir (decisions 2026-11 "Public API daraltma: bileşen mesaj tipleri") |
+| Sınıf adları | Dışa açık tipler: `ArnMessages`, `ArnCommonMessages`. İç (export edilmez): `ArnDialogMessages`, `ArnToastMessages`, `ArnSelectMessages`, `ArnDatePickerMessages`; tüketici `ArnMessages['dialog']` ile erişir (decisions 2026-11 "Public API daraltma: bileşen mesaj tipleri") |
 | Dosya yolları | `projects/ui/core/src/config/messages.ts`, `date-names.ts` |
 
 Burada ŞEKİL ve varsayılanlar var. Çeviri paketleri: [locales.md](locales.md); yön/RTL: [config-direction.md](config-direction.md).
@@ -44,6 +44,7 @@ Yok.
 | `common` | `yes`, `no`, `confirm`, `reject`, `cancel`, `ok` | Yes, No, Confirm, Reject, Cancel, OK |
 | `dialog` | `confirmTitle`, `closeLabel` | Confirmation, Close |
 | `toast` | `successTitle`, `infoTitle`, `warningTitle`, `errorTitle`, `closeLabel` | Success, Information, Warning, Error, Close |
+| `select` | `placeholder`, `clearLabel`, `empty`, `loading`, `listLabel` | Select an option, Clear, No options, Loading…, Options |
 | `datePicker` | `monthNames`, `monthNamesShort` (12 eleman) | Intl: `month: 'long' \| 'short'` |
 | `datePicker` | `dayNames`, `dayNamesShort`, `dayNamesMin` (7 eleman) | Intl: `weekday: 'long' \| 'short' \| 'narrow'` |
 
@@ -51,7 +52,7 @@ Gün dizilerinde indeks 0 Pazar'dır (`Date.prototype.getDay()` ile aynı). Haft
 
 ### Genişleme kuralı
 
-- Her bileşen `ArnMessages`'a kendi alt başlığını (`select`, `datePicker`…) core'daki `messages.ts`'e ekler ve `DEFAULT_MESSAGES`'a İngilizce varsayılanını yazar. Yeni anahtar varsayılansız eklenmez.
+- Her bileşen `ArnMessages`'a kendi alt başlığını (`select` gibi) core'daki `messages.ts`'e ekler ve `DEFAULT_MESSAGES`'a İngilizce varsayılanını yazar. Yeni anahtar varsayılansız eklenmez.
 - Tüketici ve çeviri paketleri `ArnMessages`'ı tam uygulamaz, `ArnDeepPartial<ArnMessages>` verir. Bu yüzden anahtar veya alt başlık eklemek kırıcı DEĞİLDİR (minor); eksik çeviri İngilizce kalır.
 - Anahtar silmek, yeniden adlandırmak ya da tipini değiştirmek kırıcıdır.
 - Birden çok bileşenin kullandığı metin `common`'a girer; tek bileşene özgü olan o bileşenin alt başlığına.

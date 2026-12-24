@@ -84,7 +84,7 @@ Karar başına bir satır: `YYYY-MM "Ad": <sonuç>; durum`. Ayrıntı ayın dosy
 - 2026-12 "Bileşen varsayılanları": `ArnConfig.defaults`, girdi > bileşen varsayılanı > `size`; güncellendi (2026-12 "Severity ve variant", "Input variant")
 - 2026-12 "Faz 4 sırası ve 0.1.0 kapsamı": field → overlay kapanış nedeni → checkbox → Aria spike → select; güncellendi (2026-12 "Select tabanı: CDK")
 - 2026-12 "Başlangıç dokümanı": ilk bileşen bölümü, README kilidi, `THIRD_PARTY_NOTICES.md`; geçerli
-- 2026-12 "ArnField uygulaması": tek sahip field, DI kaydı, parça sözleşmesi v1; güncellendi (2026-12 "ArnField form durumu", "Field'da satır içi kontrol")
+- 2026-12 "ArnField uygulaması": tek sahip field, DI kaydı, parça sözleşmesi v1; güncellendi (2026-12 "ArnField form durumu", "Field'da satır içi kontrol", "ArnSelect davranışı")
 - 2026-12 "Overlay kapanış nedeni": `closed` ayrık birleşim, beş neden, ilk gelen kazanır; güncellendi (2026-12 "Overlay iç kaydırma")
 - 2026-12 "ArnField form durumu": `[invalid]` yoksa form direktifinden türetilir (kırıcı); geçerli
 - 2026-12 "Angular 22.3 ve peer ^22.3.0": peer `^22.3.0`, #70723 ile doğrulama tablosu; geçerli
@@ -111,3 +111,5 @@ Karar başına bir satır: `YYYY-MM "Ad": <sonuç>; durum`. Ayrıntı ayın dosy
 - 2026-12 "Overlay top layer koşullu": yalnız açan top layer'daysa; native `<dialog>` destekli; `appendTo` yok; geçerli
 - 2026-12 "Popover kaydırmada: değişiklik": odak değil, `input` / `change` popover'ı açık tutar; açık kalan panel yerinde donar; geçerli
 - 2026-12 "İç içe overlay": üstteki içeride sayılır, Escape yalnız en üste, ortak kaydırma kilidi, odak zinciri; geçerli
+- 2026-12 "ArnSelect API": seçenekler veri, `optionValue` yoksa değer seçeneğin kendisi, boş `null`, tipler CI'da denetlenir; geçerli
+- 2026-12 "ArnSelect davranışı": odak tetikleyicide, çerçeve yalnız klavyede, dile göre arama, `aria-required` field'da; geçerli
