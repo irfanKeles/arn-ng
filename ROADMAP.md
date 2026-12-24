@@ -62,6 +62,7 @@ Her karar, yanında yazan bileşenlere başlamadan ÖNCE verilir. button bu kara
 - [ ] Telefon / maske: 0.1.0 sonrası, ertelenmiş; şimdilik `type="tel"` + `autocomplete="tel"` ile `arnInput`
 - [ ] Docs: Forms rehber sayfası (0.1.0 ÖNCESİ ZORUNLU) ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-forms-rehber-sayfası))
 - [x] checkbox: decisions 2026-12 "ArnCheckbox uygulaması", "Field'da satır içi kontrol"
+- [x] Durum renkleri (`success` / `warning` / `info`; yalnız badge varyantı) ve bütün karışımlar `in oklab`: decisions 2026-12 "Durum renkleri", "Renk karışımı oklab"
 - [ ] Geliştirme modunda `arnInput`'un checkbox / radio / range / color / hidden / submit türlerinde kullanılmasına uyarı (ArnButton'daki dev-mode uyarı deseni) değerlendirilecek
 - [ ] Angular Aria: select'ten ÖNCE ölçüm spike'ı (lab'da) ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-angular-aria-spike))
 - [ ] select ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-select))
@@ -102,5 +103,5 @@ Maddeler: [backlog-notes.md "Doğrulama bekleyenler"](.claude/skills/arn-ui-libr
 
 ## Açık kararlar
 - Angular Aria'ya geçiş değerlendirmesi (kararlı olunca, min. sürüm şartı 22'yi aşmıyorsa). `@angular/aria` repoda kurulu değil; 22'deki durumu doğrulanmadı. Ölçüm spike'ı yukarıda (Bileşenler ve doğrulama).
-- `chart-*`, `sidebar-*` ve `success` / `warning` / `info` token'ları: şimdilik yok, ihtiyaç duyan ilk bileşenle karar verilecek
+- `chart-*` ve `sidebar-*` token'ları: şimdilik yok, ihtiyaç duyan ilk bileşenle karar verilecek
 - `ArnConfigService` ile verilen bir alanı "varsayılana dön" diye silme yolu (reset) yok; ilk ihtiyaçta karar ver. `setDefaults` da yalnız birleştirir (decisions 2026-12 "Bileşen varsayılanları" (9); docs Configuration "Component defaults").

@@ -50,7 +50,7 @@ hostDirectives: [{
 
 | Ad | Varsayılan | Not |
 |---|---|---|
-| `--arn-ripple-color` | `color-mix(in oklch, currentcolor 12%, transparent)` | `currentcolor` dalgada çözülür: host'un metin rengini izler, dark mode için ayrı değer yok |
+| `--arn-ripple-color` | `color-mix(in oklab, currentcolor 12%, transparent)` | `currentcolor` dalgada çözülür: host'un metin rengini izler, dark mode için ayrı değer yok |
 | `--arn-ripple-duration` | `450ms` | Büyüme ve sönme. Yalnız düz `ms` / `s` değeri (`calc()` ayrıştırılmaz → 450 ms). Tüketicinin CSS küçültücüsü `.45s` yapar; ikisi de ayrıştırılır |
 | `--arn-ripple-easing` | `cubic-bezier(0, 0, 0.2, 1)` | Yalnız büyüme; sönme doğrusal. Geçersizse `ease-out` |
 

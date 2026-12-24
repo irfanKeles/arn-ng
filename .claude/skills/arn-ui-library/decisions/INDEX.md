@@ -58,12 +58,12 @@ Karar başına bir satır: `YYYY-MM "Ad": <sonuç>; durum`. Ayrıntı ayın dosy
 - 2026-11 "Örnek kartının açık soruları": koşullu CSS seçeneği, TS gerçek dosya; geçerli
 - 2026-11 "Paylaşımlı kontrast helper'ı": tek `testing/contrast.ts`, gamut kırpması; geçerli
 - 2026-11 "Örnek kartı uygulaması": satır numarası, kopya sonucu, renkli palet; güncellendi (2026-11 "Tek başına duran kod bloğu: yüzey ve kopyala düğmesi", 2026-12 "Docs yerleşimi")
-- 2026-11 "ArnButton uygulaması": attribute `@Component`, yedekli token, odak, disabled link; güncellendi (2026-11 "Devre dışı link yardımcısı", 2026-12 "Bileşen varsayılanları", "Varyant token'ları")
+- 2026-11 "ArnButton uygulaması": yedekli token, odak, disabled link; güncellendi (2026-11 "Devre dışı link yardımcısı", 2026-12 "Bileşen varsayılanları", "Varyant token'ları", "Renk karışımı oklab")
 - 2026-11 "Tek başına duran kod bloğu: yüzey ve kopyala düğmesi": `--arn-muted` yüzey, `docs-copy-button`; geçerli
 - 2026-11 "Bölüm başlığında odak halkası yok": `h2:focus { outline: none }`; geçerli
 - 2026-11 "On this page scrollspy ve tıklayınca kaydırma": `aria-current="location"`, IntersectionObserver, tıklama kilidi; geçerli
 - 2026-11 "Devre dışı link yardımcısı": `ɵdisabledLink` core'da; güncellendi (2026-11 "Core `ɵ` export allowlist'i", 2026-12 "Devre dışı linkte orta tık")
-- 2026-11 "ArnBadge uygulaması": tek sınıf iki yüz, tek boyut, sayaç / dot / loading; güncellendi (2026-12 "Bileşen varsayılanları", "Varyant token'ları")
+- 2026-11 "ArnBadge uygulaması": tek sınıf iki yüz, tek boyut, sayaç / dot / loading; güncellendi (2026-12 "Bileşen varsayılanları", "Varyant token'ları", "Durum renkleri")
 - 2026-11 "Badge docs sayfası": bölümler, Size / Color / Motion tabloları; geçerli
 - 2026-11 "Core `ɵ` export allowlist'i": `ɵ` listesi spec'te, tavan 4; güncellendi (2026-12 "Bileşen varsayılanları", "ArnField uygulaması")
 - 2026-11 "Public API daraltma: bileşen mesaj tipleri": yalnız `ArnMessages`, `ArnCommonMessages` export; geçerli
@@ -78,7 +78,7 @@ Karar başına bir satır: `YYYY-MM "Ad": <sonuç>; durum`. Ayrıntı ayın dosy
 
 - 2026-12 "ArnInputGroup uygulaması": yalnız element sarmalayıcı, `:has()`, (0,1,0) istisnası; güncellendi (2026-12 "Cascade katmanları", "ArnField uygulaması")
 - 2026-12 "Firefox 121": `:has()` için Firefox tabanı 121; geçerli
-- 2026-12 "Docs yerleşimi": 88rem kabuk, sticky header, `setOffset`, dar mod 56rem; güncellendi (2026-12 "Docs yerleşimi elle kontrolü")
+- 2026-12 "Docs yerleşimi": 88rem kabuk, sticky header, `setOffset`, dar mod 56rem; güncellendi (2026-12 "Docs yerleşimi elle kontrolü", "Renk karışımı oklab")
 - 2026-12 "Docs yerleşimi elle kontrolü": Edge ve Firefox'ta son hal sorunsuz; geçerli
 - 2026-12 "Cascade katmanları": `arn.theme` / `arn.components` zorunlu, istisnalar katman dışı; güncellendi (2026-12 "TypeScript tema preset")
 - 2026-12 "Bileşen varsayılanları": `ArnConfig.defaults`, girdi > bileşen varsayılanı > `size`; geçerli
@@ -98,3 +98,5 @@ Karar başına bir satır: `YYYY-MM "Ad": <sonuç>; durum`. Ayrıntı ayın dosy
 - 2026-12 "TypeScript tema preset": `@arn-ng/ui/theme`, `@layer arn.preset`, head sonunda tek `<style>`, nonce, denetim, döngü ve düşen token; geçerli
 - 2026-12 "Overlay container z-index": `--arn-z-overlay` (1000), katmansız `:where()` kuralı, top layer yok; geçerli
 - 2026-12 "Orta tık testleri Linux'ta": PR #34 CI'ında Linux'ta üç motorda geçti; geçerli
+- 2026-12 "Renk karışımı oklab": bütün `color-mix()` `in oklab`, `in oklch` Stylelint'te yasak, fark yalnız destructive'de; geçerli
+- 2026-12 "Durum renkleri": `--arn-success` / `-warning` / `-info`, beyaz foreground, yalnız badge varyantı, koyu %60 kalıbı; geçerli

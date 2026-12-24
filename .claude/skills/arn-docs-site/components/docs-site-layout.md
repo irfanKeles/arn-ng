@@ -38,7 +38,7 @@ Dal `docs/layout` (CP1, CP1b, CP2). Kabuğun geri kalanı: [docs-site.md](docs-s
 - `DOCS_NARROW_QUERY = '(width < 56rem)'` (`shell/viewport.ts`). Tek satır ≈45rem ister (ölçüldü); 56rem kaydırma çubuğu ve font payı bırakır. İkinci sorgu yok.
 - Ayarlar tek yerde render edilir: geniş `@if (!narrow())` header'da, dar `@if (narrow())` çekmecede (`<docs-sidebar>`'ın `<ng-content />`'i, aramanın üstünde, `docs-settings-stacked`). Yinelenen `id` yok.
 - Çekmece `position: fixed`, header'ın altından pencerenin altına; `overflow: auto`, `overscroll-behavior: contain`. `align-self: stretch` zorunlu: sticky sidebar'ın `start`'ı, konumlandırılmış grid çocuğunda inset'leri yok saydırıyordu (Chromium, ölçüldü).
-- Backdrop `fixed`, header'ın altından; `color-mix(in oklch, var(--arn-black) 50%, transparent)`: iki temada karartır (`--arn-foreground` koyu temada açıyordu).
+- Backdrop `fixed`, header'ın altından; `color-mix(in oklab, var(--arn-black) 50%, transparent)`: iki temada karartır (`--arn-foreground` koyu temada açıyordu).
 - Çekmecedeki select'ler (`docs-settings-stacked`): host iki sütunlu grid (`minmax(0, 1fr) auto`), satırlar `subgrid`; dört select en uzun seçeneğin genişliğinde, inline-end'de. Sabit px yok. Header'daki select'ler kendi genişliğinde.
 
 ### Sidebar görünümü
