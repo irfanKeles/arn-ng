@@ -18,8 +18,9 @@
  * .light and [data-density] (a class or attribute that forces a mode must win over an element rule
  * such as html { color-scheme: light }), and the overlay z-index rules (CDK adds its own in
  * @layer cdk-overlay at the first open, which would come after and win over a layered rule).
- * Neither layering nor the browser top layer decides how the overlays stack against the page: the
- * container's z-index does (--arn-z-overlay), and the consumer can change it.
+ * Layering does not decide how the overlays stack against the page: the container's z-index does
+ * (--arn-z-overlay), and the consumer can change it. The one exception is an overlay opened from the
+ * browser's top layer: it goes there too, where no z-index applies.
  */
 
 @layer arn.theme, arn.preset, arn.components;
@@ -258,6 +259,15 @@
 .arn-overlay-host.arn-overlay-host-tooltip,
 .arn-overlay-backdrop.arn-overlay-backdrop-tooltip {
   z-index: var(--arn-z-tooltip);
+}
+
+/*
+ * An overlay opened from the browser's top layer (a Material dialog, a modal <dialog>) is there too,
+ * with its backdrop inside the host: a z-index would put the backdrop over the panel. CDK resets it
+ * with a rule of the same weight as the ones above, so the load order would decide.
+ */
+.arn-overlay-host[popover] > .arn-overlay-backdrop.arn-overlay-backdrop {
+  z-index: auto;
 }
 
 /*

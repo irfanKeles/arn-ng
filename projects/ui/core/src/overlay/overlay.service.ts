@@ -2,6 +2,7 @@ import { FocusTrapFactory } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
 import {
   Overlay,
+  OverlayContainer,
   type FlexibleConnectedPositionStrategy,
   type OverlayRef,
   type PositionStrategy,
@@ -14,6 +15,7 @@ import {
   inject,
   Injectable,
   Injector,
+  NgZone,
   PLATFORM_ID,
   TemplateRef,
   type Type,
@@ -22,6 +24,7 @@ import {
 } from '@angular/core';
 import { devWarn } from '../config/dev-mode';
 import { ArnOverlayRef, OverlayRefImpl } from './overlay-ref';
+import { rememberOpener, staysOpenWithFocus } from './overlay.focus';
 import { activeElement, applyInheritedSettings, HOST_CLASS, parentZIndex } from './overlay.inherit';
 import { ARN_REDUCED_MOTION } from './overlay.motion';
 import {
@@ -32,6 +35,8 @@ import {
   type OverlayPlacement,
   type OverlayPreset,
 } from './overlay.presets';
+import { FollowOriginStrategy } from './overlay.scroll';
+import { topLayerPlace, type TopLayerPlace } from './overlay.top-layer';
 import type { ArnOverlayConfig } from './overlay.types';
 
 const MISSING_VIEW_CONTAINER =
@@ -70,6 +75,8 @@ interface ConnectedPositioning {
 @Injectable({ providedIn: 'root' })
 export class ArnOverlayService {
   private readonly overlay = inject(Overlay);
+  private readonly container = inject(OverlayContainer);
+  private readonly zone = inject(NgZone);
   private readonly document = inject(DOCUMENT);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly focusTraps = inject(FocusTrapFactory);
@@ -111,11 +118,25 @@ export class ArnOverlayService {
       positioning?.strategy ??
       this.overlay.position().global().centerHorizontally().centerVertically();
 
+    // Where the settings are read from: the origin, else the element of the opening component
+    const source =
+      origin ?? config.injector.get<ElementRef<Element> | null>(ElementRef, null)?.nativeElement;
+    const previouslyFocused = this.isBrowser ? activeElement(this.document) : null;
+    const topLayer = this.topLayerPlace(source, origin ? null : previouslyFocused);
+
     const overlayRef = this.overlay.create({
       positionStrategy,
-      scrollStrategy: preset.connected
-        ? this.overlay.scrollStrategies.reposition()
-        : this.overlay.scrollStrategies.block(),
+      scrollStrategy:
+        preset.connected && origin
+          ? new FollowOriginStrategy({
+              origin,
+              zone: this.zone,
+              staysOpen: (scroller) => staysOpenWithFocus(config.preset, pane, scroller),
+              onHidden: () => {
+                ref.destroy('origin-hidden');
+              },
+            })
+          : this.overlay.scrollStrategies.block(),
       hasBackdrop: preset.backdrop,
       // The backdrop color becomes a token with the dialog; until then CDK's own applies
       backdropClass: [
@@ -128,17 +149,21 @@ export class ArnOverlayService {
       // Navigation is watched below through Location, so that it closes with its own reason
       disposeOnNavigation: false,
       // CDK 21+ renders overlays in the browser top layer (popover="manual") by default, where
-      // z-index has no effect. The --arn-z-* layer contract (theme.css) needs the overlay container.
-      usePopover: false,
+      // z-index has no effect. The --arn-z-* layer contract (theme.css) needs the overlay
+      // container, so only an overlay opened from the top layer goes there: it would be below it.
+      usePopover: topLayer !== null,
     });
     const host = overlayRef.hostElement;
     const pane = overlayRef.overlayElement;
     const autoFocus = config.autoFocus ?? preset.autoFocus;
-    // Where the settings are read from: the origin, else the element of the opening component
-    const source =
-      origin ?? config.injector.get<ElementRef<Element> | null>(ElementRef, null)?.nativeElement;
-    const previouslyFocused = this.isBrowser ? activeElement(this.document) : null;
+    const opener = source ?? previouslyFocused;
 
+    if (opener) {
+      rememberOpener(pane, opener);
+    }
+
+    // Before attach(), which shows the popover; CDK leaves a host that has a parent where it is
+    topLayer?.parent?.appendChild(host);
     host.classList.add(HOST_CLASS, `${HOST_CLASS}-${layer}`);
     pane.setAttribute('data-state', 'open');
 
@@ -171,7 +196,9 @@ export class ArnOverlayService {
     overlayRef.attach(createPortal(content, config.viewContainerRef, injector));
     overlayRef.backdropElement?.setAttribute('data-state', 'open');
 
-    if (this.isBrowser && source) {
+    // In the top layer the order of opening decides, and the backdrop is inside the host: a z-index
+    // would put it over the panel
+    if (this.isBrowser && source && !topLayer) {
       this.raiseAboveParent(source, overlayRef);
     }
 
@@ -239,14 +266,36 @@ export class ArnOverlayService {
         stopWatchingOpener();
         focusTrap?.destroy();
       },
-      disposed: () => {
+      disposed: (reason) => {
         if (restoreFocus && previouslyFocused?.isConnected) {
-          previouslyFocused.focus();
+          // Scrolling the origin back into sight would undo the user's own scrolling
+          previouslyFocused.focus({ preventScroll: reason === 'origin-hidden' });
         }
       },
     };
 
     return ref;
+  }
+
+  /**
+   * Whether the overlay is opened from the browser's top layer, and where it goes then. Without an
+   * origin the focused element counts too: content declared on the page can be shown in a dialog of
+   * another library, and then only focus tells that the overlay is opened from there.
+   */
+  private topLayerPlace(
+    source: Element | undefined,
+    focused: Element | null,
+  ): TopLayerPlace | null {
+    if (!this.isBrowser) {
+      return null;
+    }
+
+    const container = this.container.getContainerElement();
+
+    return (
+      (source ? topLayerPlace(source, container) : null) ??
+      (focused ? topLayerPlace(focused, container) : null)
+    );
   }
 
   private connectedPositioning(
