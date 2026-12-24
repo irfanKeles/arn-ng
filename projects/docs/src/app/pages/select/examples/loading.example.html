@@ -7,6 +7,7 @@
     optionValue="code"
     placeholder="Choose a country"
     clearable
+    (opened)="loadOnce()"
     [(value)]="code"
   />
 </arn-field>

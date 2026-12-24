@@ -21,7 +21,17 @@ export class SelectLoadingExampleComponent {
   /** Known before the list is: its label shows when the options come. */
   protected readonly code = signal<string | null>('TR');
 
+  protected loadOnce(): void {
+    if (this.countries().length === 0) {
+      this.load();
+    }
+  }
+
   protected load(): void {
+    if (this.loading()) {
+      return;
+    }
+
     this.loading.set(true);
     // Stands in for a request
     setTimeout(() => {
@@ -31,6 +41,6 @@ export class SelectLoadingExampleComponent {
         { code: 'TR', name: 'Turkey' },
       ]);
       this.loading.set(false);
-    }, 1000);
+    }, 2000);
   }
 }

@@ -64,6 +64,7 @@ describe('SelectPageComponent', () => {
       ['label-and-value', 'Keep it in the class and name it in the template'],
       ['label-and-value', 'A value that is not in the list is never deleted.'],
       ['loading', 'do not put it on a field whose type has no null'],
+      ['loading', 'a spinner takes the place of the arrow, and the panel shows one'],
       ['forms', 'null when cleared'],
       ['styling', 'Set it on :root, in a preset, or on a class that you give as panelClass.'],
     ];

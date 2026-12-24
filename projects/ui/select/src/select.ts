@@ -129,7 +129,10 @@ export class ArnSelect<T, const K extends keyof T & string = never, R = never>
    * use it with a field whose type has no `null`.
    */
   readonly clearable = input(false, { transform: booleanAttribute });
-  /** The options are being loaded: the panel says so, below the options that are there. */
+  /**
+   * The options are being loaded: a spinner takes the place of the arrow, and the panel says so
+   * below the options that are there. The select can be used as before.
+   */
   readonly loading = input(false, { transform: booleanAttribute });
   /** Shown while nothing is selected. Not given: `messages.select.placeholder` of the config. */
   readonly placeholder = input<string>();

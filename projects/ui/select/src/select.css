@@ -195,7 +195,7 @@
     );
   }
 
-  :where(.arn-select-icon, .arn-select-check) {
+  :where(.arn-select-icon, .arn-select-check, .arn-select-spinner) {
     flex: none;
     inline-size: var(--_arn-select-icon-size);
     block-size: var(--_arn-select-icon-size);
@@ -206,8 +206,44 @@
     stroke-linejoin: round;
   }
 
-  :where(.arn-select-icon) {
+  :where(.arn-select-icon, .arn-select-trigger > .arn-select-spinner) {
     color: var(--arn-select-icon-color, var(--arn-muted-foreground));
+  }
+
+  /*
+   * Loading: the spinner is in the place of the arrow, and before the text in the panel. The same
+   * drawing and motion as in ArnBadge and arn-input-group: it keeps turning under reduced motion,
+   * three times slower.
+   */
+  :where(.arn-select-spinner) {
+    animation: arn-select-spin var(--arn-select-spinner-duration, 1s) linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(.arn-select-spinner) {
+      animation-duration: calc(var(--arn-select-spinner-duration, 1s) * 3);
+    }
+  }
+
+  @keyframes arn-select-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  /*
+   * The loading text of the trigger: read with the value by a screen reader, not shown. Not
+   * aria-busy, which most screen readers ignore and some hide the content for; and not
+   * aria-describedby, which an arn-field owns.
+   */
+  :where(.arn-select-loading) {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    white-space: nowrap;
   }
 
   /*
@@ -373,6 +409,9 @@
   }
 
   :where(.arn-select-status) {
+    display: flex;
+    align-items: center;
+    gap: var(--_arn-select-gap);
     color: var(--arn-muted-foreground);
   }
 

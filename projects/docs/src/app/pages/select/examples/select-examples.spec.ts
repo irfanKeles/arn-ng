@@ -91,10 +91,25 @@ describe('Select examples', () => {
     await click(element.querySelector('.load'));
     await vi.waitFor(() => {
       expect(textOf(triggers(element)[0])).toBe('Turkey');
-    }, 3000);
+    }, 4000);
     await click(element.querySelector('.arn-select-clear'));
     await fixture.whenStable();
     expect(textOf(triggers(element)[0])).toBe('Choose a country');
+  });
+
+  it('loading: opening it loads, with a spinner in the button and one in the panel', async () => {
+    const { element, fixture } = await renderExample(SelectLoadingExampleComponent);
+
+    expect(element.querySelector('.arn-select-spinner')).toBeNull();
+    await click(triggers(element)[0]);
+    await fixture.whenStable();
+    expect(element.querySelector('.arn-select-trigger .arn-select-spinner')).not.toBeNull();
+    expect(document.querySelector('.arn-select-status .arn-select-spinner')).not.toBeNull();
+    await vi.waitFor(() => {
+      expect(document.querySelectorAll('[role=option]')).toHaveLength(3);
+    }, 4000);
+    expect(document.querySelector('.arn-select-spinner')).toBeNull();
+    await userEvent.keyboard('{Escape}');
   });
 
   it('forms: each path writes its value; the error comes after leaving', async () => {

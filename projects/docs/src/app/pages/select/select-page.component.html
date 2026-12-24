@@ -86,9 +86,16 @@
 
 <docs-section sectionId="loading" heading="Loading, empty and clearable">
   <p>
-    While <code>loading</code> is set the panel says so; with no options it says that too. The value
-    is kept, and its label shows when the options come. <code>clearable</code> adds a button that
-    sets <code>null</code>: do not put it on a field whose type has no <code>null</code>.
+    While <code>loading</code> is set a spinner takes the place of the arrow, and the panel shows
+    one with a text; the select still opens, and the options that are there can be picked. A panel
+    with no options says so. The value is kept, and its label shows when the options come.
+    <code>clearable</code> adds a button that sets <code>null</code>: do not put it on a field whose
+    type has no <code>null</code>.
+  </p>
+
+  <p>
+    The example loads when you open it, so the panel shows its spinner too. The button loads again
+    while the select is closed.
   </p>
 
   <docs-example [html]="loading.html" [ts]="loading.ts" [css]="loading.css">
@@ -144,6 +151,10 @@
       <strong>Label.</strong> A click on the label moves focus to the select and does not open it.
     </li>
     <li><strong>Clear button.</strong> Not in the tab order: Delete or Backspace does the same.</li>
+    <li>
+      <strong>Loading.</strong> The loading text is in the button too, out of sight: a screen reader
+      reads it with the value when focus comes. The spinners are <code>aria-hidden</code>.
+    </li>
     <li><strong>Touch.</strong> On a touch screen an option is at least 44px high.</li>
     <li>
       <strong>Contrast.</strong> While you use the keyboard the active option has a frame of 3:1 or

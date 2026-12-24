@@ -162,6 +162,7 @@ export const SELECT = {
   ringColor: 'color',
   radius: 'value',
   iconColor: 'color',
+  spinnerDuration: 'value',
   panelBg: 'color',
   panelFg: 'color',
   panelBorderColor: 'color',

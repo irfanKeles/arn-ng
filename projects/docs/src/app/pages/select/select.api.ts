@@ -68,7 +68,8 @@ export const SELECT_INPUTS: readonly DocsApiInput[] = [
     name: 'loading',
     type: 'boolean',
     default: 'false',
-    description: 'The panel says that options are being loaded, below the ones that are there.',
+    description:
+      'The options are being loaded: a spinner takes the place of the arrow, and the panel shows one with a text, below the options that are there. The select can be used as before.',
   },
   {
     name: 'size',
@@ -197,6 +198,8 @@ export const SELECT_HOOKS: DocsTableView = {
     row('.arn-select-trigger', 'button', 'The box: the element with the focus and the ARIA.'),
     row('.arn-select-value', 'span', 'The label, your value template or the placeholder.'),
     row('.arn-select-icon', 'svg', 'The arrow, and the cross of the clear button.'),
+    row('.arn-select-spinner', 'svg', 'While loading: in place of the arrow, and in the panel.'),
+    row('.arn-select-loading', 'span', 'The loading text of the trigger, for screen readers only.'),
     row('.arn-select-clear', 'button', 'The clear button.'),
     row('.arn-select-panel', 'arn-select-panel', 'The open panel, at the end of <body>.'),
     row('.arn-select-list', 'div', 'The listbox, the part that scrolls.'),
@@ -238,7 +241,7 @@ export const SELECT_TRIGGER_TOKENS: readonly DocsApiToken[] = [
   {
     name: '--arn-select-icon-size',
     default: 'var(--arn-control-icon-size-<size>)',
-    description: 'The arrow, the cross and the check mark.',
+    description: 'The arrow, the cross, the spinners and the check mark.',
   },
   {
     name: '--arn-select-radius',
@@ -268,7 +271,13 @@ export const SELECT_TRIGGER_TOKENS: readonly DocsApiToken[] = [
   {
     name: '--arn-select-icon-color',
     default: 'var(--arn-muted-foreground)',
-    description: 'The arrow and the cross.',
+    description: 'The arrow, the cross and the spinner in place of the arrow.',
+  },
+  {
+    name: '--arn-select-spinner-duration',
+    default: '1s',
+    description:
+      'One turn of both spinners. Three times as long under reduced motion. For the panel too, set it where the panel tokens go.',
   },
   {
     name: '--arn-select-border-color',

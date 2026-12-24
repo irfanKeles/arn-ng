@@ -58,7 +58,21 @@
   }
 </div>
 @if (loading()) {
-  <div role="status" class="arn-select-status">{{ loadingText() }}</div>
+  <div role="status" class="arn-select-status">
+    <svg
+      class="arn-select-spinner"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M21 12a9 9 0 1 1-6.22-8.56" />
+    </svg>
+    <span>{{ loadingText() }}</span>
+  </div>
 } @else if (groups().length === 0) {
   <div role="status" class="arn-select-status">{{ emptyText() }}</div>
 }

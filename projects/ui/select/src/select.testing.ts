@@ -214,7 +214,8 @@ export const optionElements = (): HTMLElement[] =>
 export const textOf = (element: Element | null | undefined): string =>
   (element?.textContent ?? '').trim();
 export const labels = (): string[] => optionElements().map(textOf);
-export const text = (): string => textOf(trigger());
+/** What is shown in the closed select: the label or the placeholder. */
+export const text = (): string => textOf(get('.arn-select-value'));
 
 export function option(label: string): HTMLElement {
   const found = optionElements().find((element) => textOf(element) === label);
