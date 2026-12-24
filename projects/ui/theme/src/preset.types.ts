@@ -11,6 +11,8 @@ import type {
   INPUT_GROUP,
   INPUT_VARIANT_PROPS,
   PresetKind,
+  SELECT,
+  SELECT_VARIANT_PROPS,
   SEMANTIC_COLORS,
   SEMANTIC_SCALE,
   Z_INDEX,
@@ -84,6 +86,12 @@ export type ArnPresetInputFilled = Props<(typeof INPUT_VARIANT_PROPS)['filled']>
 export type ArnPresetInput = Props<typeof INPUT> & { readonly filled?: ArnPresetInputFilled };
 export type ArnPresetInputGroup = Props<typeof INPUT_GROUP>;
 export type ArnPresetCheckbox = Props<typeof CHECKBOX>;
+
+/** The filled select: `--arn-select-filled-bg`. */
+export type ArnPresetSelectFilled = Props<(typeof SELECT_VARIANT_PROPS)['filled']>;
+
+/** The trigger and the panel of a select; a trigger token not given falls back to the input's. */
+export type ArnPresetSelect = Props<typeof SELECT> & { readonly filled?: ArnPresetSelectFilled };
 export type ArnPresetField = Props<typeof FIELD>;
 
 export interface ArnPresetComponents {
@@ -92,6 +100,7 @@ export interface ArnPresetComponents {
   readonly input?: ArnPresetInput;
   readonly inputGroup?: ArnPresetInputGroup;
   readonly checkbox?: ArnPresetCheckbox;
+  readonly select?: ArnPresetSelect;
   readonly field?: ArnPresetField;
 }
 

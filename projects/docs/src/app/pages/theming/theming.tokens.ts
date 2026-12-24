@@ -22,7 +22,7 @@ export const PALETTE_TOKENS: readonly DocsApiToken[] = [
     name: '--arn-black',
     default: 'oklch(0% 0 0deg)',
     description:
-      'Raw palette value. Semantic tokens do not point to it; a few component states mix with it: the destructive and status hovers, and --arn-shadow-xs.',
+      'Raw palette value. Semantic tokens do not point to it; a few component states mix with it: the destructive and status hovers, --arn-shadow-xs and --arn-shadow-md.',
   },
   palette('--arn-neutral-50', 'oklch(98.5% 0 0deg)'),
   palette('--arn-neutral-100', 'oklch(97% 0 0deg)'),
@@ -251,6 +251,13 @@ export const SPACING_TOKENS: readonly DocsApiToken[] = [
     default: '0 1px 2px 0 color-mix(in oklab, var(--arn-black) 5%, transparent)',
     description: 'A faint shadow under outlined controls (shadcn shadow-xs).',
   },
+  {
+    name: '--arn-shadow-md',
+    default:
+      '0 4px 6px -1px color-mix(in oklab, var(--arn-black) 10%, transparent), 0 2px 4px -2px color-mix(in oklab, var(--arn-black) 10%, transparent)',
+    description:
+      'The shadow of what floats over the page: the panel of a select (shadcn shadow-md).',
+  },
 ];
 
 const SIZES = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
@@ -303,7 +310,13 @@ const isPalette = (name: string): boolean =>
 const isRadius = (name: string): boolean => /^--arn-radius(-[a-z0-9]+)?$/.test(name);
 const isTypography = (name: string): boolean => /^--arn-(font-|text-)/.test(name);
 const isSpacing = (name: string): boolean =>
-  ['--arn-spacing', '--arn-border-width', '--arn-ring-width', '--arn-shadow-xs'].includes(name);
+  [
+    '--arn-spacing',
+    '--arn-border-width',
+    '--arn-ring-width',
+    '--arn-shadow-xs',
+    '--arn-shadow-md',
+  ].includes(name);
 const isSize = (name: string): boolean => name.startsWith('--arn-control-');
 const isDensity = (name: string): boolean => name === '--arn-density';
 const isOther = (name: string): boolean => /^--arn-(z|ripple)-/.test(name);

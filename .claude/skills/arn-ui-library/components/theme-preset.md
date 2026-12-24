@@ -32,8 +32,9 @@ export const appConfig: ApplicationConfig = {
 | `components.button.<severity>.<color \| bg \| fg \| bgHover \| bgActive>`, `.radius` | `--arn-button-<severity>-<özellik>`, `--arn-button-radius` |
 | `components.button.outline.<bg \| borderColor \| bgHover \| bgActive>`, `.ghost.<bg \| bgHover \| bgActive>` | `--arn-button-outline-<özellik>`, `--arn-button-ghost-<özellik>` |
 | `components.badge.<severity>.<color \| bg \| fg \| bgHover>`, `.outline.<bg \| borderColor \| bgHover>`, `.soft.borderColor`, `.radius` | `--arn-badge-…` |
-| `components.input` / `inputGroup` / `checkbox` / `field` (boyut dışı token'lar) | `--arn-<bileşen>-<özellik>` |
-| `components.input.filled.bg` (input-group da okur) | `--arn-input-filled-bg` |
+| `components.input` / `inputGroup` / `checkbox` / `select` / `field` (boyut dışı token'lar; select'te panel, seçenek ve grup dahil) | `--arn-<bileşen>-<özellik>` |
+| `components.input.filled.bg` (input-group ve select de okur) | `--arn-input-filled-bg` |
+| `components.select.filled.bg` | `--arn-select-filled-bg` |
 | `zIndex.<overlay \| dropdown \| popover \| modal \| toast \| tooltip>` (tam sayı) | `--arn-z-<ad>` |
 | `extend` (serbest ağaç) | `--app-<yol>` |
 

@@ -51,10 +51,10 @@ summary {
 }
 
 /*
- * arnButton, a link badge, arnInput and arn-checkbox's native input draw their own ring; their
- * rules have no specificity, so the site's must leave them alone
+ * arnButton, a link badge, arnInput, arn-checkbox's native input and the trigger of arn-select draw
+ * their own ring; their rules have no specificity, so the site's must leave them alone
  */
-:focus-visible:not(.arn-button, .arn-badge, .arn-input, .arn-checkbox-input) {
+:focus-visible:not(.arn-button, .arn-badge, .arn-input, .arn-checkbox-input, .arn-select-trigger) {
   outline: var(--arn-ring-width) solid var(--arn-ring);
   outline-offset: calc(var(--arn-spacing) / 2);
 }

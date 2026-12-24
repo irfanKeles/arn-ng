@@ -1,0 +1,24 @@
+<div class="form">
+  <!-- Signal forms -->
+  <arn-field>
+    <label arnFieldLabel>Size</label>
+    <arn-select [options]="sizes" [formField]="order.size" />
+    @if (order.size().invalid() && order.size().touched()) {
+      <p arnFieldError>Choose a size.</p>
+    }
+  </arn-field>
+  <!-- Reactive forms (formControlName works the same) -->
+  <arn-field>
+    <label arnFieldLabel>Color</label>
+    <arn-select [options]="colors" [formControl]="color" />
+  </arn-field>
+  <!-- ngModel -->
+  <arn-field>
+    <label arnFieldLabel>Wrapping</label>
+    <arn-select [options]="wraps" [(ngModel)]="wrap" />
+  </arn-field>
+</div>
+
+<p class="state">
+  size: {{ model().size ?? 'null' }}, color: {{ color.value }}, wrapping: {{ wrap() }}
+</p>

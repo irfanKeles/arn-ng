@@ -24,6 +24,7 @@ Her bileşen, directive, servis veya ortak yapının "nasıl yapıldı ve neden"
 | input-group (`arn-input-group`, `ArnInputGroup`, `variant`, `--arn-input-group-*`, ikon / addon / düğme / spinner) | element | `@arn-ng/ui/input-group` | [input-group.md](input-group.md) |
 | field (`arn-field`, `ArnField`, `arnFieldLabel` / `arnFieldHint` / `arnFieldError`, `--arn-field-*`, tek sahip: id / for / describedby / aria-invalid, `ɵARN_FIELD`) | element + directive | `@arn-ng/ui/field` (token `@arn-ng/ui/core`) | [field.md](field.md) |
 | checkbox (`arn-checkbox`, `ArnCheckbox`, FCC, `indeterminate`, `readonly`, touch sözleşmesi, `--arn-checkbox-*`) | element | `@arn-ng/ui/checkbox` | [checkbox.md](checkbox.md) |
+| select (`arn-select`, `ArnSelect`, tek seçim, FVC, `optionLabel` / `optionValue`, grup, şablonlar, dile göre harfle arama, `--arn-select-*`) | element + directive | `@arn-ng/ui/select` | [select.md](select.md) |
 
 Tür: `element`, `directive`, `element + directive`, `servis`, `ortak yapı`.
 

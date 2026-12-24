@@ -6,6 +6,7 @@ import { ArnField, ArnFieldHint, ArnFieldLabel } from '@arn-ng/ui/field';
 import { ArnInput } from '@arn-ng/ui/input';
 import { ArnInputGroup } from '@arn-ng/ui/input-group';
 import { ArnRippleDirective } from '@arn-ng/ui/ripple';
+import { ArnSelect } from '@arn-ng/ui/select';
 
 // The small live previews on the Components page. Only that page imports this file, so the previews
 // load with its route, not with the shell. The card renders a preview inert and hidden from
@@ -111,6 +112,15 @@ export class FieldPreviewComponent {}
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CheckboxPreviewComponent {}
+
+@Component({
+  selector: 'docs-select-preview',
+  imports: [ArnSelect],
+  template: `<arn-select [options]="['Ankara', 'Istanbul']" value="Istanbul" aria-label="City" />`,
+  styles: FIELD,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class SelectPreviewComponent {}
 
 @Component({
   selector: 'docs-ripple-preview',

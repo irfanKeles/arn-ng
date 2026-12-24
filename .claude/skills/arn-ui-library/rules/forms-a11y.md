@@ -33,6 +33,8 @@ Tablo ve ölçüm notları (Angular 22.3.3, üç motor): [forms-measurements.md]
 - Peer `@angular/forms` zorunlu; aralık ve gerekçe: [architecture.md](architecture.md). `implements FormValueControl` `.d.ts`'te `@angular/forms` referansı bırakır; FESM'de import yok.
 - Sözleşme (boşluk değil): kontrol blur'da `touch` output'unu emit eder; form kontrolü `touched` durumunu buradan alır. `touched` 22.0'dan beri `touched` input + `touch` output çiftidir.
 - Checkbox touch: blur'a ek olarak `change` anında native input odakta değilse, `checked` yazıldıktan SONRA `touch`. Sıra zorunlu: `updateOn: 'blur'` / `debounce('blur')` bekleyen değeri `touch` ile forma geçirir. Odaklıyken değişiklik touch üretmez ([components/checkbox.md](../components/checkbox.md) §5).
+- Field dışında hatasını kendi gösteren kontrol (select) `invalid`, `touched` ve `dirty`'yi tanımlar; `touched` / `dirty` varsayılanı `true` (formsuz `invalid` hemen görünür).
+- Select touch: yalnız odak çıkınca; panel açılması ve seçim touch üretmez ([components/select.md](../components/select.md) §6).
 
 ## Yerel input/textarea direktifi (`arnInput`)
 

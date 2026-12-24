@@ -1,0 +1,459 @@
+/*
+ * ArnSelect (arn-select) and its panel. Unencapsulated: the panel is not in the select's DOM.
+ *
+ * In @layer arn.components, every selector in :where() (see input.css). Component tokens
+ * (--arn-select-*) are NOT defined here: each property reads its token, then the input's token for
+ * what a text field has too, then the library value. So a theme of the inputs reaches the select.
+ *
+ * The panel is opened at the end of the body: a token set on a container of the select does not
+ * reach it. Set the panel tokens on :root, in a preset or on a class given as panelClass.
+ *
+ * --_arn-select-* are internal: written per size on the host and on the panel.
+ */
+
+@layer arn.components {
+  :where(.arn-select) {
+    display: block;
+    position: relative;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  /* Sizes: height (density, 24px floor), inline padding (density), font and icon */
+  :where(.arn-select[data-size='xs']) {
+    --_arn-select-height: var(
+      --arn-select-height,
+      var(
+        --arn-input-height,
+        max(var(--arn-control-min-size), calc(var(--arn-control-height-xs) * var(--arn-density)))
+      )
+    );
+    --_arn-select-padding: var(
+      --arn-select-padding-inline,
+      var(
+        --arn-input-padding-inline,
+        calc(var(--arn-control-padding-inline-xs) * var(--arn-density))
+      )
+    );
+  }
+
+  :where(.arn-select[data-size='xs'], .arn-select-panel[data-size='xs']) {
+    --_arn-select-font-size: var(
+      --arn-select-font-size,
+      var(--arn-input-font-size, var(--arn-control-font-size-xs))
+    );
+    --_arn-select-icon-size: var(--arn-select-icon-size, var(--arn-control-icon-size-xs));
+    --_arn-select-gap: var(--arn-control-gap-xs);
+  }
+
+  :where(.arn-select[data-size='sm']) {
+    --_arn-select-height: var(
+      --arn-select-height,
+      var(
+        --arn-input-height,
+        max(var(--arn-control-min-size), calc(var(--arn-control-height-sm) * var(--arn-density)))
+      )
+    );
+    --_arn-select-padding: var(
+      --arn-select-padding-inline,
+      var(
+        --arn-input-padding-inline,
+        calc(var(--arn-control-padding-inline-sm) * var(--arn-density))
+      )
+    );
+  }
+
+  :where(.arn-select[data-size='sm'], .arn-select-panel[data-size='sm']) {
+    --_arn-select-font-size: var(
+      --arn-select-font-size,
+      var(--arn-input-font-size, var(--arn-control-font-size-sm))
+    );
+    --_arn-select-icon-size: var(--arn-select-icon-size, var(--arn-control-icon-size-sm));
+    --_arn-select-gap: var(--arn-control-gap-sm);
+  }
+
+  :where(.arn-select[data-size='md']) {
+    --_arn-select-height: var(
+      --arn-select-height,
+      var(
+        --arn-input-height,
+        max(var(--arn-control-min-size), calc(var(--arn-control-height-md) * var(--arn-density)))
+      )
+    );
+    --_arn-select-padding: var(
+      --arn-select-padding-inline,
+      var(
+        --arn-input-padding-inline,
+        calc(var(--arn-control-padding-inline-md) * var(--arn-density))
+      )
+    );
+  }
+
+  :where(.arn-select[data-size='md'], .arn-select-panel[data-size='md']) {
+    --_arn-select-font-size: var(
+      --arn-select-font-size,
+      var(--arn-input-font-size, var(--arn-control-font-size-md))
+    );
+    --_arn-select-icon-size: var(--arn-select-icon-size, var(--arn-control-icon-size-md));
+    --_arn-select-gap: var(--arn-control-gap-md);
+  }
+
+  :where(.arn-select[data-size='lg']) {
+    --_arn-select-height: var(
+      --arn-select-height,
+      var(
+        --arn-input-height,
+        max(var(--arn-control-min-size), calc(var(--arn-control-height-lg) * var(--arn-density)))
+      )
+    );
+    --_arn-select-padding: var(
+      --arn-select-padding-inline,
+      var(
+        --arn-input-padding-inline,
+        calc(var(--arn-control-padding-inline-lg) * var(--arn-density))
+      )
+    );
+  }
+
+  :where(.arn-select[data-size='lg'], .arn-select-panel[data-size='lg']) {
+    --_arn-select-font-size: var(
+      --arn-select-font-size,
+      var(--arn-input-font-size, var(--arn-control-font-size-lg))
+    );
+    --_arn-select-icon-size: var(--arn-select-icon-size, var(--arn-control-icon-size-lg));
+    --_arn-select-gap: var(--arn-control-gap-lg);
+  }
+
+  :where(.arn-select[data-size='xl']) {
+    --_arn-select-height: var(
+      --arn-select-height,
+      var(
+        --arn-input-height,
+        max(var(--arn-control-min-size), calc(var(--arn-control-height-xl) * var(--arn-density)))
+      )
+    );
+    --_arn-select-padding: var(
+      --arn-select-padding-inline,
+      var(
+        --arn-input-padding-inline,
+        calc(var(--arn-control-padding-inline-xl) * var(--arn-density))
+      )
+    );
+  }
+
+  :where(.arn-select[data-size='xl'], .arn-select-panel[data-size='xl']) {
+    --_arn-select-font-size: var(
+      --arn-select-font-size,
+      var(--arn-input-font-size, var(--arn-control-font-size-xl))
+    );
+    --_arn-select-icon-size: var(--arn-select-icon-size, var(--arn-control-icon-size-xl));
+    --_arn-select-gap: var(--arn-control-gap-xl);
+  }
+
+  /* iOS Safari zooms in on focus below 16px: on a coarse pointer every size gets 1rem, as the input */
+  @media (pointer: coarse) {
+    :where(.arn-select[data-size], .arn-select-panel[data-size]) {
+      --_arn-select-font-size: var(--arn-select-font-size, var(--arn-input-font-size, 1rem));
+    }
+  }
+
+  :where(.arn-select-trigger) {
+    display: flex;
+    align-items: center;
+    gap: var(--_arn-select-gap);
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: var(--_arn-select-height);
+    margin: 0;
+    border: var(--arn-border-width) solid
+      var(--arn-select-border-color, var(--arn-input-border-color, var(--arn-input)));
+    border-radius: var(--arn-select-radius, var(--arn-input-radius, calc(var(--arn-radius) * 0.8)));
+    padding-block: 0;
+    padding-inline: var(--_arn-select-padding);
+    background-color: var(--arn-select-bg, var(--arn-input-bg, transparent));
+    color: var(--arn-select-fg, var(--arn-input-fg, var(--arn-foreground)));
+    font: inherit;
+    font-size: var(--_arn-select-font-size);
+    text-align: start;
+    cursor: default;
+  }
+
+  /* One line, cut with an ellipsis; the whole text is in the panel */
+  :where(.arn-select-value) {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :where(.arn-select[data-placeholder]) :where(.arn-select-value) {
+    color: var(
+      --arn-select-placeholder-color,
+      var(--arn-input-placeholder-color, var(--arn-muted-foreground))
+    );
+  }
+
+  :where(.arn-select-icon, .arn-select-check, .arn-select-spinner) {
+    flex: none;
+    inline-size: var(--_arn-select-icon-size);
+    block-size: var(--_arn-select-icon-size);
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  :where(.arn-select-icon, .arn-select-trigger > .arn-select-spinner) {
+    color: var(--arn-select-icon-color, var(--arn-muted-foreground));
+  }
+
+  /*
+   * Loading: the spinner is in the place of the arrow, and before the text in the panel. The same
+   * drawing and motion as in ArnBadge and arn-input-group: it keeps turning under reduced motion,
+   * three times slower.
+   */
+  :where(.arn-select-spinner) {
+    animation: arn-select-spin var(--arn-select-spinner-duration, 1s) linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(.arn-select-spinner) {
+      animation-duration: calc(var(--arn-select-spinner-duration, 1s) * 3);
+    }
+  }
+
+  @keyframes arn-select-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  /*
+   * The loading text of the trigger: read with the value by a screen reader, not shown. Not
+   * aria-busy, which most screen readers ignore and some hide the content for; and not
+   * aria-describedby, which an arn-field owns.
+   */
+  :where(.arn-select-loading) {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    white-space: nowrap;
+  }
+
+  /*
+   * The clear button lies over the trigger, before the arrow (a button cannot be inside a button);
+   * the value leaves its place free. At least 24px wide (WCAG 2.2 SC 2.5.8).
+   */
+  :where(.arn-select-clear) {
+    display: flex;
+    position: absolute;
+    align-items: center;
+    justify-content: center;
+    inset-block: 0;
+    inset-inline-end: calc(
+      var(--arn-border-width) + var(--_arn-select-padding) + var(--_arn-select-icon-size)
+    );
+    box-sizing: border-box;
+    inline-size: var(--arn-control-min-size);
+    margin: 0;
+    border: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: default;
+  }
+
+  :where(.arn-select[data-clearable]) :where(.arn-select-value) {
+    margin-inline-end: calc(var(--arn-control-min-size) - var(--_arn-select-gap));
+  }
+
+  @media (hover: hover) {
+    :where(.arn-select-clear:hover) :where(.arn-select-icon) {
+      color: var(--arn-select-fg, var(--arn-input-fg, var(--arn-foreground)));
+    }
+  }
+
+  :where(.arn-select[data-readonly]) :where(.arn-select-trigger) {
+    background-color: var(--arn-select-bg, var(--arn-input-bg, var(--arn-muted)));
+  }
+
+  /* Filled: a neutral fill; the border stays (see input.css) */
+  :where(.arn-select[data-variant='filled']) :where(.arn-select-trigger) {
+    background-color: var(
+      --arn-select-bg,
+      var(--arn-input-bg, var(--arn-select-filled-bg, var(--arn-input-filled-bg, var(--arn-muted))))
+    );
+  }
+
+  :where(.arn-select[data-variant='filled'][data-readonly]) :where(.arn-select-trigger) {
+    border-style: dashed;
+  }
+
+  /* On --arn-muted the placeholder and the icon need the darker mix, as in input.css */
+  :where(
+      .arn-select[data-placeholder][data-variant='filled'],
+      .arn-select[data-placeholder][data-readonly]
+    )
+    :where(.arn-select-value) {
+    color: var(
+      --arn-select-placeholder-color,
+      var(
+        --arn-input-placeholder-color,
+        color-mix(in oklab, var(--arn-muted-foreground) 90%, var(--arn-foreground))
+      )
+    );
+  }
+
+  @media (hover: hover) {
+    :where(.arn-select:not([data-readonly]):hover) :where(.arn-select-trigger:not(:disabled)) {
+      border-color: var(
+        --arn-select-border-color-hover,
+        var(
+          --arn-input-border-color-hover,
+          color-mix(in oklab, var(--arn-input) 70%, var(--arn-foreground))
+        )
+      );
+    }
+  }
+
+  /* Focus, and the error look after it: the same as the input's */
+  :where(.arn-select-trigger:focus-visible) {
+    outline: var(--arn-ring-width) solid transparent;
+    border-color: var(--arn-select-ring-color, var(--arn-input-ring-color, var(--arn-ring)));
+    box-shadow: 0 0 0 var(--arn-ring-width)
+      color-mix(
+        in oklab,
+        var(--arn-select-ring-color, var(--arn-input-ring-color, var(--arn-ring))) 50%,
+        transparent
+      );
+  }
+
+  :where(.arn-select-trigger[aria-invalid='true']) {
+    border-color: var(
+      --arn-select-border-color-invalid,
+      var(--arn-input-border-color-invalid, var(--arn-destructive))
+    );
+  }
+
+  :where(.arn-select-trigger[aria-invalid='true']:focus-visible) {
+    box-shadow: 0 0 0 var(--arn-ring-width)
+      color-mix(
+        in oklab,
+        var(
+            --arn-select-border-color-invalid,
+            var(--arn-input-border-color-invalid, var(--arn-destructive))
+          )
+          30%,
+        transparent
+      );
+  }
+
+  /* Disabled: the native attribute (also inside a disabled fieldset) */
+  :where(.arn-select-trigger:disabled) {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  /*
+   * The panel: at least as wide as the trigger (inline style), then as its content up to 24rem;
+   * as high as its content up to 20rem, or the space that the panel measured.
+   */
+  :where(.arn-select-panel) {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    max-inline-size: var(--arn-select-panel-max-inline-size, 24rem);
+    max-block-size: min(
+      var(--arn-select-panel-max-block-size, 20rem),
+      var(--_arn-select-available, 100vb)
+    );
+    border: var(--arn-border-width) solid var(--arn-select-panel-border-color, var(--arn-border));
+    border-radius: var(--arn-select-panel-radius, calc(var(--arn-radius) * 0.8));
+    overflow: hidden;
+    background-color: var(--arn-select-panel-bg, var(--arn-popover));
+    color: var(--arn-select-panel-fg, var(--arn-popover-foreground));
+    font-size: var(--_arn-select-font-size);
+    line-height: var(--arn-text-sm-line-height);
+    box-shadow: var(--arn-select-panel-shadow, var(--arn-shadow-md));
+  }
+
+  :where(.arn-select-list) {
+    flex: 0 1 auto;
+    min-block-size: 0;
+    padding: var(--arn-spacing);
+    outline: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  :where(.arn-select-list:empty) {
+    display: none;
+  }
+
+  :where(.arn-select-option, .arn-select-group-label, .arn-select-status) {
+    padding-block: calc(var(--arn-spacing) * 1.5 * var(--arn-density));
+    padding-inline: calc(var(--arn-spacing) * 2 * var(--arn-density));
+  }
+
+  :where(.arn-select-group-label) {
+    color: var(--arn-select-group-color, var(--arn-muted-foreground));
+    font-size: var(--arn-text-xs);
+    font-weight: var(--arn-font-weight-medium);
+  }
+
+  :where(.arn-select-status) {
+    display: flex;
+    align-items: center;
+    gap: var(--_arn-select-gap);
+    color: var(--arn-muted-foreground);
+  }
+
+  /* The transparent outline shows the active option in forced-colors mode */
+  :where(.arn-select-option) {
+    display: flex;
+    align-items: center;
+    gap: var(--_arn-select-gap);
+    box-sizing: border-box;
+    min-block-size: var(--arn-control-min-size);
+    border-radius: var(--arn-select-option-radius, calc(var(--arn-radius) * 0.6));
+    cursor: default;
+    user-select: none;
+  }
+
+  :where(.arn-select-option-label) {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  :where(.arn-select-option[data-active]) {
+    outline: var(--arn-border-width) solid transparent;
+    outline-offset: calc(var(--arn-border-width) * -1);
+    background-color: var(--arn-select-option-active-bg, var(--arn-accent));
+    color: var(--arn-select-option-active-fg, var(--arn-accent-foreground));
+  }
+
+  /* While the keyboard moves it: the fill alone is about 1.1:1 against the panel, the frame 3:1 */
+  :where(.arn-select-option[data-focus-visible]) {
+    box-shadow: inset 0 0 0 calc(var(--arn-border-width) * 2)
+      var(--arn-select-ring-color, var(--arn-input-ring-color, var(--arn-ring)));
+  }
+
+  :where(.arn-select-option[aria-disabled='true']) {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  @media (pointer: coarse) {
+    :where(.arn-select-option) {
+      min-block-size: 2.75rem;
+    }
+  }
+}

@@ -1,0 +1,15 @@
+<!-- [arnSelectOption]="people" gives let-person its type; optionLabel still names the options -->
+<arn-field class="box">
+  <label arnFieldLabel>Reviewer</label>
+  <arn-select [options]="people" optionLabel="name" [(value)]="person">
+    <ng-template [arnSelectOption]="people" let-person>
+      <span class="person">
+        <span>{{ person.name }}</span>
+        <small class="role">{{ person.role }}</small>
+      </span>
+    </ng-template>
+    <ng-template [arnSelectValue]="people" let-person>
+      {{ person.name }} ({{ person.role }})
+    </ng-template>
+  </arn-select>
+</arn-field>

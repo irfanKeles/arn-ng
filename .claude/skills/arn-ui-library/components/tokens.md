@@ -71,6 +71,7 @@ shadcn karşılığı: aynı ad, `--arn-` öneksiz (`--arn-primary` ↔ `--prima
 | `--arn-radius-xl` / `-2xl` / `-3xl` / `-4xl` | taban × 1.4 / 1.8 / 2.2 / 2.6 | Adımlar yalnızca global (`:root`) değişir; tüketici CSS'i için yardımcı, bileşenler kullanmaz |
 | `--arn-radius-full` | `9999px` | Sabit (türetilmez): bileşende ve container'da güvenli; button `round` |
 | `--arn-shadow-xs` | `0 1px 2px 0` + `--arn-black` %5 | shadcn `shadow-xs`; button `outline` |
+| `--arn-shadow-md` | `0 4px 6px -1px` ve `0 2px 4px -2px` + `--arn-black` %10 | shadcn `shadow-md`; select paneli. Koyuda gölge zayıftır, paneli kenarlığı (`--arn-border`) ayırır |
 | `--arn-font-sans` | `ui-sans-serif, system-ui, sans-serif` + emoji fontları | shadcn font dayatmaz |
 | `--arn-font-mono` | `ui-monospace, 'SFMono-Regular', 'Menlo'…` | |
 | `--arn-text-xs` / `-sm` / `-base` / `-lg` / `-xl` | 0.75 / 0.875 / 1 / 1.125 / 1.25rem | Her biri için `--arn-text-<adım>-line-height` var |

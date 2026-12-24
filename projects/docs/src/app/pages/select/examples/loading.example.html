@@ -1,0 +1,24 @@
+<arn-field class="box">
+  <label arnFieldLabel>Country</label>
+  <arn-select
+    [options]="countries()"
+    [loading]="loading()"
+    optionLabel="name"
+    optionValue="code"
+    placeholder="Choose a country"
+    clearable
+    (opened)="loadOnce()"
+    [(value)]="code"
+  />
+</arn-field>
+
+<button
+  class="load"
+  arnButton
+  type="button"
+  variant="outline"
+  severity="secondary"
+  (click)="load()"
+>
+  Load the countries
+</button>

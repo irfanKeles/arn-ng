@@ -1,0 +1,210 @@
+<h1>Select</h1>
+
+<p class="docs-lead">
+  <code>&lt;arn-select&gt;</code> picks one value from a list. The options are your data, of any
+  shape: you name the fields to show and to return. It works on its own with
+  <code>[(value)]</code> and with every form API of <code>&#64;angular/forms</code>.
+</p>
+
+<docs-section sectionId="import" heading="Import">
+  <docs-code-block [code]="importCode" language="typescript" label="Import" />
+
+  <p>
+    Name it with an <a routerLink="/field">arn-field</a> label, <code>aria-label</code> or
+    <code>aria-labelledby</code>; the last two go to the button inside. A
+    <code>&lt;label for&gt;</code> pointing at an id on <code>&lt;arn-select&gt;</code> does not
+    work: the element is not a labelable element.
+  </p>
+</docs-section>
+
+<docs-section sectionId="basic" heading="Basic">
+  <p>
+    <code>optionLabel</code> names the field to show, <code>optionValue</code> the field that
+    <code>value</code> holds. A list of strings or numbers needs neither.
+  </p>
+
+  <docs-example [html]="basic.html" [ts]="basic.ts" [css]="basic.css">
+    <docs-select-basic-example />
+  </docs-example>
+</docs-section>
+
+<docs-section sectionId="label-and-value" heading="Label and value">
+  <ul>
+    <li>
+      <strong><code>optionLabel</code> does not change the value.</strong> Without
+      <code>optionValue</code> the value is the whole option, whatever is shown for it.
+    </li>
+    <li>
+      <strong>Names are checked.</strong> A misspelled field name, or a <code>[(value)]</code> or
+      <code>[formField]</code> of another type, is a compile error (<code>strictTemplates</code>).
+      <code>[formControl]</code>, <code>formControlName</code> and <code>ngModel</code> do not check
+      the type of the value: Angular gives them none.
+    </li>
+    <li>
+      <strong>Functions live in the class.</strong> Every <code>option…</code> input also takes a
+      function. Keep it in the class and name it in the template: an arrow function written in the
+      template gives a wrong compile error with <code>optionValue</code>, and is a new function to
+      read.
+    </li>
+    <li>
+      <strong>Whole objects that are loaded again.</strong> In an edit form the value and the list
+      hold different objects for the same thing: <code>compareWith="id"</code> compares that field.
+    </li>
+    <li>
+      <strong>A value that is not in the list</strong> is never deleted. A whole option shows its
+      own label. A key (with <code>optionValue</code>) shows the placeholder, with a warning in dev
+      mode, until an option with it comes.
+    </li>
+  </ul>
+
+  <docs-code-block [code]="valueCode" language="html" label="Label and value" />
+</docs-section>
+
+<docs-section sectionId="groups" heading="Groups and disabled options">
+  <p>
+    <code>optionGroup</code> puts the options under headings, each where its first option is: the
+    list need not be sorted by group. <code>optionDisabled</code> marks the ones that cannot be
+    picked.
+  </p>
+
+  <docs-example [html]="groups.html" [ts]="groups.ts" [css]="groups.css">
+    <docs-select-groups-example />
+  </docs-example>
+</docs-section>
+
+<docs-section sectionId="templates" heading="Templates">
+  <p>
+    One template for an option in the panel, one for the closed select. Bind your options to them:
+    the binding only tells the compiler the type of the variable. The typed letters and the closed
+    select without a template still use <code>optionLabel</code>.
+  </p>
+
+  <docs-example [html]="templates.html" [ts]="templates.ts" [css]="templates.css">
+    <docs-select-templates-example />
+  </docs-example>
+</docs-section>
+
+<docs-section sectionId="loading" heading="Loading, empty and clearable">
+  <p>
+    While <code>loading</code> is set a spinner takes the place of the arrow, and the panel shows
+    one with a text; the select still opens, and the options that are there can be picked. A panel
+    with no options says so. The value is kept, and its label shows when the options come.
+    <code>clearable</code> adds a button that sets <code>null</code>: do not put it on a field whose
+    type has no <code>null</code>.
+  </p>
+
+  <p>
+    The example loads when you open it, so the panel shows its spinner too. The button loads again
+    while the select is closed.
+  </p>
+
+  <docs-example [html]="loading.html" [ts]="loading.ts" [css]="loading.css">
+    <docs-select-loading-example />
+  </docs-example>
+</docs-section>
+
+<docs-section sectionId="states" heading="Sizes, variants and states">
+  <p>
+    The box is the box of <a routerLink="/input">arnInput</a>, in every size, variant and state, and
+    it takes the same defaults: <code>defaults.input</code> of the configuration. A read-only select
+    keeps its tab stop but does not open.
+  </p>
+
+  <docs-example [html]="states.html" [ts]="states.ts" [css]="states.css">
+    <docs-select-states-example />
+  </docs-example>
+</docs-section>
+
+<docs-section sectionId="forms" heading="Forms">
+  <p>
+    The select is a <code>FormValueControl</code>: signal forms (<code>[formField]</code>),
+    <code>[formControl]</code>, <code>formControlName</code> and <code>[(ngModel)]</code> work on
+    it. A form directive sets <code>disabled</code>, <code>required</code> and the error state. It
+    is touched when focus leaves it, not when its panel opens or closes.
+  </p>
+
+  <docs-example [html]="forms.html" [ts]="forms.ts" [css]="forms.css">
+    <docs-select-forms-example />
+  </docs-example>
+
+  <p>
+    <strong>Events.</strong> The user's choice sets <code>value</code>, then sends the DOM events
+    <code>input</code> and <code>change</code> from <code>&lt;arn-select&gt;</code>, then
+    <code>optionSelect</code> with the whole option (<code>null</code> when cleared). A change by
+    code, and picking the selected option again, send nothing.
+  </p>
+</docs-section>
+
+<docs-section sectionId="accessibility" heading="Accessibility">
+  <docs-table [view]="keys" />
+
+  <ul>
+    <li>
+      <strong>Pattern.</strong> A <code>combobox</code> button that controls a <code>listbox</code>.
+      Focus stays on the button; <code>aria-activedescendant</code> tells the active option.
+    </li>
+    <li>
+      <strong>State.</strong> <code>aria-required</code>, <code>aria-readonly</code>,
+      <code>aria-invalid</code> and the native <code>disabled</code> are on the button.
+    </li>
+    <li>
+      <strong>Label.</strong> A click on the label moves focus to the select and does not open it.
+    </li>
+    <li><strong>Clear button.</strong> Not in the tab order: Delete or Backspace does the same.</li>
+    <li>
+      <strong>Loading.</strong> The loading text is in the button too, out of sight: a screen reader
+      reads it with the value when focus comes. The spinners are <code>aria-hidden</code>.
+    </li>
+    <li><strong>Touch.</strong> On a touch screen an option is at least 44px high.</li>
+    <li>
+      <strong>Contrast.</strong> While you use the keyboard the active option has a frame of 3:1 or
+      more; its fill alone is too faint to be the only mark.
+    </li>
+  </ul>
+
+  <p>
+    The rules every component must meet:
+    <a routerLink="/accessibility">Accessibility</a>.
+  </p>
+</docs-section>
+
+<docs-section sectionId="api" heading="API">
+  <p>
+    <code>T</code> is the type of an option; <code>V</code> the type of the value: the
+    <code>optionValue</code> field, what its function returns, or <code>T</code>.
+  </p>
+
+  <docs-api-table [table]="inputs" />
+  <docs-api-table [table]="outputs" />
+  <docs-api-table [table]="slots" />
+  <docs-api-table [table]="methods" />
+
+  <p>
+    The texts (<code>placeholder</code>, <code>clearLabel</code>, <code>empty</code>,
+    <code>loading</code>, <code>listLabel</code>) are in <code>messages.select</code> of the
+    <a routerLink="/configuration">configuration</a>.
+  </p>
+</docs-section>
+
+<docs-section sectionId="styling" heading="Styling">
+  <p>
+    The select defines none of these tokens: it reads each with a fallback. What a text field has
+    too falls back to the token of <a routerLink="/input">arnInput</a>, so a theme of your inputs
+    reaches the select.
+  </p>
+
+  <docs-token-table [rows]="triggerTokens" caption="Trigger tokens" />
+
+  <p>
+    <strong>The panel opens at the end of <code>&lt;body&gt;</code>.</strong> A panel token set on a
+    container around the select does not reach it. Set it on <code>:root</code>, in a
+    <a routerLink="/theming">preset</a>, or on a class that you give as <code>panelClass</code>.
+    Direction, color scheme and density of the section do reach it.
+  </p>
+
+  <docs-token-table [rows]="panelTokens" caption="Panel tokens" />
+
+  <docs-code-block [code]="overrideCode" language="css" label="Overriding the select" />
+
+  <docs-table [view]="hooks" />
+</docs-section>

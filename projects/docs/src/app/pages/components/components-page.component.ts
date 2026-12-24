@@ -11,6 +11,7 @@ import {
   InputGroupPreviewComponent,
   InputPreviewComponent,
   RipplePreviewComponent,
+  SelectPreviewComponent,
 } from './component-previews';
 
 /** A card: the page; the template picks its live preview by slug and shows its description. */
@@ -44,6 +45,7 @@ function cards(categoryId: string): readonly ComponentCard[] {
     NgTemplateOutlet,
     RipplePreviewComponent,
     RouterLink,
+    SelectPreviewComponent,
   ],
   templateUrl: './components-page.component.html',
   styleUrl: './components-page.component.css',

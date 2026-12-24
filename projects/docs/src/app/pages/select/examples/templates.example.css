@@ -1,0 +1,14 @@
+/* Layout of the preview only: a select is as wide as its container */
+.box {
+  inline-size: 16rem;
+  max-inline-size: 100%;
+}
+
+.person {
+  display: grid;
+}
+
+/* No color of its own: the text of the active option must stay readable on its fill */
+.role {
+  font-size: var(--arn-text-xs);
+}

@@ -83,83 +83,47 @@ Docs: Forms rehber sayfası (0.1.0 ÖNCESİ ZORUNLU, input PR'ıyla birlikte). K
 
 ## Not: select
 
-select. Gereksinim notu (docs yerleşiminden): grup başlığı, ayırıcı, seçili işareti, uzun listede kaydırma ve ok göstergesi; Edge / Chrome / Firefox'ta aynı görünüm. Docs ayar select'leri (tema, density, dil, yön) bu bileşenle yeniden değerlendirilir; arama modalı dialog'dan sonra. Not: FVC kullanacak ilk özel kontrol; şunlar burada geçerli (`rules/forms-a11y.md`, decisions 2026-11 "Forms spike sonuçları"): ölçülmüş köprü sınırları (klasik yolda `readonly` / `hidden` / `name` / `min` / `max` / `minLength` / `maxLength` / `pattern` / `disabledReasons` ulaşmaz; blur'da `touch`) testle kilitlenir. PR'a dahil: `value` `null` normalizasyonu + statik validator kilit testi (22.3.3 probe'unda ölçüldü, gerçek bileşenle kilitlenecek: statik `required`, `[required]`, `ngModel` + `required` ve `Validators.required` + statik `required` doğrulama üretir, `required` input'u `true`; `rules/forms-a11y.md` tablosu). `minlength` / `maxlength` / `pattern` direktiflerinin özel kontroldeki doğrulaması (#70723) ölçülmedi
+1a (tek seçim) bitti: `components/select.md`, decisions 2026-12 "ArnSelect API", "ArnSelect davranışı". Kalanlar aşağıda. Docs ayar select'leri (tema, density, dil, yön) bu bileşenle ayrı bir işte yeniden değerlendirilir; arama modalı dialog'dan sonra.
 
-Taban CDK (decisions 2026-12 "Select tabanı: CDK"). Lab: repo dışında, `../arn-aria-lab` (git'te değil, SİLİNMEZ; sonuçlar `REPORT.md`, aday `src/select/cdk-select.ts`, ortak taban `src/select/select-base.ts`).
+Lab: repo dışında, `../arn-aria-lab` (git'te değil, SİLİNMEZ; sonuçlar `REPORT.md`). Select ölçümü: `pkg-select/`, `perf-select.mjs`, `material-select.mjs`.
 
-**Popover içinde:** değer değişince select `input` / `change` olayı üretmeli; üretmezse kaydırmada popover "değiştirilmemiş" sayılıp kapanır (`components/overlay-scroll.md` §5).
+**1b, `arn-input-group` içinde select:** grubun kenarlığı, odağı ve `variant`'ı select'i de kapsamalı; `input-group.ts` / `.css` değişir.
 
-**Tablo hücresi:** select tablo hücresinde de test edilecek (iç kaydırma, sticky başlık ve sütun; `components/overlay-scroll.md`).
+**Input + select yan yana (ülke kodu + telefon):** ayrı iş. Grupta iki kontrol, iki etiket ve tek hata; "Field'da iki kontrol" kararına bağlı.
 
-**Mobil klavye (elle denenecek):** testte ölçülemez. Aramalı select'i gerçek iOS ve Android'de aç, arama kutusuna yaz: klavye sayfayı kaydırınca panel açık kalmalı; iç kabı kaydırınca kapanmalı.
+**Çoklu seçim, panelde arama, sanal kaydırma:** ayrı işler. Aramada: arama metni değişince aktif seçenek aynı olayda (senkron) yenilenir, yoksa hemen ardından basılan Enter eski seçeneği seçer; `touch` yalnız odak tetikleyici ve panelden birlikte çıkınca yayılır. Popover ve dropdown'da arama kutusu istisnası: `components/overlay-scroll.md`.
 
-**Odak modeli:** odak tetikleyicide kalır (panelde arama varsa arama kutusunda), aktif seçenek `aria-activedescendant` ile bildirilir. `cdkListbox` kullanılmaz, odağı listeye taşır. PR'da `ActiveDescendantKeyManager`; lab onun üst sınıfı `ListKeyManager`'ı düz veri üzerinde kullandı, `ActiveDescendantKeyManager`'ın kendisi ölçülmedi (öğelerde `setActiveStyles` / `setInactiveStyles` ister).
+**Lab'da kalan 12 test** (kapsam dışı olduğu için taşınmadı, hiçbiri kırmızı görülmedi; taşınırken önce görülmeli):
 
-**Lab'dan taşınacak davranış** (ilk ikisi düşen testle bulundu):
+- aria (7): `aria-multiselectable`; axe açık ve kapalı: çoklu, aramalı, aramalı + çoklu
+- overlay (2): arn modalında ve Material dialog'da arama kutusunun odak alması
+- content (3): aramada süzülen değerin kalması, fareyle seçim, Tab
 
-- Enter seçimi render'dan sonra yapar; yoksa aynı anda listeden kalkan seçenek seçilir:
+**Mobil klavye (elle denenecek):** aramalı select'i gerçek iOS ve Android'de aç, arama kutusuna yaz: klavye sayfayı kaydırınca panel açık kalmalı; iç kabı kaydırınca kapanmalı.
 
-```ts
-const option = this.keys.activeItem;
-afterNextRender(() => {
-  if (option && this.visible().includes(option)) this.pick(option);
-}, { injector: this.injector });
-```
+**Ölçülmeyenler:** ekran okuyucu; gerçek Safari / iOS / Android (odakta yakınlaşma, 44px seçenek); hydration ve panel açıkken SSR; CDK'nın peer aralığındaki eski sürümleri; `minlength` / `maxlength` / `pattern` direktiflerinin özel kontroldeki doğrulaması (#70723).
 
-- Arama metni değişince aktif seçenek aynı olayda (senkron) yenilenir; yoksa hemen ardından basılan Enter eski seçeneği seçer.
-- Harfle arama CDK'nın `withTypeAhead`'i değil kendi kodumuz (`find()`, bekleme yok): harften hemen sonra Enter eşleşeni seçmeli. Kapalıyken harf paneli açar.
-- İçerik sonradan gelince ya da boyu değişince panel yeniden konumlanır (sayfa dibinde yukarı açılma buna bağlı):
+**Yüklenirken listede `aria-busy`:** panelin listbox'ında `aria-busy="true"` var. Seçenekler varken yeniden yükleniyorsa JAWS onları gizleyebilir; JAWS ile denenmedi, gizliyorsa kaldırılacak.
 
-```ts
-afterRenderEffect(() => {
-  this.visible();
-  this.loading();
-  this.panelRef()?.updatePosition();
-});
-```
+**NVDA ile elle deneme: birleştirmeden önce ZORUNLU.** `npm run serve:docs`, `/select`; Firefox ve Chrome'da, odak kipinde. "Beklenen" sütunu ARIA'dan çıkarımdır, ölçülmedi.
 
-- `touch` yalnız odak tetikleyici ve panelden birlikte çıkınca yayılır; kapanırken odak önce tetikleyiciye döner.
-
-**Lab'dan taşınacak testler** (`../arn-aria-lab/src/lab/`; CDK yolunda 97 kapı testi, `forms` iki yolda koşar):
-
-| Dosya | Kapsam |
-|---|---|
-| `keyboard.spec.ts` (20) | kapalıyken ok / Enter / Space / harf ile açma, Home / End, kapalı seçeneği atlama, Escape, Tab, beklemesiz art arda tuş, uzun listede kaydırma, `arn-field` etiketi |
-| `aria.spec.ts` (14) | roller, `aria-expanded` / `-controls` / `-activedescendant` / `-selected` / `-multiselectable`, var olmayan id'ye başvuru yok, axe (açık ve kapalı) |
-| `overlay.spec.ts` (15) | sayfa dibinde yukarı açılma, kaydırma, ekran kenarı, RTL, dışarı tıklama, arn modalı ve Material dialog içinde kullanım, Escape yalnız en üsttekini kapatır |
-| `mouse.spec.ts` (3) | aç, kapat, seç, yeniden seç |
-| `forms.spec.ts` (22) | `[formControl]` ve `[formField]`: değer, touched, disabled, reset, required, `updateOn: 'blur'`, listede olmayan değer, `compareWith`, çoklu |
-| `content.spec.ts` (23) | çoklu seçim, grup, kapalı seçenek, özel şablon, açıkken seçenek değişimi, asenkron yükleme, panelde arama |
-
-Rapor testleri de taşınır: `@layer` (tüketici kuralı kazanır), çıkış animasyonu, `closed` nedeni (`env.spec.ts`, `overlay.spec.ts`).
-
-**Tek tek kırmızı görülmeyenler:** altı grubun hepsinde bilerek bozulmuş kod kırmızı verdi, ama CDK yolunda 97 testin 47'si hiçbir bozmada düşmedi. Taşınırken her biri için önce kırmızı görülmeli:
-
-- keyboard (14): dört tuşla açma (ArrowDown, ArrowUp, Enter, Space); kapalıyken bir harf ve iki hızlı harf; seçili seçenekte açılma; açıkken harfle gezinme; harf + beklemesiz Enter; etiket içindeki boşluk; seçiliyi yeniden seçme; Escape; Tab; `arn-field` etiketi
-- aria (11): `aria-multiselectable`; disabled; bütün axe testleri (9)
-- overlay (4): ekran kenarı; arn modalında panelin üstte olması; arn modalında ve Material dialog'da arama kutusunun odak alması
-- mouse (1): tetikleyicinin açıp kapatması
-- forms (6; üçü iki yolda): ilk ve sonraki değer ile `null`; formdan disabled; reset
-- content (11): grup; kapalı seçeneğe tıklama; seçili ve kapalı seçenek; özel şablon; öne seçenek eklenmesi; eşit içerikli yeni liste; kaldırılan seçenek + aynı anda Enter; seçilinin kaldırılıp dönmesi; aramada süzülen değerin kalması, fareyle seçim, Tab
-
-**Ölçülmeyenler:** `ngModel` ve `formControlName`; ekran okuyucu; gerçek Safari / iOS / dokunmatik; kontrast; density ve 5 boyut; hydration ve panel açıkken SSR; CDK'nın peer aralığındaki eski sürümleri.
-
-**NVDA ile elle deneme: select PR'ında ZORUNLU.** Firefox ve Chrome'da, odak kipinde. Seçenekler: Apple, Banana, Cherry, Date (kapalı), Elderberry. "Beklenen" sütunu ARIA'dan çıkarımdır, ölçülmedi. PR'dan önce lab'da da denenebilir (`npx ng serve`, sağdaki "B" sütunu).
-
-| # | Adım | Beklenen |
-|---|---|---|
-| 1 | Tab ile select'e gel | Ad, açılır kutu, daraltılmış, yer tutucu |
-| 2 | Aşağı ok | Genişletildi; "Apple", 1 / 5 |
-| 3 | Aşağı ok × 3 | Banana, Cherry, sonra Elderberry; "Date" atlanır |
-| 4 | "b" harfi | Banana |
-| 5 | Enter | Daraltıldı; değer Banana |
-| 6 | Yeniden aç | Banana, seçili |
-| 7 | Escape | Daraltıldı; değer değişmez |
-| 8 | Kapalıyken "c" | Açılır, Cherry |
-| 9 | Gruplu select: aç, aşağı in | Grup adı geçişte okunur |
-| 10 | Çoklu select: aç, iki seçenekte Enter | Seçildi / seçili değil duyulur, panel açık kalır |
-| 11 | Aramalı select: Enter ile aç, "ch" yaz | "Search" düzenleme kutusu, sonra Cherry |
-| 12 | Zorunlu select: seçmeden Tab, Shift+Tab ile dön | Gerekli; dönüşte geçersiz giriş ve hata metni |
+| # | Örnek | Adım | Beklenen |
+|---|---|---|---|
+| 1 | Basic | Tab ile select'e gel | "City", açılır kutu, daraltılmış, "Select an option" |
+| 2 | Basic | Aşağı ok | Genişletildi; "Ankara", 1 / 4 |
+| 3 | Basic | Aşağı ok × 2 | Istanbul, Izmir |
+| 4 | Basic | "a" harfi | Antalya (Izmir'den sonraki ilk "a") |
+| 5 | Basic | Enter | Daraltıldı; değer Antalya |
+| 6 | Basic | Yeniden aç | Antalya, seçili |
+| 7 | Basic | Yukarı ok, Escape | Daraltıldı; değer Antalya kalır |
+| 8 | Basic | Kapalıyken "i" | Açılır, Istanbul |
+| 9 | Groups | Aç, aşağı in | Grup adı ("Fruit", "Vegetable") geçişte okunur; "Banana" atlanır |
+| 10 | Templates | Aç, aşağı in | Ad ve rol birlikte: "Ada Lovelace Owner" |
+| 11 | Loading | "Load the countries"e bas, 2 sn dolmadan Shift+Tab ile select'e gel; sonra Aşağı ok | Değerle birlikte "Loading…" okunur; panelde "Turkey", seçili |
+| 11b | Loading | Sayfayı yenile, select'i aç ve bekle | Odak select'teyken "Loading…" ve gelen seçenek kendiliğinden duyulur mu (garanti değil) |
+| 12 | Loading | Kapalıyken Delete | Değer silinir, "Choose a country" |
+| 13 | Forms | Size: seçmeden Tab, Shift+Tab ile dön | Gerekli; dönüşte geçersiz giriş ve "Choose a size." |
+| 14 | States | Read-only ve Disabled | "Read-only" salt okunur, Enter açmaz; Disabled Tab'da atlanır |
 
 ## Not: dialog
 

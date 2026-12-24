@@ -6,6 +6,7 @@ import checkbox from '../checkbox/src/checkbox.css?source' with { loader: 'text'
 import field from '../field/src/field.css?source' with { loader: 'text' };
 import inputGroup from '../input-group/src/input-group.css?source' with { loader: 'text' };
 import input from '../input/src/input.css?source' with { loader: 'text' };
+import select from '../select/src/select.css?source' with { loader: 'text' };
 import theme from '../theme.css?source' with { loader: 'text' };
 
 export const THEME_CSS = theme;
@@ -18,4 +19,5 @@ export const COMPONENT_CSS: Readonly<Record<string, string>> = {
   field,
   'input-group': inputGroup,
   input,
+  select,
 };

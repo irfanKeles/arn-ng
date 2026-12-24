@@ -35,6 +35,11 @@ const OWNED = ['aria-describedby', 'aria-invalid'] as const;
 
 type Owned = (typeof OWNED)[number];
 
+/** The native attribute, or `aria-required` on a control that has none (the trigger of a select). */
+function isRequired(element: HTMLElement): boolean {
+  return element.hasAttribute('required') || element.getAttribute('aria-required') === 'true';
+}
+
 /** Parts in document order (they may register in any order, e.g. an @if that turns on later). */
 function inDocumentOrder(parts: readonly FieldPart[]): FieldPart[] {
   return [...parts].sort((a, b) =>
@@ -67,7 +72,7 @@ export class FieldRegistry implements ɵArnFieldHost {
 
   /** The id of the control: its own, or the one the field gave it. */
   readonly controlId = this.id.asReadonly();
-  /** The control has the native `required` attribute (read from the DOM). */
+  /** The control has `required` or `aria-required="true"` (read from the DOM). */
   readonly required = this.isRequired.asReadonly();
   /** The control is disabled (its own attribute, or a disabled fieldset in the browser). */
   readonly disabled = this.isDisabled.asReadonly();
@@ -125,7 +130,7 @@ export class FieldRegistry implements ɵArnFieldHost {
 
     this.control.set(element);
     this.layout.set(registration?.orientation ?? null);
-    this.isRequired.set(element.hasAttribute('required'));
+    this.isRequired.set(isRequired(element));
     this.isDisabled.set(element.hasAttribute('disabled'));
     this.observe(element);
   }
@@ -196,7 +201,7 @@ export class FieldRegistry implements ɵArnFieldHost {
 
   /** `disabled` in the browser also counts a disabled fieldset (`:disabled`). */
   private readState(element: HTMLElement): void {
-    this.isRequired.set(element.hasAttribute('required'));
+    this.isRequired.set(isRequired(element));
     this.isDisabled.set(element.matches(':disabled'));
   }
 
@@ -245,7 +250,7 @@ export class FieldRegistry implements ɵArnFieldHost {
     });
     this.observer.observe(element, {
       attributes: true,
-      attributeFilter: ['required', 'disabled', 'id', ...OWNED],
+      attributeFilter: ['required', 'aria-required', 'disabled', 'id', ...OWNED],
     });
   }
 

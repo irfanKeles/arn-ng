@@ -50,8 +50,8 @@ Her karar, yanında yazan bileşenlere başlamadan ÖNCE verilir. button bu kara
 - [x] NgControl + `forms.showErrorsOn`: decisions 2026-12 "ArnField form durumu"
 - [ ] `showErrorsOn: 'submitted'` tetikleyicisi: klasikte yalnız `NgForm` / `FormGroupDirective` altında ve public `submitted` getter'ı tracked değil, Signal Forms'ta karşılığı yok (ölçüm raporu §2.3, §5); ayrı karar
 - [ ] `updateOn: 'blur'` / `'submit'`: `'blur'` ölçüldü (iki tetikleyici blur'da açılır, `field.form-state.spec.ts`); `'submit'` ve kullanıcıya sunulacak metin (docs) açık
-- [ ] select'te form durumunun reaktif okunması (input ile aynı sınıflar; ölçülmedi). Checkbox kısmı bitti: dört yolda field `aria-invalid`'i reaktif (dal `feat/checkbox`, `checkbox.forms.spec.ts`)
-- [ ] `ɵARN_FIELD` select'te yeni export gerektirmez: select PR'ında doğrula (ɵ allowlist tavanı 4/4 doldu). Checkbox'ta doğrulandı: kayıt `ngAfterViewInit`'te, yeni export yok (dal `feat/checkbox`)
+- [x] select ve checkbox'ta form durumunun reaktif okunması: dört yolda field `aria-invalid`'i reaktif (`select.forms.spec.ts`, `checkbox.forms.spec.ts`)
+- [x] `ɵARN_FIELD` select ve checkbox'ta yeni export gerektirmedi: kayıt `ngAfterViewInit`'te (ɵ allowlist tavanı 4/4)
 - [ ] Field'da iki kontrol: ikinci kontrolü reddetmek mi, durumu kayıtlı kontrolün direktifinden okumak mı ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-fieldda-iki-kontrol))
 - [x] Overlay kapanış nedeni: decisions 2026-12 "Overlay kapanış nedeni"
 - [ ] Overlay ve router ile ileri navigasyon: açan kabuktaysa overlay açık kalır; kapatılmalı mı ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-overlay-ve-router-ile-ileri-navigasyon))
@@ -69,7 +69,13 @@ Her karar, yanında yazan bileşenlere başlamadan ÖNCE verilir. button bu kara
 - [x] select'ten önce, Material dialog ve native `<dialog>` içinde arn overlay: decisions 2026-12 "Overlay top layer koşullu"
 - [x] select'ten önce, iç kaydırmada (tablo, kart, dialog gövdesi) panel origin'i izler: decisions 2026-12 "Overlay iç kaydırma"
 - [x] dialog bileşeninden önce, popover içinden açılan modal / tooltip'e tıklamak popover'ı kapatmaz: decisions 2026-12 "İç içe overlay"
-- [ ] select ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-select))
+- [x] select 1a, tek seçim: decisions 2026-12 "ArnSelect API", "ArnSelect davranışı"
+- [ ] select 1a için NVDA elle denemesi, birleştirmeden önce ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-select))
+- [ ] select 1b (`arn-input-group` içinde); input + select yan yana ayrı iş ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-select))
+- [ ] Select 2. PR: panelde arama (sunucuda aramaya uygun), header, footer, ok ikonu ve grup şablonu ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-select))
+- [ ] `arn-multi-select`: checkbox'lı, chip'li, "+N", tümünü seç ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-select))
+- [ ] `arn-autocomplete`: serbest metin burada, select'te yok
+- [ ] Select'te virtual ve lazy virtual scroll: 0.2.0 sonrası ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-select))
 - [ ] dialog ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-dialog))
 - [ ] tooltip. Not: Esc ile kapanma, üzerine gelince içerik hover'da kalabilmeli (WCAG 1.4.13), `role="tooltip"` ve tetikleyicide `aria-describedby`. Overlay katmanı bunları bilerek yapmaz, bileşenin işidir
 - [ ] Tüketici uyumluluk testi: en güncel Angular ve peer aralığındaki diğer majörler ([not](.claude/skills/arn-ui-library/backlog-notes.md#not-tüketici-uyumluluk-testi))
